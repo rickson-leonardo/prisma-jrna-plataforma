@@ -309,8 +309,7 @@ def test_render_fiscal_importacao_rotas_ajuda_e_doc05() -> None:
     assert "Estação F5 · Dossiê 3" in html
     assert "Cálculo dos tributos na importação" in html
     assert (
-        "Documentos de importação do caso emitidos em nome de Meia Ponte Pneus e Acessórios (Goiânia): "
-        "usados como cenário de importação da Rota Sul; divergência registrada como achado."
+        "Operação de Goiânia conduzida pela Meia Ponte Pneus e Acessórios (Carta dos Sócios, itens 1–3)"
     ) in html
     assert "Siscomex/AFRMM: premissa a registrar" in html
     assert "99/0000100-1" in html
