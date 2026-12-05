@@ -263,6 +263,7 @@ ROTULOS: dict[str, dict[str, str]] = {
         "salario_familia": "Salário-Família 2026",
         "fgts": "FGTS Digital",
         "cct_clausula": "CCT SECEG × SINDILOJAS-GO",
+        "retencao_federal_in1234": "Retenção federal (IN RFB nº 1.234/2012)",
     },
     "cenario_negocial": {
         "A_desconta": "Cenário A — Sem oposição (desconta 3,33%)",
@@ -273,7 +274,12 @@ ROTULOS: dict[str, dict[str, str]] = {
         "aberto_cliente": "Aberto (ação cliente)",
         "conforme": "Conforme / Documentado",
     },
-    "tipo_auditoria": {"papel_trabalho": "Papel de trabalho (PT)", "achado": "Achado de auditoria (AUD)"},
+    "tipo_auditoria": {
+        "papel_trabalho": "Papel de trabalho (PT)",
+        "achado": "Achado de auditoria (AUD)",
+        "papel_trabalho_nfse": "Papel de trabalho NFS-e",
+        "achado_nfse": "Achado de auditoria NFS-e",
+    },
     "risco_tipo": {"formal": "Formal", "material": "Material"},
     "risco_nivel": {"baixo": "Baixo", "medio": "Médio", "alto": "Alto", "critico": "Crítico"},
 }

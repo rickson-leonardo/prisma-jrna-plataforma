@@ -15,7 +15,7 @@ from flask import Flask, abort, flash, g, redirect, render_template, request, se
 from werkzeug.security import check_password_hash
 
 from sistema.web import ajuda as ajuda_mod
-from sistema.web import repo, repo_d2, rotulos, texto
+from sistema.web import repo, repo_d2, repo_d3, rotulos, texto
 
 
 def _fmt_num_input(centavos: int | None) -> str:
@@ -725,6 +725,39 @@ def create_app() -> Flask:
         repo_d2.salvar_auditoria_item(aud_id, f)
         flash(_msg("Item de auditoria atualizado.", f), "ok")
         return redirect(url_for("folha") + f"#aud-{aud_id}")
+
+    # -------------------------------------------------------------------------
+    # ESTACAO F8: DOSSIE 3 — AUDITORIA DA NFS-E (HORIZONTE x ENTE FEDERAL)
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/nfse")
+    def fiscal_nfse():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_nfse.html", **repo_d3.carregar_auditoria_nfse())
+
+    @app.post("/fiscal/nfse/registro/novo")
+    def post_fiscal_nfse_registro_novo():
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_registro_nfse(None, f)
+        flash(_msg("Registro de auditoria da NFS-e incluído.", f), "ok")
+        ancora = "#achados-nfse" if f.get("tipo_registro") == "achado_nfse" else "#papel-trabalho-edit"
+        return redirect(url_for("fiscal_nfse") + ancora)
+
+    @app.post("/fiscal/nfse/registro/<int:item_id>/salvar")
+    def post_fiscal_nfse_registro_salvar(item_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_registro_nfse(item_id, f)
+        flash(_msg("Registro de auditoria da NFS-e atualizado.", f), "ok")
+        return redirect(url_for("fiscal_nfse") + f"#nfse-reg-{item_id}")
+
+    @app.post("/fiscal/nfse/parametro/<int:par_id>/salvar")
+    def post_fiscal_nfse_parametro_salvar(par_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_parametro_fiscal(par_id, f)
+        flash(_msg("Parâmetro fiscal atualizado.", f), "ok")
+        return redirect(url_for("fiscal_nfse") + f"#param-fiscal-{par_id}")
 
     return app
 
