@@ -1,5 +1,34 @@
 {% extends "_base.html" %}
 {% import "_m.html" as m with context %}
+{% macro _tab_consultas_d3(lista, titulo_tabela) -%}
+  <p class="tt">{{ titulo_tabela }} ({{ lista|length }})</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Cód.</th>
+        <th>Enunciado</th>
+        <th>Resposta autoral</th>
+        <th>Norma, link e acesso</th>
+        <th>Impacto se alterada</th>
+        <th>Situação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for q in lista %}
+        <tr>
+          <td class="mono">{{ ('PR-%02d'|format(q.numero_questao)) if q.numero_questao is not none else '—' }}</td>
+          <td>{{ q.enunciado or '—' }}</td>
+          <td>{{ q.resposta_autoral or '—' }}</td>
+          <td>{{ q.norma_citada or '—' }}{% if q.link_oficial %}<br><span class="mono url">{{ q.link_oficial }}</span>{% endif %}{% if q.data_acesso %}<br>Acesso: <span class="mono">{{ fmt_data(q.data_acesso) }}</span>{% endif %}</td>
+          <td>{{ q.impacto_se_alterada or '—' }}</td>
+          <td>{% if q.status_validacao %}{{ m.badge(q.status_validacao) }}{% else %}—{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{%- endmacro %}
 {% block corpo %}
 {% if doc == 'd3_00_indice' %}
   <h2>Documentos do Dossiê 3</h2>
@@ -43,6 +72,36 @@
     </table>
     <p class="fonte">Fonte: auditoria.vw_pendencias_quarentena (dossie = 'D3').</p>
   {% endif %}
+
+  <h2>Matriz de produtos P1–P10</h2>
+  <p class="tt">Tabela {{ 3 if quarentena else 2 }} — Matriz de produtos P1–P10 (régua de conformidade do Dossiê 3)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Bloco</th>
+        <th>Produto / Título</th>
+        <th class="num">Critérios</th>
+        <th class="num">Com nota</th>
+        <th class="num">Média</th>
+        <th class="num">Pendentes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in matriz_produtos_d3 %}
+        <tr>
+          <td class="mono"><strong>{{ p.bloco or '—' }}</strong></td>
+          <td>{{ p.bloco_titulo or '—' }}</td>
+          <td class="num">{{ p.total }}</td>
+          <td class="num">{{ p.com_nota }}</td>
+          <td class="num">{{ num(p.media_nota, 1) if p.media_nota is not none else '—' }}</td>
+          <td class="num">{{ p.pendentes }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: auditoria.criterio_conformidade × auditoria.avaliacao_conformidade (dossie = 'D3').</p>
 {% elif doc == 'd3_01_fluxo_obrigacoes' %}
   {%- set _etapa_map = {} -%}
   {%- for et in etapas_f2 -%}
@@ -865,6 +924,85 @@
       <tr><td>Diferença no valor líquido</td><td class="mono">{{ brl(nfse_res.liquido_correto_centavos - nfse_res.liquido_informado_centavos) if (nfse_res.liquido_correto_centavos is not none and nfse_res.liquido_informado_centavos is not none) else '—' }}</td></tr>
     </tbody>
   </table>
+{% elif doc == 'd3_09_premissas' %}
+  <h2>1. Situações de risco</h2>
+  {{ _tab_consultas_d3(riscos_d3, 'Tabela 1 — Situações de risco identificadas') }}
+  <p class="fonte">Fonte: erp.consulta_normativa (dossie = 'D3', enunciado iniciado por “Risco”).</p>
+
+  <h2>2. Dúvidas para validação coletiva</h2>
+  {{ _tab_consultas_d3(duvidas_d3, 'Tabela 2 — Dúvidas para validação coletiva') }}
+  <p class="fonte">Fonte: erp.consulta_normativa (dossie = 'D3', enunciado iniciado por “Dúvida”).</p>
+
+  <h2>3. Premissas e consultas</h2>
+  {{ _tab_consultas_d3(premissas_d3, 'Tabela 3 — Premissas e consultas normativas') }}
+  <p class="fonte">Fonte: erp.consulta_normativa (dossie = 'D3', demais registros).</p>
+
+  <h2>4. Fontes oficiais dos parâmetros</h2>
+  <p class="tt">Tabela 4 — Fontes oficiais dos parâmetros fiscais ({{ fontes_d3|length }})</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Categoria</th>
+        <th>Código</th>
+        <th>Norma</th>
+        <th>Link</th>
+        <th>Data da consulta</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in fontes_d3 %}
+        <tr>
+          <td>{{ rot(p.categoria, 'categoria_parametro') if p.categoria else '—' }}</td>
+          <td class="mono"><strong>{{ p.codigo or '—' }}</strong>{% if p.descricao %}<br><small>{{ p.descricao }}</small>{% endif %}</td>
+          <td>{{ p.norma_citada or '—' }}</td>
+          <td>{% if p.link_oficial %}<span class="mono url">{{ p.link_oficial }}</span>{% else %}—{% endif %}</td>
+          <td class="mono">{{ fmt_data(p.data_consulta) }}</td>
+          <td>{% if p.status_validacao %}{{ m.badge(p.status_validacao) }}{% else %}—{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: erp.parametro_legal (empresa_id IS NULL).</p>
+{% elif doc == 'd3_10_ia' %}
+  <div class="caixa in">
+    <span class="rot">Regra de governança — uso de inteligência artificial</span>
+    <p>Resposta de IA sem validação permanece como hipótese (Aula 17, slide 37): todo registro proposto com apoio de IA entrou como pendente de revisão e só vale após homologação da contadora.</p>
+  </div>
+
+  <h2>1. Registro transparente de uso de IA — Dossiê 3</h2>
+  <p class="tt">Tabela 1 — Diário de uso de inteligência artificial ({{ diario_ia_d3|length }})</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Ferramenta</th>
+        <th>Entregável</th>
+        <th>Finalidade</th>
+        <th>Prompt resumido</th>
+        <th>Fonte oficial</th>
+        <th>Revisão humana</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in diario_ia_d3 %}
+        <tr>
+          <td>{{ r.ferramenta or '—' }}</td>
+          <td>{{ r.entregavel or '—' }}</td>
+          <td>{{ r.finalidade or '—' }}</td>
+          <td>{{ r.prompt_resumo or '—' }}</td>
+          <td>{{ r.fonte_oficial or '—' }}</td>
+          <td>{{ r.revisao_humana or '—' }}</td>
+          <td>{% if r.status_validacao %}{{ m.badge(r.status_validacao) }}{% else %}—{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: auditoria.diario_ia (dossie = 'D3').</p>
 {% endif %}
 
 {% for s in secoes %}

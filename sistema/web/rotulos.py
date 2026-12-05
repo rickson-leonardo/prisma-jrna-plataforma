@@ -268,6 +268,9 @@ ROTULOS: dict[str, dict[str, str]] = {
         "ipi": "IPI na importação",
         "pis_cofins_imp": "PIS/COFINS-Importação",
         "icms": "ICMS (alíquota estadual)",
+        "icms_st_mva": "ICMS-ST / MVA",
+        "pis_cofins_monofasico": "PIS/COFINS monofásico",
+        "simples_anexo_i": "Simples Nacional — Anexo I",
     },
     "cenario_negocial": {
         "A_desconta": "Cenário A — Sem oposição (desconta 3,33%)",
