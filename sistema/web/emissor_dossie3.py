@@ -33,6 +33,14 @@ DOCUMENTOS: dict[str, dict[str, Any]] = {
         "just": False,
         "dossie_label": "Dossiê 3",
     },
+    "d3_02_parametrizacao": {
+        "arquivo": "02_Parametrizacao_Fiscal.pdf",
+        "nn": "02",
+        "curto": "Parametrização fiscal",
+        "titulo": "Parametrização fiscal dos estabelecimentos",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
     "d3_03_produtos_ti": {
         "arquivo": "03_Ficha_Produto_Chamado_TI.pdf",
         "nn": "03",
@@ -103,6 +111,7 @@ def carregar_dados_dossie3() -> dict[str, Any]:
         "secoes": secoes,
         "quarentena": quarentena,
         "parametros_fiscais": parametros_fiscais,
+        "parametrizacao": repo_d3.carregar_parametrizacao_fiscal(),
         "produtos_ti": repo_d3.carregar_produtos_fiscal(),
         "nfse": repo_d3.carregar_auditoria_nfse(),
         "pendencias_total": sum(int(q["pendentes"]) + int(q["inconsistencias"]) for q in quarentena),
@@ -148,6 +157,14 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
     secoes_doc = (d.get("secoes") or {}).get(doc, [])
     quarentena = d.get("quarentena") or []
     nfse_aud = d.get("nfse") or {}
+    parametrizacao = d.get("parametrizacao") or {}
+    estabs_f1 = parametrizacao.get("estabelecimentos") if isinstance(parametrizacao, dict) else None
+    if estabs_f1 is None:
+        estabs_f1 = d.get("estabelecimentos_fiscais") or []
+    enq_f1 = parametrizacao.get("enquadramento") if isinstance(parametrizacao, dict) else d.get("enquadramento")
+    div_f1 = parametrizacao.get("divergencia") if isinstance(parametrizacao, dict) else None
+    if div_f1 is None:
+        div_f1 = d.get("divergencia") or []
     produtos_ti = d.get("produtos_ti") or {}
     produtos_f3 = produtos_ti.get("produtos") if isinstance(produtos_ti, dict) else None
     if produtos_f3 is None:
@@ -162,7 +179,11 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         pend_doc = pendencias_total
     else:
         regs_doc = list(secoes_doc)
-        if doc == "d3_03_produtos_ti":
+        if doc == "d3_02_parametrizacao":
+            for est in estabs_f1:
+                st = est.get("ef_status") if "ef_status" in est else est.get("status_validacao")
+                regs_doc.append({"status_validacao": st or "pendente_revisao"})
+        elif doc == "d3_03_produtos_ti":
             regs_doc.extend(p for p in produtos_f3 if p.get("status_validacao") != "acervo_referencia")
             regs_doc.extend(regras_f3)
         elif doc == "d3_08_auditoria_nfse":
@@ -189,6 +210,9 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         secoes=secoes_doc,
         documentos_d3=[{"doc": k, **v} for k, v in DOCUMENTOS.items()],
         quarentena=quarentena,
+        estabs_f1=estabs_f1,
+        enq_f1=enq_f1,
+        div_f1=div_f1,
         produtos_f3=produtos_f3,
         regras_f3=regras_f3,
         nfse_aud=nfse_aud,

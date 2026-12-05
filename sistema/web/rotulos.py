@@ -293,6 +293,17 @@ ROTULOS: dict[str, dict[str, str]] = {
         "7": "7 — Estrangeira – mercado interno, sem similar nacional (CAMEX)",
         "8": "8 — Nacional, conteúdo de importação > 70%",
     },
+    "crt": {
+        "1": "Simples Nacional",
+        "2": "Simples Nacional — excesso de sublimite",
+        "3": "Regime normal",
+        "4": "Simples Nacional — MEI",
+    },
+    "situacao_checklist": {
+        "ok": "Conferido",
+        "pendente": "Pendente",
+        "nao_aplicavel": "Não se aplica",
+    },
 }
 
 # Status -> classe visual DMA v3 (ok / at / cr / in)
@@ -304,6 +315,9 @@ CLASSE_STATUS = {
     "critico": "cr",
     "alerta": "at",
     "info": "in",
+    "ok": "ok",
+    "pendente": "at",
+    "nao_aplicavel": "in",
 }
 
 # Modulos da view de quarentena -> estacao (rota) onde sao revisados

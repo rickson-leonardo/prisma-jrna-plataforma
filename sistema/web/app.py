@@ -727,6 +727,24 @@ def create_app() -> Flask:
         return redirect(url_for("folha") + f"#aud-{aud_id}")
 
     # -------------------------------------------------------------------------
+    # ESTACAO F1: DOSSIE 3 — PARAMETRIZACAO FISCAL DOS ESTABELECIMENTOS
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/parametrizacao")
+    def fiscal_parametrizacao():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_parametrizacao.html", **repo_d3.carregar_parametrizacao_fiscal())
+
+    @app.post("/fiscal/parametrizacao/<int:estab_id>/salvar")
+    def post_fiscal_parametrizacao_salvar(estab_id: int):
+        session["dossie_ativo"] = "D3"
+        f: dict[str, Any] = form_governanca(request.form)
+        for campo in ("chk_item[]", "chk_situacao[]", "chk_obs[]"):
+            f[campo] = request.form.getlist(campo)
+        repo_d3.salvar_estabelecimento_fiscal(estab_id, f)
+        flash(_msg("Parametrização fiscal do estabelecimento atualizada.", f), "ok")
+        return redirect(url_for("fiscal_parametrizacao") + f"#estab-fiscal-{estab_id}")
+
+    # -------------------------------------------------------------------------
     # ESTACAO F3: DOSSIE 3 — PRODUTOS (DADOS FIXOS) E CHAMADO DE TI
     # -------------------------------------------------------------------------
     @app.get("/fiscal/produtos")

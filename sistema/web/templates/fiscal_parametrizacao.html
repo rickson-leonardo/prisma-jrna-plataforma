@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Parametrização fiscal (D3){% endblock %}
+{% block content %}
+{%- set homol_f1 = estabelecimentos|selectattr('ef_status', 'equalto', 'homologado_contadora')|list|length -%}
+
+<div class="topbar">
+  <div>
+    <div class="kicker">Estação F1 · Dossiê 3</div>
+    <h2>Parametrização fiscal dos estabelecimentos</h2>
+    <div class="subtitle">Enquadramento tributário atual em leitura, alerta cadastral das duas “Rota Sul” e ficha fiscal 1:1 por estabelecimento com checklist em quarentena.</div>
+  </div>
+</div>
+{{ m.guia('fiscal_parametrizacao') }}
+
+{# ==================== BLOCO 1: ENQUADRAMENTO E DIVERGENCIA (LEITURA) ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 1 · Enquadramento e achado cadastral</span><h2>1. Enquadramento atual e divergência cadastral (somente leitura)</h2></div>
+
+<section class="card" id="enquadramento-atual">
+  {{ m.titulo_tabela('F1.1', 'Enquadramento tributário vigente (somente leitura)', 'f1.enquadramento', 'erp.enquadramento_historico') }}
+  {% if enquadramento %}
+    <div class="grid-kpi">
+      <div class="kpi">
+        <div class="k-l">Porte</div>
+        <div class="val txt">{{ enquadramento.porte|rotulo('porte') if enquadramento.porte else '—' }}</div>
+        <small>Registro homologado no D2</small>
+      </div>
+      <div class="kpi">
+        <div class="k-l">Regime tributário</div>
+        <div class="val txt">{{ enquadramento.regime_tributario|rotulo('regime_tributario') if enquadramento.regime_tributario else '—' }}</div>
+        <small>{{ m.badge(enquadramento.status_validacao) if enquadramento.status_validacao else '—' }}</small>
+      </div>
+      <div class="kpi">
+        <div class="k-l">CNAE principal</div>
+        <div class="val"><span class="mono">{{ enquadramento.cnae_principal or '—' }}</span></div>
+        <small>{% if enquadramento.cnaes_secundarios %}Secundários: <span class="mono">{{ enquadramento.cnaes_secundarios|join(', ') }}</span>{% else %}Conforme erp.enquadramento_historico{% endif %}</small>
+      </div>
+      <div class="kpi">
+        <div class="k-l">Vigência</div>
+        <div class="val"><span class="mono">{{ enquadramento.vigente_de|data_br }}</span></div>
+        <small>{% if enquadramento.vigente_ate %}Até <span class="mono">{{ enquadramento.vigente_ate|data_br }}</span>{% else %}Em vigor (sem data final){% endif %}</small>
+      </div>
+    </div>
+    {% if enquadramento.justificativa_contadora %}
+      <p style="margin:8px 0 0;font-size:13px;"><strong>Nota registrada no enquadramento:</strong> {{ enquadramento.justificativa_contadora }}</p>
+    {% endif %}
+  {% else %}
+    <div class="vazio">Nenhum enquadramento tributário registrado em erp.enquadramento_historico.</div>
+  {% endif %}
+</section>
+
+<section class="card" id="divergencia-rota-sul">
+  {{ m.titulo_tabela('F1.2', "Divergência cadastral do caso: duas 'Rota Sul'", 'f1.divergencia', 'erp.estabelecimento') }}
+  <div class="alerta" role="alert">
+    <span class="badge b-at">Achado em leitura</span>
+    <div>
+      <strong>Registros distintos preservados sem fusão:</strong>
+      <div class="rec">Os estabelecimentos do Dossiê 3 permanecem íntegros em <span class="mono">erp.estabelecimento</span> (somente leitura aqui) e são confrontados com os cadastros de <span class="mono">emp:rota_sul_d4</span> apenas como achado documental.</div>
+    </div>
+  </div>
+  <div class="tabela-wrap" style="margin-top:12px;">
+    <table>
+      <thead>
+        <tr>
+          {{ m.th('Cadastro / Empresa', 'f1.col_cadastro') }}
+          {{ m.th('Tipo', 'f1.col_tipo') }}
+          {{ m.th('CNPJ', 'f1.col_cnpj') }}
+          {{ m.th('Município', 'f1.col_municipio') }}
+          {{ m.th('UF', 'f1.col_uf') }}
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in estabelecimentos %}
+          <tr>
+            <td><strong>{{ empresa.nome_curto or 'Rota Sul' }}</strong> <span class="mono">({{ empresa.chave or 'emp:rota_sul_d2' }})</span></td>
+            <td>{{ e.tipo|rotulo('tipo_estab') if e.tipo else '—' }}</td>
+            <td class="mono"><strong>{{ e.cnpj or '—' }}</strong></td>
+            <td>{{ e.municipio or '—' }}</td>
+            <td class="mono">{{ e.uf or '—' }}</td>
+          </tr>
+        {% endfor %}
+        {% for d in divergencia %}
+          <tr>
+            <td><strong>{{ d.empresa_nome or 'Rota Sul (D4)' }}</strong> <span class="mono">({{ d.empresa_chave or 'emp:rota_sul_d4' }})</span></td>
+            <td>{{ d.tipo|rotulo('tipo_estab') if d.tipo else '—' }}</td>
+            <td class="mono"><strong>{{ d.cnpj or '—' }}</strong></td>
+            <td>{{ d.municipio or '—' }}</td>
+            <td class="mono">{{ d.uf or '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="vazio">Nenhum estabelecimento encontrado em emp:rota_sul_d4.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# ==================== BLOCO 2: FICHAS FISCAIS POR ESTABELECIMENTO ==================== #}
+<div class="zona"><span class="mundo mundo-sus">Bloco 2 · Parametrização fiscal (1:1)</span><h2>2. Fichas fiscais e checklist por estabelecimento</h2></div>
+
+<section class="card" id="progresso-f1">
+  <div class="progs">{{ m.progresso(homol_f1, estabelecimentos|length, 'estabelecimentos com parametrização fiscal homologada') }}</div>
+</section>
+
+<div id="lista-estabelecimentos-f1">
+  {% for e in estabelecimentos %}
+    {%- set ef_st = e.ef_status or 'pendente_revisao' -%}
+    {%- set chk_itens = e.checklist_fiscal_json or [] -%}
+    <section class="card" id="estab-fiscal-{{ e.id }}" data-item data-status="{{ ef_st }}">
+      <details class="item" open data-crud-bloco style="--cols: 156px minmax(0,1fr) auto">
+        <summary>
+          <span class="it-cod">{{ e.cnpj or '—' }}</span>
+          <span class="it-tit">
+            {{ e.tipo|rotulo('tipo_estab') if e.tipo else 'Estabelecimento' }} — {{ e.municipio or '—' }}/{{ e.uf or '—' }}
+            <span class="it-sub">CRT: {{ e.crt|rotulo('crt') if e.crt else '—' }} · CNAE fiscal: <span class="mono">{{ e.cnae_fiscal or '—' }}</span> · Vigência: <span class="mono">{{ e.vigente_de|data_br }}</span></span>
+          </span>
+          <span class="it-meta">
+            {% if not e.inscricao_estadual %}<span class="badge b-at">IE: não informado pelo cliente</span>{% endif %}
+            {% if not e.inscricao_municipal %}<span class="badge b-at">IM: não informado pelo cliente</span>{% endif %}
+            {{ m.badge(ef_st) }}
+          </span>
+        </summary>
+        <div class="corpo crud-bloco">
+          <div class="grid-kpi" style="margin-bottom:12px;">
+            <div class="kpi">
+              <div class="k-l">CNPJ (somente leitura)</div>
+              <div class="val"><span class="mono">{{ e.cnpj or '—' }}</span></div>
+              <small>{{ e.tipo|rotulo('tipo_estab') if e.tipo else '—' }} · erp.estabelecimento</small>
+            </div>
+            <div class="kpi">
+              <div class="k-l">Município / UF (somente leitura)</div>
+              <div class="val txt">{{ e.municipio or '—' }}/{{ e.uf or '—' }}</div>
+              <small>{{ e.endereco or '—' }}</small>
+            </div>
+            <div class="kpi">
+              <div class="k-l">Inscrição Estadual (IE)</div>
+              <div class="val txt">{% if e.inscricao_estadual %}<span class="mono">{{ e.inscricao_estadual }}</span>{% else %}<span class="badge b-at">não informado pelo cliente</span>{% endif %}</div>
+              <small>Atributo fiscal 1:1</small>
+            </div>
+            <div class="kpi">
+              <div class="k-l">Inscrição Municipal (IM)</div>
+              <div class="val txt">{% if e.inscricao_municipal %}<span class="mono">{{ e.inscricao_municipal }}</span>{% else %}<span class="badge b-at">não informado pelo cliente</span>{% endif %}</div>
+              <small>Atributo fiscal 1:1</small>
+            </div>
+          </div>
+
+          {{ m.governanca({'referencia_v1_original': none, 'apontamento_auditoria': e.ef_apontamento}) }}
+          {{ m.crud_ctrl() }}
+
+          <form method="post" action="{{ url_for('post_fiscal_parametrizacao_salvar', estab_id=e.id) }}">
+            {{ m.csrf() }}
+            <fieldset class="crud-fs" disabled>
+              <div class="form-grid">
+                {% call m.field('Inscrição Estadual (IE)', 'f1.ie') %}<input class="mono-in" type="text" name="inscricao_estadual" value="{{ e.inscricao_estadual or '' }}" placeholder="deixe em branco se o cliente não informou">{% endcall %}
+                {% call m.field('Inscrição Municipal (IM)', 'f1.im') %}<input class="mono-in" type="text" name="inscricao_municipal" value="{{ e.inscricao_municipal or '' }}" placeholder="deixe em branco se o cliente não informou">{% endcall %}
+                {% call m.field('CRT', 'f1.crt') %}{{ m.select_rotulos('crt', 'crt', e.crt, '— não informado —') }}{% endcall %}
+                {% call m.field('Regime tributário', 'f1.regime') %}<input type="text" name="regime_tributario" value="{{ e.regime_tributario or '' }}">{% endcall %}
+                {% call m.field('CNAE fiscal', 'f1.cnae_fiscal') %}<input class="mono-in" type="text" name="cnae_fiscal" value="{{ e.cnae_fiscal or '' }}">{% endcall %}
+                {% call m.field('Vigente desde', 'f1.vigente_de') %}<input type="date" name="vigente_de" value="{{ e.vigente_de or '' }}">{% endcall %}
+                {% call m.field('Responsável pela alteração', 'f1.responsavel') %}<input type="text" name="responsavel_alteracao" value="{{ e.responsavel_alteracao or '' }}">{% endcall %}
+                {% call m.field('Aprovador da alteração', 'f1.aprovador') %}<input type="text" name="aprovador_alteracao" value="{{ e.aprovador_alteracao or '' }}">{% endcall %}
+              </div>
+
+              <div style="margin-top:14px;">
+                {{ m.titulo_tabela('', 'Checklist de parametrização fiscal (' ~ chk_itens|length ~ ')', 'f1.checklist', 'erp.estabelecimento_fiscal.checklist_fiscal_json') }}
+                <div class="tabela-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        {{ m.th('Item do checklist', 'f1.chk_item') }}
+                        {{ m.th('Situação', 'f1.chk_situacao') }}
+                        {{ m.th('Observação', 'f1.chk_obs') }}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for ch in chk_itens %}
+                        <tr>
+                          <td><input type="text" name="chk_item[]" value="{{ ch.item or '' }}" aria-label="Item do checklist"></td>
+                          <td>{{ m.select_rotulos('chk_situacao[]', 'situacao_checklist', ch.situacao or 'pendente') }}</td>
+                          <td><input type="text" name="chk_obs[]" value="{{ ch.obs or '' }}" aria-label="Observação do checklist"></td>
+                        </tr>
+                      {% endfor %}
+                      {% for _ in range(3) %}
+                        <tr>
+                          <td><input type="text" name="chk_item[]" value="" placeholder="Novo item do checklist (vazio é ignorado)" aria-label="Novo item do checklist"></td>
+                          <td>{{ m.select_rotulos('chk_situacao[]', 'situacao_checklist', 'pendente') }}</td>
+                          <td><input type="text" name="chk_obs[]" value="" placeholder="Observação ou pendência" aria-label="Observação do novo item"></td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="form-grid" style="margin-top:14px;">
+                {% call m.field('Situação na quarentena', 'gov.status') %}{{ m.status_select(ef_st) }}{% endcall %}
+                {% call m.field('Justificativa técnica', 'gov.justificativa', 'span-all') %}<input type="text" name="justificativa_contadora" value="{{ e.ef_justificativa or '' }}">{% endcall %}
+              </div>
+              <div class="barra-acoes">{{ m.acoes() }}</div>
+            </fieldset>
+          </form>
+        </div>
+      </details>
+    </section>
+  {% else %}
+    <section class="card"><div class="vazio">Nenhum estabelecimento cadastrado para a empresa do Dossiê 3.</div></section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -43,6 +43,108 @@
     </table>
     <p class="fonte">Fonte: auditoria.vw_pendencias_quarentena (dossie = 'D3').</p>
   {% endif %}
+{% elif doc == 'd3_02_parametrizacao' %}
+  <h2>1. Enquadramento Tributário Vigente (Somente Leitura)</h2>
+  <table class="ficha keep">
+    <tbody>
+      <tr><td>Porte</td><td>{{ rot(enq_f1.porte, 'porte') if enq_f1 and enq_f1.porte else '—' }}</td></tr>
+      <tr><td>Regime tributário</td><td>{{ rot(enq_f1.regime_tributario, 'regime_tributario') if enq_f1 and enq_f1.regime_tributario else '—' }}</td></tr>
+      <tr><td>CNAE principal</td><td class="mono">{{ enq_f1.cnae_principal if enq_f1 and enq_f1.cnae_principal else '—' }}</td></tr>
+      <tr><td>Vigência</td><td class="mono">{{ fmt_data(enq_f1.vigente_de) if enq_f1 else '—' }}{% if enq_f1 and enq_f1.vigente_ate %} a {{ fmt_data(enq_f1.vigente_ate) }}{% endif %}</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: erp.enquadramento_historico (somente leitura).</p>
+
+  <h2>2. Parametrização Fiscal por Estabelecimento</h2>
+  {% for e in estabs_f1 %}
+    {%- set ef_st = e.ef_status if 'ef_status' in e else e.status_validacao -%}
+    <p class="tt">Ficha {{ loop.index }} — {{ rot(e.tipo, 'tipo_estab') if e.tipo else 'Estabelecimento' }} ({{ e.municipio or '—' }}/{{ e.uf or '—' }}) {{ m.badge(ef_st or 'pendente_revisao') }}</p>
+    <table class="ficha keep">
+      <tbody>
+        <tr><td>CNPJ</td><td class="mono">{{ e.cnpj or '—' }}</td></tr>
+        <tr><td>Município / UF</td><td>{{ e.municipio or '—' }}/{{ e.uf or '—' }}</td></tr>
+        <tr><td>Inscrição Estadual (IE)</td><td class="mono">{{ e.inscricao_estadual or 'Não informado pelo cliente' }}</td></tr>
+        <tr><td>Inscrição Municipal (IM)</td><td class="mono">{{ e.inscricao_municipal or 'Não informado pelo cliente' }}</td></tr>
+        <tr><td>CRT</td><td>{{ rot(e.crt, 'crt') if e.crt else '—' }}</td></tr>
+        <tr><td>Regime tributário</td><td>{{ e.regime_tributario or '—' }}</td></tr>
+        <tr><td>CNAE fiscal</td><td class="mono">{{ e.cnae_fiscal or '—' }}</td></tr>
+        <tr><td>Vigente desde</td><td class="mono">{{ fmt_data(e.vigente_de) }}</td></tr>
+        <tr><td>Responsável / Aprovador</td><td>{{ e.responsavel_alteracao or '—' }} / {{ e.aprovador_alteracao or '—' }}</td></tr>
+        {% if e.ef_apontamento %}
+          <tr><td>Apontamento de auditoria</td><td>{{ e.ef_apontamento }}</td></tr>
+        {% endif %}
+        {% if e.ef_justificativa %}
+          <tr><td>Justificativa técnica</td><td>{{ e.ef_justificativa }}</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+
+    <p class="tt">Tabela {{ loop.index }} — Checklist de parametrização fiscal ({{ e.municipio or '—' }}/{{ e.uf or '—' }})</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Situação</th>
+          <th>Observação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ch in e.checklist_fiscal_json or [] %}
+          <tr>
+            <td>{{ ch.item or '—' }}</td>
+            <td>{{ rot(ch.situacao, 'situacao_checklist') if ch.situacao else '—' }}</td>
+            <td>{{ ch.obs or '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3">—</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>—</p>
+  {% endfor %}
+  <p class="fonte">Fonte: erp.estabelecimento (leitura) e erp.estabelecimento_fiscal (atributos fiscais 1:1 e checklist JSONB).</p>
+
+  <h2>3. Divergência Cadastral do Caso: Duas 'Rota Sul'</h2>
+  <div class="caixa at">
+    <span class="rot">Nota de achado cadastral (somente leitura)</span>
+    <p>O quadro abaixo confronta os estabelecimentos do Dossiê 3 com os cadastrados em <span class="mono">emp:rota_sul_d4</span>. Os cadastros permanecem separados sem fusão nem alteração em <span class="mono">erp.estabelecimento</span>.</p>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Cadastro / Empresa</th>
+        <th>Tipo</th>
+        <th>CNPJ</th>
+        <th>Município</th>
+        <th>UF</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in estabs_f1 %}
+        <tr>
+          <td>{{ empresa.nome_curto or 'Rota Sul' }} ({{ empresa.chave or 'emp:rota_sul_d2' }})</td>
+          <td>{{ rot(e.tipo, 'tipo_estab') if e.tipo else '—' }}</td>
+          <td class="mono">{{ e.cnpj or '—' }}</td>
+          <td>{{ e.municipio or '—' }}</td>
+          <td class="mono">{{ e.uf or '—' }}</td>
+        </tr>
+      {% endfor %}
+      {% for d in div_f1 %}
+        <tr>
+          <td>{{ d.empresa_nome or 'Rota Sul (D4)' }} ({{ d.empresa_chave or 'emp:rota_sul_d4' }})</td>
+          <td>{{ rot(d.tipo, 'tipo_estab') if d.tipo else '—' }}</td>
+          <td class="mono">{{ d.cnpj or '—' }}</td>
+          <td>{{ d.municipio or '—' }}</td>
+          <td class="mono">{{ d.uf or '—' }}</td>
+        </tr>
+      {% endfor %}
+      {% if not estabs_f1 and not div_f1 %}
+        <tr><td colspan="5">—</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: erp.estabelecimento (empresas emp:rota_sul_d2 e emp:rota_sul_d4).</p>
 {% elif doc == 'd3_03_produtos_ti' %}
   {%- set prods_ativos = produtos_f3|rejectattr('status_validacao', 'equalto', 'acervo_referencia')|list -%}
 

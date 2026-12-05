@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any, Mapping, Sequence
 
 from sistema.erp import motor_fiscal
@@ -9,12 +10,15 @@ from sistema.pg.db import conectar_pg
 from sistema.web import repo
 
 EMPRESA_HORIZONTE_CHAVE = "emp:horizonte"
+EMPRESA_ROTA_SUL_D4_CHAVE = "emp:rota_sul_d4"
 DOC_NFSE_CHAVE = "nrm:df:d3:nfse_2026_000184"
 TIPOS_AUDITORIA_NFSE = ("papel_trabalho_nfse", "achado_nfse")
 SITUACOES_AUDITORIA_NFSE = ("aberto_cliente", "conforme")
 _STATUS_VALIDACAO = ("pendente_revisao", "alerta_inconsistencia", "homologado_contadora")
 _STATUS_VALIDACAO_PRODUTO = ("acervo_referencia", *_STATUS_VALIDACAO)
 ORIGENS_MERCADORIA = ("0", "1", "2", "3", "4", "5", "6", "7", "8")
+CRTS_VALIDOS = ("", "1", "2", "3", "4")
+SITUACOES_CHECKLIST_FISCAL = ("ok", "pendente", "nao_aplicavel")
 _TRIBUTOS_FEDERAIS = ("IRRF", "CSLL", "PIS", "COFINS")
 
 
@@ -515,4 +519,168 @@ def excluir_regra_operacao(regra_id: int) -> None:
             )
             if cur.rowcount == 0:
                 raise ValueError("Regra de operação não encontrada.")
+        conn.commit()
+
+
+# -------------------------------------------------------------------------
+# ESTACAO F1: PARAMETRIZACAO FISCAL DOS ESTABELECIMENTOS (1:1 SATELITE)
+# -------------------------------------------------------------------------
+def _lista_campo_form(form: Mapping[str, Any], chave: str) -> list[Any]:
+    if hasattr(form, "getlist"):
+        return list(form.getlist(chave))
+    val = form.get(chave)
+    if val is None:
+        return []
+    if isinstance(val, (list, tuple)):
+        return list(val)
+    return [val]
+
+
+def _checklist_do_form(form: Mapping[str, Any]) -> list[dict[str, str]]:
+    """Converte listas paralelas chk_item[], chk_situacao[] e chk_obs[] em lista JSON do checklist."""
+    # ponytail: checklist salvo em bloco JSONB por estabelecimento; se exigir homologacao individual item a item, normalizar em tabela filha.
+    itens = _lista_campo_form(form, "chk_item[]")
+    situacoes = _lista_campo_form(form, "chk_situacao[]")
+    obs_lista = _lista_campo_form(form, "chk_obs[]")
+    resultado: list[dict[str, str]] = []
+    for idx, raw_item in enumerate(itens):
+        item = str(raw_item or "").strip()
+        if not item:
+            continue
+        raw_sit = str(situacoes[idx] if idx < len(situacoes) else "pendente").strip()
+        situacao = raw_sit or "pendente"
+        if situacao not in SITUACOES_CHECKLIST_FISCAL:
+            raise ValueError(
+                "Situação do item do checklist inválida (permitido: ok, pendente ou nao_aplicavel)."
+            )
+        obs = str(obs_lista[idx] if idx < len(obs_lista) else "").strip()
+        resultado.append({"item": item, "situacao": situacao, "obs": obs})
+    return resultado
+
+
+def carregar_parametrizacao_fiscal() -> dict[str, Any]:
+    """Carrega estabelecimentos + satelite fiscal, ultimo enquadramento e divergencia (emp:rota_sul_d4)."""
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        emp_d3_id = int(emp_d3["id"])
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT es.*, ef.id AS ef_id, ef.inscricao_estadual, ef.inscricao_municipal,
+                       ef.crt, ef.regime_tributario, ef.cnae_fiscal, ef.vigente_de,
+                       ef.responsavel_alteracao, ef.aprovador_alteracao, ef.checklist_fiscal_json,
+                       ef.status_validacao AS ef_status, ef.justificativa_contadora AS ef_justificativa,
+                       ef.apontamento_auditoria AS ef_apontamento
+                FROM erp.estabelecimento es
+                LEFT JOIN erp.estabelecimento_fiscal ef ON ef.estabelecimento_id = es.id
+                WHERE es.empresa_id = %s
+                ORDER BY es.tipo, es.id
+                """,
+                (emp_d3_id,),
+            )
+            estabelecimentos = []
+            for row in cur.fetchall():
+                item = dict(row)
+                chk = item.get("checklist_fiscal_json")
+                if isinstance(chk, str):
+                    chk = json.loads(chk)
+                item["checklist_fiscal_json"] = list(chk) if isinstance(chk, list) else []
+                estabelecimentos.append(item)
+
+            cur.execute(
+                """
+                SELECT enq.*, p.nome_canonico AS rt_nome
+                FROM erp.enquadramento_historico enq
+                LEFT JOIN erp.pessoa p ON p.id = enq.responsavel_tecnico_pessoa_id
+                WHERE enq.empresa_id = %s
+                ORDER BY enq.vigente_de DESC, enq.id DESC
+                LIMIT 1
+                """,
+                (emp_d3_id,),
+            )
+            enquadramento = cur.fetchone()
+
+            cur.execute(
+                """
+                SELECT es.*, e.chave AS empresa_chave, e.nome_curto AS empresa_nome
+                FROM erp.estabelecimento es
+                JOIN erp.empresa e ON e.id = es.empresa_id
+                WHERE e.chave = %s
+                ORDER BY es.tipo, es.id
+                """,
+                (EMPRESA_ROTA_SUL_D4_CHAVE,),
+            )
+            divergencia = cur.fetchall()
+
+    return {
+        "empresa": emp_d3,
+        "estabelecimentos": estabelecimentos,
+        "enquadramento": enquadramento,
+        "divergencia": divergencia,
+    }
+
+
+def salvar_estabelecimento_fiscal(estab_id: int, form: Mapping[str, Any]) -> None:
+    """Grava atributos fiscais e checklist exclusivamente em erp.estabelecimento_fiscal (sem tocar em erp.estabelecimento)."""
+    # ponytail: 1 registro por estabelecimento_id (UNIQUE); se exigir historico temporal de CRT/regime por vigencia, trocar UNIQUE(estabelecimento_id) por UNIQUE(estabelecimento_id, vigente_de).
+    crt_raw = (form.get("crt") or "").strip()
+    if crt_raw not in CRTS_VALIDOS:
+        raise ValueError("CRT inválido (permitido: 1, 2, 3, 4 ou vazio).")
+    crt = crt_raw or None
+
+    status_validacao = (form.get("status_validacao") or "pendente_revisao").strip()
+    if status_validacao not in _STATUS_VALIDACAO:
+        raise ValueError("Situação na quarentena inválida.")
+
+    justificativa = (form.get("justificativa_contadora") or "").strip() or None
+    _validar_homologacao(status_validacao, justificativa)
+
+    checklist = _checklist_do_form(form)
+    inscricao_estadual = (form.get("inscricao_estadual") or "").strip() or None
+    inscricao_municipal = (form.get("inscricao_municipal") or "").strip() or None
+    regime_tributario = (form.get("regime_tributario") or "").strip() or None
+    cnae_fiscal = (form.get("cnae_fiscal") or "").strip() or None
+    vigente_de = (form.get("vigente_de") or "").strip() or None
+    responsavel_alteracao = (form.get("responsavel_alteracao") or "").strip() or None
+    aprovador_alteracao = (form.get("aprovador_alteracao") or "").strip() or None
+
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        emp_d3_id = int(emp_d3["id"])
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, chave FROM erp.estabelecimento WHERE id = %s AND empresa_id = %s",
+                (estab_id, emp_d3_id),
+            )
+            estab = cur.fetchone()
+            if not estab:
+                raise ValueError("Estabelecimento não pertence à empresa do Dossiê 3.")
+
+            chave = f"ef:{estab['chave']}"
+            cur.execute(
+                """
+                INSERT INTO erp.estabelecimento_fiscal
+                    (chave, estabelecimento_id, inscricao_estadual, inscricao_municipal, crt,
+                     regime_tributario, cnae_fiscal, vigente_de, responsavel_alteracao, aprovador_alteracao,
+                     checklist_fiscal_json, origem_registro, status_validacao, justificativa_contadora)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, 'usuario', %s, %s)
+                ON CONFLICT (estabelecimento_id) DO UPDATE
+                SET inscricao_estadual = EXCLUDED.inscricao_estadual,
+                    inscricao_municipal = EXCLUDED.inscricao_municipal,
+                    crt = EXCLUDED.crt,
+                    regime_tributario = EXCLUDED.regime_tributario,
+                    cnae_fiscal = EXCLUDED.cnae_fiscal,
+                    vigente_de = EXCLUDED.vigente_de,
+                    responsavel_alteracao = EXCLUDED.responsavel_alteracao,
+                    aprovador_alteracao = EXCLUDED.aprovador_alteracao,
+                    checklist_fiscal_json = EXCLUDED.checklist_fiscal_json,
+                    status_validacao = EXCLUDED.status_validacao,
+                    justificativa_contadora = EXCLUDED.justificativa_contadora
+                """,
+                (
+                    chave, estab_id, inscricao_estadual, inscricao_municipal, crt,
+                    regime_tributario, cnae_fiscal, vigente_de, responsavel_alteracao, aprovador_alteracao,
+                    json.dumps(checklist, ensure_ascii=False), status_validacao, justificativa,
+                ),
+            )
         conn.commit()
