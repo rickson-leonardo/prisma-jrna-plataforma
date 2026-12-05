@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
-{% block title %}Emissão do {{ 'Dossiê 2' if empresa.dossie == 'D2' else 'Dossiê 1' }}{% endblock %}
+{% block title %}Emissão do {{ 'Dossiê 3' if empresa.dossie == 'D3' else ('Dossiê 2' if empresa.dossie == 'D2' else 'Dossiê 1') }}{% endblock %}
 {% block content %}
 {% set pend_total = quarentena|sum(attribute='pendentes') + quarentena|sum(attribute='inconsistencias') %}
 <div class="topbar">
   <div>
-    <div class="kicker">Estação 6 · Sustentação do {{ 'Dossiê 2' if empresa.dossie == 'D2' else 'Dossiê 1' }}</div>
-    <h2>Emissão dos documentos do {{ 'Dossiê 2 — Rota Sul' if empresa.dossie == 'D2' else 'Dossiê 1' }}</h2>
+    <div class="kicker">Estação 6 · Sustentação do {{ 'Dossiê 3' if empresa.dossie == 'D3' else ('Dossiê 2' if empresa.dossie == 'D2' else 'Dossiê 1') }}</div>
+    <h2>Emissão dos documentos do {{ 'Dossiê 3 — Rota Sul (fiscal)' if empresa.dossie == 'D3' else ('Dossiê 2 — Rota Sul' if empresa.dossie == 'D2' else 'Dossiê 1') }}</h2>
     <div class="subtitle">Pacote oficial em PDF (padrão DMA-PRISMA-2026-v3) e planilha XLSX gerados diretamente do PostgreSQL.</div>
   </div>
   {% if modo_cloud %}
@@ -24,14 +24,14 @@
   {% if pend_total %}
     <div class="alerta"><span class="badge b-at">Atenção</span><div><strong>{{ pend_total }} registros não homologados.</strong> O pacote pode ser emitido como pré-visualização: cada PDF sai com aviso de governança na capa e os itens afetados marcados como rascunho.</div><span></span></div>
   {% else %}
-    <div class="alerta info"><span class="badge b-ok">Conforme</span><div>Todos os registros do Dossiê 1 estão homologados.</div><span></span></div>
+    <div class="alerta info"><span class="badge b-ok">Conforme</span><div>Todos os registros do {{ 'Dossiê 3' if empresa.dossie == 'D3' else 'Dossiê 1' }} estão homologados.</div><span></span></div>
   {% endif %}
   <table>
     <thead><tr>{{ m.th('Módulo', 'col.modulo') }}{{ m.th('Total', 'col.total', 'num') }}{{ m.th('Homologados', 'col.homologados', 'num') }}{{ m.th('Inconsist.', 'col.inconsistencias', 'num') }}{{ m.th('Pendentes', 'col.pendentes', 'num') }}<th>Onde revisar</th></tr></thead>
     <tbody>
       {% for q in quarentena %}
         <tr><td>{{ q.modulo|rotulo('modulo') }}</td><td class="num">{{ q.total }}</td><td class="num">{{ q.homologados }}</td><td class="num">{{ q.inconsistencias }}</td><td class="num">{{ q.pendentes }}</td>
-        <td>{% set est = {'cadastro_empresa':'cadastro','cadastro_estabelecimento':'cadastro','cadastro_socios':'cadastro','cadastro_pessoas':'cadastro','cadastro_identificadores':'cadastro','cadastro_enquadramento':'cadastro','instrumentos_societarios':'instrumentos','legalizacao_df':'legalizacao','orcamento_tributario':'planejamento','consultas_normativas':'sustentacao','decisoes_preliminares':'sustentacao','conformidade_criterios':'sustentacao','diario_ia':'sustentacao','documentos_dossie1':'emissao','contratos_servico':'onboarding','diligencia_onboarding':'onboarding','dp_contratos':'dp','dp_esocial':'dp','dp_parametros':'dp','folha_pagamento':'folha','auditoria_trabalhista':'folha'}.get(q.modulo) %}{% if est and endpoint_existe(est) %}<a href="{{ url_for(est) }}{{ '#secoes' if est == 'emissao' }}">Abrir estação</a>{% endif %}</td></tr>
+        <td>{% set est = {'cadastro_empresa':'cadastro','cadastro_estabelecimento':'cadastro','cadastro_socios':'cadastro','cadastro_pessoas':'cadastro','cadastro_identificadores':'cadastro','cadastro_enquadramento':'cadastro','instrumentos_societarios':'instrumentos','legalizacao_df':'legalizacao','orcamento_tributario':'planejamento','consultas_normativas':'sustentacao','decisoes_preliminares':'sustentacao','conformidade_criterios':'sustentacao','diario_ia':'sustentacao','documentos_dossie1':'emissao','contratos_servico':'onboarding','diligencia_onboarding':'onboarding','dp_contratos':'dp','dp_esocial':'dp','dp_parametros':'dp','folha_pagamento':'folha','auditoria_trabalhista':'folha','fiscal_parametrizacao':'fiscal_parametrizacao','fiscal_obrigacoes':'fiscal_obrigacoes','fiscal_produtos':'fiscal_produtos','fiscal_regras_operacao':'fiscal_produtos','fiscal_parametros':'fiscal_nfse','fiscal_fechamento':'fiscal_fechamento','fiscal_auditoria_nfse':'fiscal_nfse'}.get(q.modulo) %}{% if est and endpoint_existe(est) %}<a href="{{ url_for(est) }}{{ '#secoes' if est == 'emissao' }}">Abrir estação</a>{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -39,7 +39,7 @@
 
 <section class="card" id="pacote">
   <div class="tt">
-    <h3><span class="tt-n">6.2</span>Pacote do Dossiê 1{{ m.tip('tab.pacote', 'Pacote') }}</h3>
+    <h3><span class="tt-n">6.2</span>Pacote do {{ 'Dossiê 3' if empresa.dossie == 'D3' else 'Dossiê 1' }}{{ m.tip('tab.pacote', 'Pacote') }}</h3>
     <span class="acoes">
       <a class="btn btn-sec" href="{{ url_for('baixar_xlsx_online') }}">Baixar planilha (.xlsx)</a>{{ m.tip('acao.xlsx_online', 'Baixar XLSX') }}
       {% if not modo_cloud %}<a class="btn btn-sec" href="{{ url_for('baixar_zip') }}">Baixar pacote (.zip)</a>{{ m.tip('acao.zip', 'Baixar .zip') }}{% endif %}
@@ -72,7 +72,7 @@
     </tbody>
   </table>
   </div>
-  <p class="fonte">{% if modo_cloud %}Versão online: abra cada documento e use “Imprimir / Salvar em PDF” pelo navegador (A4).{% else %}Destino: <span class="mono">plataforma/exportacoes/dossie1/</span>. Renderização Playwright + Microsoft Edge; conferência com PyMuPDF.{% endif %}</p>
+  <p class="fonte">{% if modo_cloud %}Versão online: abra cada documento e use “Imprimir / Salvar em PDF” pelo navegador (A4).{% else %}Destino: <span class="mono">plataforma/exportacoes/{{ 'dossie3' if empresa.dossie == 'D3' else 'dossie1' }}/</span>. Renderização Playwright + Microsoft Edge; conferência com PyMuPDF.{% endif %}</p>
 </section>
 
 <section class="card" id="secoes">
@@ -95,7 +95,7 @@
               {% call m.field('Título', 'doc.titulo', 'span-2') %}<input type="text" name="titulo" value="{{ s.titulo }}" required>{% endcall %}
               <div class="span-all marcadores-bar">
                 <span class="lbl">Inserir valor vivo{{ m.tip('doc.marcadores', 'Marcadores vivos') }}</span>
-                {% set _mks = ['BRUTO_TOTAL','INSS_TOTAL','FGTS_TOTAL','LIQUIDO_A','LIQUIDO_B','PROVISOES_TOTAL','CUSTO_SIMPLES','SUBSIDIO_VT','VR_TOTAL','IMPACTO_EXCLUSAO_SIMPLES'] if empresa.dossie == 'D2' else ['CAPITAL_SOCIAL','RECEITA_A1','RECEITA_A2','RECEITA_A3','LUCRO_A1','LUCRO_A2','LUCRO_A3','VPL','TIR','PAYBACK_DESCONTADO','LTV_CAC'] %}
+                {% set _mks = [] if empresa.dossie == 'D3' else (['BRUTO_TOTAL','INSS_TOTAL','FGTS_TOTAL','LIQUIDO_A','LIQUIDO_B','PROVISOES_TOTAL','CUSTO_SIMPLES','SUBSIDIO_VT','VR_TOTAL','IMPACTO_EXCLUSAO_SIMPLES'] if empresa.dossie == 'D2' else ['CAPITAL_SOCIAL','RECEITA_A1','RECEITA_A2','RECEITA_A3','LUCRO_A1','LUCRO_A2','LUCRO_A3','VPL','TIR','PAYBACK_DESCONTADO','LTV_CAC']) %}
                 {% for mk in _mks %}
                   <button type="button" class="chip js-ins-mk" data-mk="{{ '{{' ~ mk ~ '}}' }}">{{ '{{' ~ mk ~ '}}' }}</button>
                 {% endfor %}
@@ -120,8 +120,8 @@
           <input type="hidden" name="status_validacao" value="pendente_revisao">
           <fieldset class="crud-fs" disabled>
           <div class="form-grid">
-            {% set _doc_grp = 'documento_d2' if empresa.dossie == 'D2' else 'documento_d1' %}
-            {% call m.field('Documento', 'doc.documento') %}{{ m.select_rotulos('documento', _doc_grp, 'd2_00_indice' if empresa.dossie == 'D2' else 'plano_negocios') }}{% endcall %}
+            {% set _doc_grp = 'documento_d3' if empresa.dossie == 'D3' else ('documento_d2' if empresa.dossie == 'D2' else 'documento_d1') %}
+            {% call m.field('Documento', 'doc.documento') %}{{ m.select_rotulos('documento', _doc_grp, 'd3_00_indice' if empresa.dossie == 'D3' else ('d2_00_indice' if empresa.dossie == 'D2' else 'plano_negocios')) }}{% endcall %}
             {% call m.field('Código da seção', 'doc.codigo') %}<input class="mono-in" type="text" name="codigo_secao" placeholder="S11">{% endcall %}
             {% call m.field('Ordem', 'doc.ordem') %}<input type="text" data-fmt="int" name="ordem">{% endcall %}
             {% call m.field('Título', 'doc.titulo', 'span-2') %}<input type="text" name="titulo" required>{% endcall %}

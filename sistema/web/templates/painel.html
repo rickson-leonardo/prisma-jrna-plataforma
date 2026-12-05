@@ -4,9 +4,9 @@
 {% block content %}
 <div class="topbar">
   <div>
-    <div class="kicker">Estação 0 · {{ 'Dossiê 2 (Rota Sul)' if empresa.dossie == 'D2' else 'Dossiê 1 (PRISMA JRNA)' }}</div>
+    <div class="kicker">Estação 0 · {{ 'Dossiê 3 — Rota Sul (fiscal)' if empresa.dossie == 'D3' else ('Dossiê 2 (Rota Sul)' if empresa.dossie == 'D2' else 'Dossiê 1 (PRISMA JRNA)') }}</div>
     <h2>Painel da Contadora — {{ empresa.nome_curto }}</h2>
-    <div class="subtitle">Operação do ERP contábil e sustentação técnica do {{ 'Dossiê 2 (09/2026)' if empresa.dossie == 'D2' else 'Dossiê 1' }} em uma única visão.</div>
+    <div class="subtitle">Operação do ERP contábil e sustentação técnica do {{ 'Dossiê 3' if empresa.dossie == 'D3' else ('Dossiê 2 (09/2026)' if empresa.dossie == 'D2' else 'Dossiê 1') }} em uma única visão.</div>
   </div>
   <form method="post" action="{{ url_for('post_revalidar') }}" class="acoes">
     {{ m.csrf() }}<button class="btn btn-primary" type="submit">Reexecutar auditoria cruzada</button>{{ m.tip('acao.revalidar', 'Reexecutar auditoria cruzada') }}
@@ -28,6 +28,9 @@
   {% else %}
     <p class="vazio">Competência 09/2026 aberta. Execute o recálculo na Estação 9 (Folha e Auditoria).</p>
   {% endif %}
+{% elif empresa.dossie == 'D3' %}
+  <div class="zona"><span class="mundo mundo-erp">Operação ERP · Dossiê 3</span><h2>Setor Fiscal — Rota Sul (Simples Nacional, Anexo I)</h2></div>
+  <p class="vazio">Use o menu lateral (F1–F8) para operar parametrização, obrigações, produtos, documentos, importação, vendas, fechamento e auditoria da NFS-e.</p>
 {% else %}
   <div class="zona"><span class="mundo mundo-erp">Operação ERP</span><h2>Cenário financeiro oficial</h2></div>
   {% if cenario_oficial %}

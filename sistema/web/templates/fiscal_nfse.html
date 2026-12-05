@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Auditoria da NFS-e (D3){% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="kicker">Estação F8 · Dossiê 3</div>
+    <h2>Auditoria da NFS-e (Horizonte × ente federal)</h2>
+    <div class="subtitle">Espelho somente leitura da NFS-e, papel de trabalho em 6 linhas pelo motor fiscal, parâmetros federais e achados em quarentena.</div>
+  </div>
+</div>
+{{ m.guia('fiscal_nfse') }}
+
+{% macro select_situacao_nfse(atual) -%}
+<select name="situacao_achado">
+  <option value="aberto_cliente" {{ 'selected' if atual == 'aberto_cliente' }}>{{ 'aberto_cliente'|rotulo('situacao_achado') }}</option>
+  <option value="conforme" {{ 'selected' if atual == 'conforme' }}>{{ 'conforme'|rotulo('situacao_achado') }}</option>
+</select>
+{%- endmacro %}
+
+{% macro item_registro_nfse(a) -%}
+<details class="item" id="nfse-reg-{{ a.id }}" data-item data-status="{{ a.status_validacao }}" style="--cols: 108px minmax(0,1fr) auto">
+  <summary>
+    <span class="it-cod">{{ a.codigo }}</span>
+    <span class="it-tit">{{ a.titulo }}<span class="it-sub">{{ a.tipo_registro|rotulo('tipo_auditoria') }} · <strong>{{ a.situacao_achado|rotulo('situacao_achado') }}</strong> · {{ a.responsavel or '—' }} ({{ a.prazo_texto or '—' }})</span></span>
+    <span class="it-meta">{{ m.badge(a.status_validacao) }}</span>
+  </summary>
+  <div class="corpo crud-bloco" data-crud-bloco>
+    {{ m.governanca(a) }}
+    {{ m.crud_ctrl() }}
+    <form method="post" action="{{ url_for('post_fiscal_nfse_registro_salvar', item_id=a.id) }}">
+      {{ m.csrf() }}
+      <fieldset class="crud-fs" disabled>
+      <div class="form-grid">
+        {% call m.field('Título', 'f8.titulo', 'span-2') %}<input type="text" name="titulo" value="{{ a.titulo }}" required>{% endcall %}
+        {% call m.field('Situação do achado', 'f8.situacao') %}{{ select_situacao_nfse(a.situacao_achado) }}{% endcall %}
+        {% call m.field('Situação na quarentena', 'gov.status') %}{{ m.status_select(a.status_validacao) }}{% endcall %}
+        {% call m.field('Norma de referência', 'f8.norma', 'span-2') %}<input type="text" name="norma_referencia" value="{{ a.norma_referencia or '' }}">{% endcall %}
+        {% call m.field('Responsável', 'f8.responsavel') %}<input type="text" name="responsavel" value="{{ a.responsavel or '' }}">{% endcall %}
+        {% call m.field('Prazo', 'f8.prazo') %}<input type="text" name="prazo_texto" value="{{ a.prazo_texto or '' }}">{% endcall %}
+        {% call m.field('Valor informado (R$)', 'f8.valor_informado') %}<input class="num-in" type="text" data-fmt="num" name="valor_v1_reais" value="{{ a.valor_v1_centavos|reais_in if a.valor_v1_centavos is not none else '' }}">{% endcall %}
+        {% call m.field('Valor recalculado (R$)', 'f8.valor_recalculado') %}<input class="num-in" type="text" data-fmt="num" name="valor_recalculado_reais" value="{{ a.valor_recalculado_centavos|reais_in if a.valor_recalculado_centavos is not none else '' }}">{% endcall %}
+        {% call m.field('Informado / Evidência examinada', 'f8.evidencia', 'span-all') %}<textarea name="objetivo_ou_evidencia">{{ a.objetivo_ou_evidencia or '' }}</textarea>{% endcall %}
+        {% call m.field('Procedimento / Risco / Providência', 'f8.risco', 'span-all') %}<textarea name="procedimento_ou_risco">{{ a.procedimento_ou_risco or '' }}</textarea>{% endcall %}
+        {% call m.field('Correto / Conclusão proposta', 'f8.conclusao', 'span-all') %}<textarea class="longo" name="conclusao_ou_correcao">{{ a.conclusao_ou_correcao or '' }}</textarea>{% endcall %}
+        {% call m.field('Justificativa técnica', 'gov.justificativa', 'span-all') %}<input type="text" name="justificativa_contadora" value="{{ a.justificativa_contadora or '' }}">{% endcall %}
+      </div>
+      <div class="barra-acoes">{{ m.acoes() }}</div>
+      </fieldset>
+    </form>
+  </div>
+</details>
+{%- endmacro %}
+
+{% macro novo_registro_nfse(tipo_reg, rotulo_resumo, placeholder_cod) -%}
+<details class="item">
+  <summary><span class="it-cod">+ Novo</span><span class="it-tit">{{ rotulo_resumo }}</span><span></span></summary>
+  <div class="corpo crud-bloco" data-crud-bloco>
+    {{ m.crud_ctrl('Habilitar inclusão', 'modo.incluir') }}
+    <form method="post" action="{{ url_for('post_fiscal_nfse_registro_novo') }}">
+      {{ m.csrf() }}
+      <input type="hidden" name="tipo_registro" value="{{ tipo_reg }}">
+      <input type="hidden" name="status_validacao" value="pendente_revisao">
+      <fieldset class="crud-fs" disabled>
+      <div class="form-grid">
+        {% call m.field('Código', 'f8.codigo') %}<input class="mono-in" type="text" name="codigo" placeholder="{{ placeholder_cod }}" required>{% endcall %}
+        {% call m.field('Título', 'f8.titulo', 'span-2') %}<input type="text" name="titulo" required>{% endcall %}
+        {% call m.field('Situação do achado', 'f8.situacao') %}{{ select_situacao_nfse('aberto_cliente') }}{% endcall %}
+        {% call m.field('Norma de referência', 'f8.norma', 'span-2') %}<input type="text" name="norma_referencia">{% endcall %}
+        {% call m.field('Responsável', 'f8.responsavel') %}<input type="text" name="responsavel">{% endcall %}
+        {% call m.field('Prazo', 'f8.prazo') %}<input type="text" name="prazo_texto">{% endcall %}
+        {% call m.field('Valor informado (R$)', 'f8.valor_informado') %}<input class="num-in" type="text" data-fmt="num" name="valor_v1_reais">{% endcall %}
+        {% call m.field('Valor recalculado (R$)', 'f8.valor_recalculado') %}<input class="num-in" type="text" data-fmt="num" name="valor_recalculado_reais">{% endcall %}
+        {% call m.field('Informado / Evidência examinada', 'f8.evidencia', 'span-all') %}<textarea name="objetivo_ou_evidencia"></textarea>{% endcall %}
+        {% call m.field('Procedimento / Risco / Providência', 'f8.risco', 'span-all') %}<textarea name="procedimento_ou_risco"></textarea>{% endcall %}
+        {% call m.field('Correto / Conclusão proposta', 'f8.conclusao', 'span-all') %}<textarea name="conclusao_ou_correcao"></textarea>{% endcall %}
+      </div>
+      <div class="barra-acoes"><span class="acoes"><button class="btn btn-primary" type="submit">Adicionar registro</button>{{ m.tip('acao.incluir', 'Incluir') }}</span></div>
+      </fieldset>
+    </form>
+  </div>
+</details>
+{%- endmacro %}
+
+{# ==================== BLOCO 1: ESPELHO DA NFS-E ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 1 · Espelho da NFS-e</span><h2>1. Dados da NFS-e examinada (somente leitura)</h2></div>
+<section class="card" id="espelho-nfse">
+  {{ m.titulo_tabela('F8.1', 'Identificação da NFS-e e tributos informados', 'f8.espelho', 'erp.vw_auditoria_retencoes_d3 · erp.documento_fiscal') }}
+  <div class="grid-kpi">
+    <div class="kpi"><div class="k-l">Número da NFS-e</div><div class="val">{{ nfse.numero or '—' }}</div><small>{% if nfse.chave_acesso %}Chave <span class="mono">{{ nfse.chave_acesso }}</span>{% else %}<span class="mono">{{ nfse.documento_chave }}</span>{% endif %}</small></div>
+    <div class="kpi"><div class="k-l">Data de emissão</div><div class="val">{{ nfse.data_emissao|data_br }}</div><small>Documento fiscal auditado</small></div>
+    <div class="kpi"><div class="k-l">Prestador</div><div class="val txt">{{ nfse.prestador or '—' }}</div><small>Emitente da NFS-e</small></div>
+    <div class="kpi"><div class="k-l">Tomador</div><div class="val txt">{{ nfse.tomador or '—' }}</div><small>Ente federal pagador</small></div>
+    <div class="kpi"><div class="k-l">Natureza da operação</div><div class="val txt">{{ nfse.natureza_operacao or '—' }}</div><small>Conforme documento fiscal</small></div>
+    <div class="kpi"><div class="k-l">Valor bruto dos serviços</div><div class="val">{{ nfse.valor_total_centavos|brl }}</div><small>Base de referência da nota</small></div>
+  </div>
+  <div class="tabela-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Tributo informado</th>
+          <th scope="col" class="num">Base de cálculo</th>
+          <th scope="col">Alíquota informada</th>
+          <th scope="col" class="num">Valor retido informado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in nfse.tributos %}
+          <tr>
+            <td class="mono"><strong>{{ t.tributo }}</strong></td>
+            <td class="num">{{ t.base_centavos|brl }}</td>
+            <td class="mono">{{ t.aliquota_texto or '—' }}</td>
+            <td class="num">{{ t.valor_centavos|brl }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="vazio">Nenhum tributo informado encontrado na visão da NFS-e.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# ==================== BLOCO 2: PAPEL DE TRABALHO (MOTOR) ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 2 · Recálculo determinístico</span><h2>2. Papel de Trabalho da Auditoria (6 linhas) e Conclusão</h2></div>
+<section class="card" id="papel-trabalho">
+  {{ m.titulo_tabela('Tabela F8.2', 'Papel de trabalho apurado pelo motor fiscal', 'f8.papel_trabalho', 'motor_fiscal.auditar_retencoes') }}
+  {% set _cls_conc = 'b-ok' if resultado.conclusao == 'validado' else ('b-at' if resultado.conclusao == 'validado com ressalva' else ('b-cr' if resultado.conclusao == 'não validado' else 'b-neutro')) %}
+  <div class="grid-kpi">
+    <div class="kpi">
+      <div class="k-l">Conclusão da auditoria{{ m.tip('f8.conclusao_geral', 'Conclusão') }}</div>
+      <div class="val txt"><span class="badge {{ _cls_conc }}">{{ resultado.conclusao }}</span></div>
+      <small>Apurada exclusivamente dos dados no banco</small>
+    </div>
+    <div class="kpi">
+      <div class="k-l">Valor líquido informado</div>
+      <div class="val">{{ resultado.liquido_informado_centavos|brl }}</div>
+      <small>Bruto menos retenções informadas</small>
+    </div>
+    <div class="kpi">
+      <div class="k-l">Valor líquido recalculado</div>
+      <div class="val">{{ resultado.liquido_correto_centavos|brl if resultado.liquido_correto_centavos is not none else '—' }}</div>
+      <small>Bruto menos retenções recalculadas</small>
+    </div>
+  </div>
+
+  {% if resultado.ausentes or parametros_pendentes %}
+  <div class="alerta" role="alert" id="aviso-pendencias-f8">
+    <span class="badge b-at">Atenção</span>
+    <div>
+      <strong>Pendências de parametrização ou homologação:</strong>
+      {% if resultado.ausentes %}
+        <div class="rec">Insumos ausentes no motor: {{ resultado.ausentes|join(', ') }}.</div>
+      {% endif %}
+      {% if parametros_pendentes %}
+        <div class="rec">{{ parametros_pendentes }} parâmetro(s) legal(is) ainda não homologado(s) pela contadora.</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="tabela-wrap">
+    <table id="tabela-papel-trabalho">
+      <thead>
+        <tr>
+          {{ m.th('Item', 'f8.col_item') }}
+          {{ m.th('Informado', 'f8.col_informado') }}
+          {{ m.th('Correto', 'f8.col_correto') }}
+          {{ m.th('Diferença', 'f8.col_diferenca', 'num') }}
+          {{ m.th('Fundamento', 'f8.col_fundamento') }}
+          {{ m.th('Providência', 'f8.col_providencia') }}
+        </tr>
+      </thead>
+      <tbody>
+        {% for ln in resultado.linhas %}
+          <tr{% if loop.last %} class="total"{% endif %}>
+            <td><strong>{{ ln.item }}</strong></td>
+            <td{% if ln.informado is not string %} class="num"{% endif %}>{{ ln.informado if ln.informado is string else (ln.informado|brl if ln.informado is not none else '—') }}</td>
+            <td{% if ln.correto is not string %} class="num"{% endif %}>{{ ln.correto if ln.correto is string else (ln.correto|brl if ln.correto is not none else '—') }}</td>
+            <td class="num">{{ ln.diferenca_centavos|brl if ln.diferenca_centavos is not none else '—' }}</td>
+            <td style="font-size:12.5px;">{{ ln.fundamento or '—' }}</td>
+            <td style="font-size:12.5px;">{{ ln.providencia or '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if premissas %}
+  <div style="margin-top:16px;">
+    {{ m.titulo_tabela('', 'Premissas normativas vinculadas à F8 (' ~ premissas|length ~ ')', 'f8.premissas', 'erp.consulta_normativa') }}
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Questão</th><th scope="col">Enunciado</th><th scope="col">Norma / Fonte</th><th scope="col">Situação</th></tr>
+        </thead>
+        <tbody>
+          {% for pr in premissas %}
+            <tr>
+              <td class="mono">PR-{{ '%02d'|format(pr.numero_questao) }}</td>
+              <td>{{ pr.enunciado }}</td>
+              <td style="font-size:12px;">{{ pr.norma_citada or '—' }}{% if pr.link_oficial %} · <a href="{{ pr.link_oficial }}" target="_blank" rel="noopener">Fonte oficial</a>{% endif %}</td>
+              <td>{{ m.badge(pr.status_validacao) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+{# ==================== BLOCO 3: CRUD EDITAVEL ==================== #}
+<div class="zona"><span class="mundo mundo-sus">Bloco 3 · Quarentena e Edição</span><h2>3. Parâmetros Federais, Papel de Trabalho Editável e Achados</h2></div>
+
+<section class="card" id="parametros-fiscais">
+  {{ m.titulo_tabela('Tabela F8.3', 'Parâmetros legais de retenção federal (' ~ parametros|length ~ ')', 'f8.tab_parametros', 'erp.parametro_legal') }}
+  <div class="progs">{{ m.progresso(parametros|selectattr('status_validacao', 'equalto', 'homologado_contadora')|list|length, parametros|length, 'parâmetros federais homologados') }}</div>
+  {{ m.filtros('lista-parametros-f8', 'Buscar parâmetro por código ou norma…') }}
+  <div class="lista" id="lista-parametros-f8">
+    {% for p in parametros %}
+      <details class="item" id="param-fiscal-{{ p.id }}" data-item data-status="{{ p.status_validacao }}" style="--cols: 96px minmax(0,1fr) auto">
+        <summary>
+          <span class="it-cod">{{ p.codigo }}</span>
+          <span class="it-tit">{{ p.descricao }}<span class="it-sub">{{ p.categoria|rotulo('categoria_parametro') }} · Alíquota <span class="mono">{{ p.aliquota_micro|pct_micro if p.aliquota_micro is not none else '—' }}</span> · {{ p.norma_citada or '—' }}</span></span>
+          <span class="it-meta">{{ m.badge(p.status_validacao) }}</span>
+        </summary>
+        <div class="corpo crud-bloco" data-crud-bloco>
+          {{ m.governanca(p) }}
+          {{ m.crud_ctrl() }}
+          <form method="post" action="{{ url_for('post_fiscal_nfse_parametro_salvar', par_id=p.id) }}">
+            {{ m.csrf() }}
+            <fieldset class="crud-fs" disabled>
+            <div class="form-grid">
+              {% call m.field('Alíquota (%)', 'f8.aliquota') %}<input class="num-in" type="text" data-fmt="num" name="aliquota_pct" value="{{ p.aliquota_micro|pct_in if p.aliquota_micro is not none else '' }}">{% endcall %}
+              {% call m.field('Data da consulta', 'f8.data_consulta') %}<input type="date" name="data_consulta" value="{{ p.data_consulta or '' }}">{% endcall %}
+              {% call m.field('Situação na quarentena', 'gov.status') %}{{ m.status_select(p.status_validacao) }}{% endcall %}
+              {% call m.field('Norma citada', 'f8.norma', 'span-all') %}<input type="text" name="norma_citada" value="{{ p.norma_citada or '' }}">{% endcall %}
+              {% call m.field('Link oficial', 'f8.link', 'span-all') %}<input type="url" name="link_oficial" value="{{ p.link_oficial or '' }}">{% endcall %}
+              {% call m.field('Justificativa técnica', 'gov.justificativa', 'span-all') %}<input type="text" name="justificativa_contadora" value="{{ p.justificativa_contadora or '' }}">{% endcall %}
+            </div>
+            <div class="barra-acoes">{{ m.acoes() }}</div>
+            </fieldset>
+          </form>
+        </div>
+      </details>
+    {% else %}
+      <div class="vazio">Nenhum parâmetro federal de retenção cadastrado no banco.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card" id="papel-trabalho-edit">
+  {{ m.titulo_tabela('Tabela F8.4', 'Linhas do papel de trabalho da NFS-e (' ~ papel_trabalho|length ~ ')', 'f8.tab_papel_trabalho', 'erp.auditoria_folha') }}
+  <div class="progs">{{ m.progresso(papel_trabalho|selectattr('status_validacao', 'equalto', 'homologado_contadora')|list|length, papel_trabalho|length, 'linhas do papel de trabalho homologadas') }}</div>
+  {{ m.filtros('lista-pt-nfse', 'Buscar linha do papel de trabalho por código ou título…') }}
+  <div class="lista" id="lista-pt-nfse">
+    {% for a in papel_trabalho %}
+      {{ item_registro_nfse(a) }}
+    {% endfor %}
+    {{ novo_registro_nfse('papel_trabalho_nfse', 'Adicionar linha ao papel de trabalho da NFS-e', 'NFSE-L7') }}
+  </div>
+</section>
+
+<section class="card" id="achados-nfse">
+  {{ m.titulo_tabela('Tabela F8.5', 'Achados de auditoria e análise de riscos (' ~ achados|length ~ ')', 'f8.tab_achados', 'erp.auditoria_folha') }}
+  <div class="progs">{{ m.progresso(achados|selectattr('status_validacao', 'equalto', 'homologado_contadora')|list|length, achados|length, 'achados homologados') }}</div>
+  {{ m.filtros('lista-achados-nfse', 'Buscar achado por código, risco ou providência…') }}
+  <div class="lista" id="lista-achados-nfse">
+    {% for a in achados %}
+      {{ item_registro_nfse(a) }}
+    {% endfor %}
+    {{ novo_registro_nfse('achado_nfse', 'Adicionar achado de auditoria da NFS-e', 'AUD-NFSE-01') }}
+  </div>
+</section>
+{% endblock %}

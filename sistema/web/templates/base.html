@@ -15,13 +15,14 @@
     <div class="brand-plate">
       <img src="{{ url_for('static', filename='brand/wordmark_prisma_jrna.png') }}" alt="PRISMA JRNA">
       <img class="tagline" src="{{ url_for('static', filename='brand/tagline_prisma_jrna.png') }}" alt="Auditoria e Contabilidade">
-      <small>Sistema contábil · {{ 'Dossiê 2 (Rota Sul)' if _da == 'D2' else 'Dossiê 1 (PRISMA JRNA)' }}</small>
+      <small>Sistema contábil · {{ 'Dossiê 3 (Rota Sul · Fiscal)' if _da == 'D3' else ('Dossiê 2 (Rota Sul)' if _da == 'D2' else 'Dossiê 1 (PRISMA JRNA)') }}</small>
     </div>
     <form method="post" action="{{ url_for('post_contexto_selecionar') }}" style="padding: 8px 10px; border-bottom: 1px solid var(--l200); display:flex; gap:6px; align-items:center;">
       {{ m.csrf() }}
       <input type="hidden" name="next" value="{{ request.full_path }}">
       <button type="submit" name="dossie" value="D1" class="btn btn-sm ctx-dossie{{ ' ativo' if _da == 'D1' }}" aria-pressed="{{ 'true' if _da == 'D1' else 'false' }}" title="Escritório PRISMA JRNA (Dossiê 1)">D1 · Prisma</button>
       <button type="submit" name="dossie" value="D2" class="btn btn-sm ctx-dossie{{ ' ativo' if _da == 'D2' }}" aria-pressed="{{ 'true' if _da == 'D2' else 'false' }}" title="Cliente Rota Sul (Dossiê 2)">D2 · Rota Sul</button>
+      <button type="submit" name="dossie" value="D3" class="btn btn-sm ctx-dossie{{ ' ativo' if _da == 'D3' }}" aria-pressed="{{ 'true' if _da == 'D3' else 'false' }}" title="Cliente Rota Sul — setor fiscal (Dossiê 3)">D3 · Fiscal</button>
       {{ m.tip('ctx.dossie', 'Alternar dossiê') }}
     </form>
     {% set prog = progresso_estacoes() %}
@@ -33,23 +34,41 @@
     {%- endmacro %}
     <nav class="nav-links">
       {{ navlink('painel', '0', 'Painel da contadora') }}
-      <div class="nav-sec">{{ 'Operação Rota Sul (D2)' if _da == 'D2' else 'Operação ERP contábil' }}</div>
-      {{ navlink('cadastro', '1', 'Cadastro e QSA' if _da == 'D2' else 'Cadastro, QSA e RT') }}
-      {{ navlink('instrumentos', '2', '2ª Alteração (Anexo I)' if _da == 'D2' else 'Contrato Social e MoU') }}
-      {{ navlink('legalizacao', '3', 'Saneamento (3ª Alteração)' if _da == 'D2' else 'Legalização DF') }}
-      {% if _da == 'D1' %}
-        {{ navlink('planejamento', '4', 'Financeiro e tributário') }}
+      {% if _da == 'D3' %}
+        <div class="nav-sec">Setor fiscal Rota Sul (D3)</div>
+        {{ navlink('fiscal_parametrizacao', 'F1', 'Parametrização fiscal') }}
+        {{ navlink('fiscal_obrigacoes', 'F2', 'Fluxo de obrigações') }}
+        {{ navlink('fiscal_produtos', 'F3', 'Produtos e TI') }}
+        {{ navlink('fiscal_documentos', 'F4', 'NF-e e documentos') }}
+        {{ navlink('fiscal_importacao', 'F5', 'Importação') }}
+        {{ navlink('fiscal_vendas', 'F6', 'Vendas') }}
+        {{ navlink('fiscal_fechamento', 'F7', 'Fechamento fiscal') }}
+        {{ navlink('fiscal_nfse', 'F8', 'Auditoria da NFS-e') }}
+        <div class="nav-sec">Sustentação do Dossiê 3</div>
+        {{ navlink('sustentacao', '5', 'Conformidade, PR e IA') }}
+        {{ navlink('emissao', '6', 'Emissão Dossiê 3') }}
       {% else %}
-        {{ navlink('onboarding', '7', 'Onboarding e Contratos') }}
-        {{ navlink('dp', '8', 'Departamento Pessoal') }}
-        {{ navlink('folha', '9', 'Folha e Auditoria') }}
+        <div class="nav-sec">{{ 'Operação Rota Sul (D2)' if _da == 'D2' else 'Operação ERP contábil' }}</div>
+        {{ navlink('cadastro', '1', 'Cadastro e QSA' if _da == 'D2' else 'Cadastro, QSA e RT') }}
+        {{ navlink('instrumentos', '2', '2ª Alteração (Anexo I)' if _da == 'D2' else 'Contrato Social e MoU') }}
+        {{ navlink('legalizacao', '3', 'Saneamento (3ª Alteração)' if _da == 'D2' else 'Legalização DF') }}
+        {% if _da == 'D1' %}
+          {{ navlink('planejamento', '4', 'Financeiro e tributário') }}
+        {% else %}
+          {{ navlink('onboarding', '7', 'Onboarding e Contratos') }}
+          {{ navlink('dp', '8', 'Departamento Pessoal') }}
+          {{ navlink('folha', '9', 'Folha e Auditoria') }}
+        {% endif %}
+        <div class="nav-sec">Sustentação do {{ 'Dossiê 2' if _da == 'D2' else 'Dossiê 1' }}</div>
+        {{ navlink('sustentacao', '5', 'Conformidade, PR e IA') }}
+        {{ navlink('emissao', '6', 'Emissão Dossiê 2' if _da == 'D2' else 'Emissão dos documentos') }}
       {% endif %}
-      <div class="nav-sec">Sustentação do {{ 'Dossiê 2' if _da == 'D2' else 'Dossiê 1' }}</div>
-      {{ navlink('sustentacao', '5', 'Conformidade, PR e IA') }}
-      {{ navlink('emissao', '6', 'Emissão Dossiê 2' if _da == 'D2' else 'Emissão dos documentos') }}
     </nav>
     <div class="scope-box">
-      {% if _da == 'D2' %}
+      {% if _da == 'D3' %}
+        <strong>Escopo: Dossiê 3 (fiscal)</strong><br>
+        Rota Sul (Simples Nacional, Anexo I): parametrização, produtos, importação, vendas, fechamento e auditoria da NFS-e.<br><br>
+      {% elif _da == 'D2' %}
         <strong>Escopo: Dossiê 2 (09/2026)</strong><br>
         Rota Sul Importadora (Goiânia-GO / Itajaí-SC): Onboarding, P2–P3, DP, Folha 09/2026, Partidas Dobradas e Auditoria.<br><br>
       {% else %}
@@ -66,7 +85,7 @@
     </div>
   </aside>
 
-  {% set _editavel = request.endpoint in ('cadastro','instrumentos','legalizacao','planejamento','sustentacao','emissao','onboarding','dp','folha') %}
+  {% set _editavel = request.endpoint in ('cadastro','instrumentos','legalizacao','planejamento','sustentacao','emissao','onboarding','dp','folha','fiscal_parametrizacao','fiscal_obrigacoes','fiscal_produtos','fiscal_documentos','fiscal_importacao','fiscal_vendas','fiscal_fechamento','fiscal_nfse') %}
   <main class="main" id="conteudo"{% if _editavel %} data-modo="consulta"{% endif %}>
     {% with msgs = get_flashed_messages(with_categories=true) %}
       {% for cat, msg in msgs %}<div class="flash {{ cat }}" role="status">{{ msg }}</div>{% endfor %}

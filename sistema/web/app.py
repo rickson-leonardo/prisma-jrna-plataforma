@@ -15,7 +15,7 @@ from flask import Flask, abort, flash, g, redirect, render_template, request, se
 from werkzeug.security import check_password_hash
 
 from sistema.web import ajuda as ajuda_mod
-from sistema.web import repo, repo_d2, rotulos, texto
+from sistema.web import repo, repo_d2, repo_d3, rotulos, texto
 
 
 def _fmt_num_input(centavos: int | None) -> str:
@@ -220,6 +220,10 @@ def create_app() -> Flask:
             if d == "D2" and prox.startswith("/planejamento"):
                 return redirect(url_for("painel"))
             if d == "D1" and prox.startswith(("/onboarding", "/dp", "/folha")):
+                return redirect(url_for("painel"))
+            if d == "D3" and prox.startswith(("/planejamento", "/cadastro", "/instrumentos", "/legalizacao", "/onboarding", "/dp", "/folha")):
+                return redirect(url_for("painel"))
+            if d != "D3" and prox.startswith("/fiscal"):
                 return redirect(url_for("painel"))
             if prox.startswith("/sustentacao"):
                 return redirect(url_for("sustentacao"))
@@ -447,7 +451,7 @@ def create_app() -> Flask:
     @app.get("/sustentacao")
     def sustentacao():
         cod = repo.dossie_em_foco()
-        validas = repo.MATRIZES_D2 if cod == "D2" else repo.MATRIZES_D1
+        validas = repo.MATRIZES_D3 if cod == "D3" else (repo.MATRIZES_D2 if cod == "D2" else repo.MATRIZES_D1)
         matriz = request.args.get("matriz", validas[0])
         if matriz not in validas:
             matriz = validas[0]
@@ -502,10 +506,15 @@ def create_app() -> Flask:
     # -------------------------------------------------------------------------
     # ESTACAO 6: EMISSAO DOS DOCUMENTOS (D1 e D2) E TEXTOS
     # -------------------------------------------------------------------------
-    from sistema.web import emissor_dossie1, emissor_dossie2
+    from sistema.web import emissor_dossie1, emissor_dossie2, emissor_dossie3
 
     def _emissor_ativo():
-        return emissor_dossie2 if repo.dossie_em_foco() == "D2" else emissor_dossie1
+        cod = repo.dossie_em_foco()
+        if cod == "D3":
+            return emissor_dossie3
+        if cod == "D2":
+            return emissor_dossie2
+        return emissor_dossie1
 
     @app.get("/emissao")
     def emissao():
@@ -549,13 +558,20 @@ def create_app() -> Flask:
         if caminho is None:
             flash("Nenhum arquivo emitido ainda: clique em “Emitir pacote completo”.", "info")
             return redirect(url_for("emissao"))
-        nome_zip = "Dossie2_Rota_Sul_G07.zip" if em is emissor_dossie2 else "Dossie1_PRISMA_JRNA.zip"
+        if em is emissor_dossie3:
+            nome_zip = "Dossie3_Rota_Sul_G07.zip"
+        elif em is emissor_dossie2:
+            nome_zip = "Dossie2_Rota_Sul_G07.zip"
+        else:
+            nome_zip = "Dossie1_PRISMA_JRNA.zip"
         return send_file(caminho, as_attachment=True, download_name=nome_zip)
 
     @app.get("/emissao/previa/<doc>")
     def previa(doc: str):
         em = _emissor_ativo()
-        if doc not in em.DOCUMENTOS and doc in emissor_dossie2.DOCUMENTOS:
+        if doc not in em.DOCUMENTOS and doc in emissor_dossie3.DOCUMENTOS:
+            em = emissor_dossie3
+        elif doc not in em.DOCUMENTOS and doc in emissor_dossie2.DOCUMENTOS:
             em = emissor_dossie2
         elif doc not in em.DOCUMENTOS and doc in emissor_dossie1.DOCUMENTOS:
             em = emissor_dossie1
@@ -565,7 +581,13 @@ def create_app() -> Flask:
 
     @app.get("/emissao/planilha.xlsx")
     def baixar_xlsx_online():
-        if repo.dossie_em_foco() == "D2":
+        cod = repo.dossie_em_foco()
+        if cod == "D3":
+            from sistema.web.planilha_dossie3 import gravar_xlsx_bytes_d3
+
+            raw = gravar_xlsx_bytes_d3(emissor_dossie3.carregar_dados_dossie3())
+            nome = emissor_dossie3.XLSX_NOME
+        elif cod == "D2":
             from sistema.web.planilha_dossie2 import gravar_xlsx_bytes_d2
 
             raw = gravar_xlsx_bytes_d2(emissor_dossie2.carregar_dados_dossie2())
@@ -703,6 +725,39 @@ def create_app() -> Flask:
         repo_d2.salvar_auditoria_item(aud_id, f)
         flash(_msg("Item de auditoria atualizado.", f), "ok")
         return redirect(url_for("folha") + f"#aud-{aud_id}")
+
+    # -------------------------------------------------------------------------
+    # ESTACAO F8: DOSSIE 3 — AUDITORIA DA NFS-E (HORIZONTE x ENTE FEDERAL)
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/nfse")
+    def fiscal_nfse():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_nfse.html", **repo_d3.carregar_auditoria_nfse())
+
+    @app.post("/fiscal/nfse/registro/novo")
+    def post_fiscal_nfse_registro_novo():
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_registro_nfse(None, f)
+        flash(_msg("Registro de auditoria da NFS-e incluído.", f), "ok")
+        ancora = "#achados-nfse" if f.get("tipo_registro") == "achado_nfse" else "#papel-trabalho-edit"
+        return redirect(url_for("fiscal_nfse") + ancora)
+
+    @app.post("/fiscal/nfse/registro/<int:item_id>/salvar")
+    def post_fiscal_nfse_registro_salvar(item_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_registro_nfse(item_id, f)
+        flash(_msg("Registro de auditoria da NFS-e atualizado.", f), "ok")
+        return redirect(url_for("fiscal_nfse") + f"#nfse-reg-{item_id}")
+
+    @app.post("/fiscal/nfse/parametro/<int:par_id>/salvar")
+    def post_fiscal_nfse_parametro_salvar(par_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_parametro_fiscal(par_id, f)
+        flash(_msg("Parâmetro fiscal atualizado.", f), "ok")
+        return redirect(url_for("fiscal_nfse") + f"#param-fiscal-{par_id}")
 
     return app
 

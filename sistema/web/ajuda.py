@@ -72,6 +72,12 @@ ESTACOES: dict[str, dict[str, str]] = {
         "desenviesar": "Todos os números vêm do motor em centavos exatos com trava de partidas dobradas (débitos = créditos) no PostgreSQL. A sensibilidade de exclusão do Simples é calculada ao vivo pelo motor.",
         "dossie": "Gera a planilha aberta (Doc. 11 XLSX com fórmulas Excel =...) e os Docs. 11, 12 e 13 do Dossiê 2.",
     },
+    "fiscal_nfse": {
+        "titulo": "Estação F8 — Auditoria da NFS-e (Horizonte × ente federal)",
+        "pratica": "Confrontar os dados e retenções informados na NFS-e com os parâmetros legais federais e premissas normativas cadastrados no banco, mantendo papel de trabalho em 6 linhas e achados de risco.",
+        "desenviesar": "Alíquotas, códigos de serviço e competência tributária entram como registros em quarentena com norma, link oficial e data de consulta para conferência e homologação pela contadora.",
+        "dossie": "Sustenta o Doc. 08 (Auditoria da NFS-e) e a aba Auditoria_NFSe da planilha do Dossiê 3.",
+    },
 }
 
 AJUDA: dict[str, str] = {
@@ -275,7 +281,7 @@ AJUDA: dict[str, str] = {
     "col.verificacao": "Conferência automática: só Adwaita Sans/Mono embutidas e nenhuma página com menos de ¼ ocupado.",
     "tab.secoes": "Textos narrativos dos documentos, editáveis e em quarentena. Fonte: erp.documento_secao.",
     # ---------------- Contexto & Dossiê 2 (Estações 7, 8, 9) ----------------
-    "ctx.dossie": "Alterna toda a plataforma entre o Dossiê 1 (PRISMA JRNA — abertura do escritório) e o Dossiê 2 (Rota Sul Importadora — Onboarding, DP e Auditoria 09/2026).",
+    "ctx.dossie": "Alterna toda a plataforma entre o Dossiê 1 (PRISMA JRNA — abertura do escritório), o Dossiê 2 (Rota Sul Importadora — Onboarding, DP e Auditoria 09/2026) e o Dossiê 3 (Rota Sul — setor fiscal e auditoria da NFS-e).",
     "tab.contratos_servico": "Proposta (Doc. 02), Contrato (Doc. 03), Termo RT (Doc. 04) e Procuração. Fonte: erp.contrato_servico.",
     "tab.diligencia": "Checklist de documentos DOC-01..13, Respostas Q1..Q9 e Pendências PEND-01..08. Fonte: erp.diligencia_item.",
     "cs.codigo": "Identificador do instrumento (Proposta, Contrato, Termo RT ou Procuração).",
@@ -366,6 +372,34 @@ AJUDA: dict[str, str] = {
     "ct.jornada_horas": "Carga horária semanal contratual em horas (ex.: 44h — CF art. 7º, XIII).",
     "ct.cct_ref": "Convenção Coletiva de Trabalho aplicável e seu registro no MTE/Mediador.",
     "par.data_consulta": "Data de conferência da tabela ou cláusula na fonte oficial.",
+    # ---------------- Dossiê 3 — Estação F8 (Auditoria da NFS-e) ----------------
+    "f8.espelho": "Espelho somente leitura da NFS-e examinada e das retenções informadas pelo prestador. Fonte: erp.vw_auditoria_retencoes_d3 e erp.documento_fiscal.",
+    "f8.papel_trabalho": "Papel de trabalho em 6 linhas recalculado deterministicamente pelo motor fiscal a partir dos parâmetros legais e registros do banco.",
+    "f8.conclusao_geral": "Classificação resultante do confronto entre a NFS-e, os parâmetros federais e as verificações qualitativas (validado, validado com ressalva, não validado ou inconclusivo).",
+    "f8.premissas": "Premissas normativas vinculadas à estação F8 registradas na Estação 5 (erp.consulta_normativa).",
+    "f8.tab_parametros": "Parâmetros legais de retenção federal cadastrados globalmente (empresa_id nulo) para o recálculo das retenções.",
+    "f8.tab_papel_trabalho": "Linhas editáveis do papel de trabalho da auditoria da NFS-e (erp.auditoria_folha, tipo papel_trabalho_nfse).",
+    "f8.tab_achados": "Achados da auditoria da NFS-e, análise de riscos (fiscal, financeiro e contábil) e providências (erp.auditoria_folha, tipo achado_nfse).",
+    "f8.col_item": "Item verificado no papel de trabalho da NFS-e.",
+    "f8.col_informado": "Dado ou valor retido conforme consta na NFS-e emitida.",
+    "f8.col_correto": "Enquadramento ou valor recalculado a partir dos parâmetros legais e premissas cadastradas no banco.",
+    "f8.col_diferenca": "Diferença entre o valor recalculado e o valor informado na NFS-e.",
+    "f8.col_fundamento": "Dispositivo normativo ou legal que fundamenta a auditoria do item.",
+    "f8.col_providencia": "Ação corretiva ou preventiva recomendada antes ou após a liquidação do documento fiscal.",
+    "f8.codigo": "Código identificador do item no papel de trabalho ou na lista de achados da NFS-e.",
+    "f8.titulo": "Título objetivo do ponto auditado ou achado identificado.",
+    "f8.norma": "Norma, instrução normativa ou dispositivo legal citado como fundamento técnico.",
+    "f8.evidencia": "Dado informado na NFS-e ou evidência documental examinada.",
+    "f8.risco": "Procedimento de auditoria aplicado, análise de risco ou providência exigida.",
+    "f8.valor_informado": "Valor em reais (R$) informado na NFS-e para este item, quando aplicável.",
+    "f8.valor_recalculado": "Valor em reais (R$) recalculado pela auditoria; no ISSQN, zero indica ausência de retenção pelo tomador e vazio mantém a premissa pendente.",
+    "f8.conclusao": "Enquadramento correto, conclusão técnica ou correção proposta.",
+    "f8.situacao": "Classificação do item na auditoria da NFS-e: aberto (ação corretiva) ou conforme.",
+    "f8.responsavel": "Responsável designado pela providência ou regularização.",
+    "f8.prazo": "Prazo ou marco operacional para conclusão da providência.",
+    "f8.aliquota": "Alíquota percentual do tributo federal cadastrada no banco para o recálculo pelo motor fiscal.",
+    "f8.link": "URL oficial do ato normativo consultado para verificação e rastreabilidade.",
+    "f8.data_consulta": "Data em que a fonte oficial da norma foi conferida pela equipe.",
 }
 
 

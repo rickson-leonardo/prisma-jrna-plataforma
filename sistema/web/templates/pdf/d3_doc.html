@@ -1,0 +1,212 @@
+{% extends "_base.html" %}
+{% import "_m.html" as m with context %}
+{% block corpo %}
+{% if doc == 'd3_00_indice' %}
+  <h2>Documentos do Dossiê 3</h2>
+  <p class="tt">Tabela 1 — Relação de documentos do Dossiê 3</p>
+  <table>
+    <thead><tr><th>Doc.</th><th>Título</th></tr></thead>
+    <tbody>
+      {% for item in documentos_d3 %}
+        <tr>
+          <td class="mono">{{ item.nn }}</td>
+          <td>{{ item.titulo }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: catálogo de documentos do Dossiê 3.</p>
+
+  {% if quarentena %}
+    <h2>Situação da Quarentena por Módulo</h2>
+    <p class="tt">Tabela 2 — Quarentena de revisão e homologação (Dossiê 3)</p>
+    <table>
+      <thead><tr><th>Módulo</th><th class="num">Total</th><th class="num">Homologados</th><th class="num">Inconsistências</th><th class="num">Pendentes</th></tr></thead>
+      <tbody>
+        {% for q in quarentena %}
+          <tr>
+            <td>{{ rot(q.modulo, 'modulo') }}</td>
+            <td class="num">{{ q.total }}</td>
+            <td class="num">{{ q.homologados }}</td>
+            <td class="num">{{ q.inconsistencias }}</td>
+            <td class="num">{{ q.pendentes }}</td>
+          </tr>
+        {% endfor %}
+        <tr class="total">
+          <td>Total</td>
+          <td class="num">{{ quarentena|sum(attribute='total') }}</td>
+          <td class="num">{{ quarentena|sum(attribute='homologados') }}</td>
+          <td class="num">{{ quarentena|sum(attribute='inconsistencias') }}</td>
+          <td class="num">{{ quarentena|sum(attribute='pendentes') }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: auditoria.vw_pendencias_quarentena (dossie = 'D3').</p>
+  {% endif %}
+{% elif doc == 'd3_08_auditoria_nfse' %}
+  {%- set nfse_doc = nfse_aud.get('nfse') or {} -%}
+  {%- set nfse_res = nfse_aud.get('resultado') or {} -%}
+  {%- set nfse_pars = nfse_aud.get('parametros') or [] -%}
+  {%- set nfse_ach = nfse_aud.get('achados') or [] -%}
+  {%- set nfse_prem = nfse_aud.get('premissas') or [] -%}
+  {%- set nfse_bruto = nfse_doc.valor_bruto_centavos if nfse_doc.valor_bruto_centavos is not none else nfse_doc.valor_total_centavos -%}
+
+  {% if nfse_res.ausentes %}
+    <div class="caixa at">
+      <span class="rot">Alerta de governança — insumos ausentes no motor fiscal</span>
+      <p>Os seguintes insumos não constam informados para apuração integral: <strong>{{ nfse_res.ausentes|join(', ') }}</strong>. Os campos sem base são exibidos como “—”.</p>
+    </div>
+  {% endif %}
+
+  <h2>1. Identificação da NFS-e</h2>
+  <table class="ficha keep">
+    <tbody>
+      <tr><td>Número da NFS-e</td><td class="mono">{{ nfse_doc.numero or '—' }}</td></tr>
+      <tr><td>Chave / referência</td><td class="mono">{{ nfse_doc.chave_acesso or nfse_doc.documento_chave or '—' }}</td></tr>
+      <tr><td>Data de emissão</td><td class="mono">{{ fmt_data(nfse_doc.data_emissao) }}</td></tr>
+      <tr><td>Prestador</td><td>{{ nfse_doc.prestador or '—' }}</td></tr>
+      <tr><td>Tomador</td><td>{{ nfse_doc.tomador or '—' }}</td></tr>
+      <tr><td>Natureza da operação</td><td>{{ nfse_doc.natureza_operacao or '—' }}</td></tr>
+      <tr><td>Valor bruto dos serviços</td><td class="mono">{{ brl(nfse_bruto) if nfse_bruto is not none else '—' }}</td></tr>
+    </tbody>
+  </table>
+  {% if nfse_doc.tributos %}
+    <p class="tt">Tabela 1 — Tributos informados no espelho da NFS-e</p>
+    <table>
+      <thead><tr><th>Tributo</th><th class="num">Base de cálculo</th><th>Alíquota informada</th><th class="num">Valor retido informado</th></tr></thead>
+      <tbody>
+        {% for t in nfse_doc.tributos %}
+          <tr>
+            <td class="mono"><strong>{{ t.tributo or '—' }}</strong></td>
+            <td class="num">{{ brl(t.base_centavos) if t.base_centavos is not none else '—' }}</td>
+            <td class="mono">{{ t.aliquota_texto or '—' }}</td>
+            <td class="num">{{ brl(t.valor_centavos) if t.valor_centavos is not none else '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: erp.vw_auditoria_retencoes_d3 e erp.documento_fiscal.</p>
+  {% endif %}
+
+  <h2>2. Papel de Trabalho da Auditoria (6 Linhas)</h2>
+  <p class="tt">Tabela 2 — Confronto das retenções e itens qualitativos (motor fiscal)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Informado</th>
+        <th>Correto</th>
+        <th class="num">Diferença</th>
+        <th>Fundamento</th>
+        <th>Providência</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ln in nfse_res.linhas or [] %}
+        <tr{% if loop.last %} class="total"{% endif %}>
+          <td><strong>{{ ln.item or '—' }}</strong></td>
+          <td{% if ln.informado is not string %} class="num"{% endif %}>{{ (ln.informado or '—') if ln.informado is string else (brl(ln.informado) if ln.informado is not none else '—') }}</td>
+          <td{% if ln.correto is not string %} class="num"{% endif %}>{{ (ln.correto or '—') if ln.correto is string else (brl(ln.correto) if ln.correto is not none else '—') }}</td>
+          <td class="num">{{ brl(ln.diferenca_centavos) if ln.diferenca_centavos is not none else '—' }}</td>
+          <td>{{ ln.fundamento or '—' }}</td>
+          <td>{{ ln.providencia or '—' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: sistema.erp.motor_fiscal.auditar_retencoes (parâmetros e papéis de trabalho no PostgreSQL).</p>
+
+  <h2>3. Achados de Auditoria</h2>
+  <p class="tt">Tabela 3 — Quadro consolidado de achados da NFS-e</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Título</th>
+        <th>Evidência</th>
+        <th>Risco</th>
+        <th>Providência</th>
+        <th>Responsável</th>
+        <th>Prazo</th>
+        <th>Situação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in nfse_ach %}
+        <tr>
+          <td class="mono">{{ a.codigo or '—' }}</td>
+          <td>{{ a.titulo or '—' }}</td>
+          <td>{{ a.objetivo_ou_evidencia or '—' }}{% if a.norma_referencia %}<br><span class="mono">{{ a.norma_referencia }}</span>{% endif %}</td>
+          <td>{{ a.procedimento_ou_risco or '—' }}</td>
+          <td>{{ a.conclusao_ou_correcao or '—' }}</td>
+          <td>{{ a.responsavel or '—' }}</td>
+          <td>{{ a.prazo_texto or '—' }}</td>
+          <td>{{ rot(a.situacao_achado, 'situacao_achado') if a.situacao_achado else '—' }}{% if a.status_validacao %}<br>{{ m.badge(a.status_validacao) }}{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: erp.auditoria_folha (tipo_registro = 'achado_nfse').</p>
+
+  <h2>4. Fontes e Dispositivos Legais</h2>
+  <p class="tt">Tabela 4 — Fontes oficiais, parâmetros federais e premissas normativas</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Origem</th>
+        <th>Código / Ref.</th>
+        <th>Norma citada</th>
+        <th>Link oficial</th>
+        <th>Data de consulta / acesso</th>
+        <th>Situação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in nfse_pars %}
+        <tr>
+          <td>Parâmetro</td>
+          <td class="mono">{{ p.codigo or '—' }}</td>
+          <td>{{ p.norma_citada or '—' }}</td>
+          <td>{% if p.link_oficial %}<span class="mono url">{{ p.link_oficial }}</span>{% else %}—{% endif %}</td>
+          <td class="mono">{{ fmt_data(p.data_consulta) }}</td>
+          <td>{% if p.status_validacao %}{{ m.badge(p.status_validacao) }}{% else %}—{% endif %}</td>
+        </tr>
+      {% endfor %}
+      {% for pr in nfse_prem %}
+        <tr>
+          <td>Premissa</td>
+          <td class="mono">{{ ('PR-%02d'|format(pr.numero_questao)) if pr.numero_questao is not none else '—' }}</td>
+          <td>{{ pr.norma_citada or '—' }}</td>
+          <td>{% if pr.link_oficial %}<span class="mono url">{{ pr.link_oficial }}</span>{% else %}—{% endif %}</td>
+          <td class="mono">{{ fmt_data(pr.data_acesso) }}</td>
+          <td>{% if pr.status_validacao %}{{ m.badge(pr.status_validacao) }}{% else %}—{% endif %}</td>
+        </tr>
+      {% endfor %}
+      {% if not nfse_pars and not nfse_prem %}
+        <tr><td colspan="6">—</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: erp.parametro_legal e erp.consulta_normativa (decisao_impactada = 'F8').</p>
+
+  <h2>5. Conclusão da Auditoria</h2>
+  <table class="ficha keep">
+    <tbody>
+      <tr><td>Conclusão da auditoria</td><td><strong>{{ nfse_res.conclusao or '—' }}</strong></td></tr>
+      <tr><td>Valor bruto dos serviços</td><td class="mono">{{ brl(nfse_bruto) if nfse_bruto is not none else '—' }}</td></tr>
+      <tr><td>Valor líquido informado</td><td class="mono">{{ brl(nfse_res.liquido_informado_centavos) if nfse_res.liquido_informado_centavos is not none else '—' }}</td></tr>
+      <tr><td>Valor líquido correto (recalculado)</td><td class="mono">{{ brl(nfse_res.liquido_correto_centavos) if nfse_res.liquido_correto_centavos is not none else '—' }}</td></tr>
+      <tr><td>Diferença no valor líquido</td><td class="mono">{{ brl(nfse_res.liquido_correto_centavos - nfse_res.liquido_informado_centavos) if (nfse_res.liquido_correto_centavos is not none and nfse_res.liquido_informado_centavos is not none) else '—' }}</td></tr>
+    </tbody>
+  </table>
+{% endif %}
+
+{% for s in secoes %}
+  <h2>{{ s.titulo|md_inline }}</h2>
+  {{ md(s.conteudo_md) }}
+{% endfor %}
+{% endblock %}

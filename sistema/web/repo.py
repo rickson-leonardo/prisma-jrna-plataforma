@@ -12,8 +12,8 @@ from sistema.pg.db import conectar_pg
 
 EMPRESA_CHAVE_D1 = "emp:prisma_jrna_g07"
 EMPRESA_CHAVE_D2 = "emp:rota_sul_d2"
-DOSSIES_VALIDOS = ("D1", "D2")
-EMPRESAS_POR_DOSSIE = {"D1": EMPRESA_CHAVE_D1, "D2": EMPRESA_CHAVE_D2}
+DOSSIES_VALIDOS = ("D1", "D2", "D3")
+EMPRESAS_POR_DOSSIE = {"D1": EMPRESA_CHAVE_D1, "D2": EMPRESA_CHAVE_D2, "D3": EMPRESA_CHAVE_D2}
 
 
 def dossie_em_foco(dossie: str | None = None) -> str:
@@ -160,7 +160,7 @@ def carregar_painel_geral() -> dict[str, Any]:
             cur.execute("SELECT * FROM auditoria.alerta_coerencia WHERE empresa_id = %s ORDER BY CASE severidade WHEN 'critico' THEN 1 WHEN 'alerta' THEN 2 ELSE 3 END, id", (emp_id,))
             alertas = cur.fetchall()
 
-            cur.execute("SELECT * FROM auditoria.vw_placar_conformidade WHERE empresa_id = %s ORDER BY matriz", (emp_id,))
+            cur.execute("SELECT * FROM auditoria.vw_placar_conformidade WHERE empresa_id = %s AND dossie = %s ORDER BY matriz", (emp_id, cod))
             placar_matrizes = cur.fetchall()
 
             cur.execute(
@@ -1098,6 +1098,7 @@ def excluir_cenario(cenario_id: int) -> bool:
 # =============================================================================
 MATRIZES_D1 = ("plano_negocios", "contrato_social", "memorando", "fluxo_abertura")
 MATRIZES_D2 = ("d2_p1", "d2_p2", "d2_p3", "d2_p4", "d2_p5", "d2_p6", "d2_p7", "d2_p8", "d2_p9")
+MATRIZES_D3 = ("d3_p1", "d3_p2", "d3_p3", "d3_p4", "d3_p5", "d3_p6", "d3_p7", "d3_p8", "d3_p9", "d3_p10")
 
 
 def carregar_sustentacao(matriz: str | None = None, apenas_pendentes: bool = False) -> dict[str, Any]:
@@ -1105,7 +1106,7 @@ def carregar_sustentacao(matriz: str | None = None, apenas_pendentes: bool = Fal
         emp = empresa_em_foco(conn)
         emp_id = int(emp["id"])
         cod = emp["dossie"]
-        validas = MATRIZES_D2 if cod == "D2" else MATRIZES_D1
+        validas = MATRIZES_D3 if cod == "D3" else (MATRIZES_D2 if cod == "D2" else MATRIZES_D1)
         if not matriz or matriz not in validas:
             matriz = validas[0]
         with conn.cursor() as cur:
@@ -1216,9 +1217,9 @@ def salvar_consulta(cons_id: int | None, form: dict[str, str]) -> None:
         cod = emp["dossie"]
         with conn.cursor() as cur:
             if cons_id is None:
-                cur.execute("SELECT COALESCE(MAX(numero_questao), 0) + 1 AS prox FROM erp.consulta_normativa WHERE empresa_id = %s", (emp_id,))
+                cur.execute("SELECT COALESCE(MAX(numero_questao), 0) + 1 AS prox FROM erp.consulta_normativa WHERE empresa_id = %s AND dossie = %s", (emp_id, cod))
                 num = int(form.get("numero_questao") or cur.fetchone()["prox"])
-                if cod == "D2":
+                if cod in ("D2", "D3"):
                     cur.execute(
                         """
                         INSERT INTO erp.consulta_normativa
@@ -1254,7 +1255,7 @@ def salvar_consulta(cons_id: int | None, form: dict[str, str]) -> None:
                         ),
                     )
             else:
-                if cod == "D2":
+                if cod in ("D2", "D3"):
                     cur.execute(
                         """
                         UPDATE erp.consulta_normativa
@@ -1262,7 +1263,7 @@ def salvar_consulta(cons_id: int | None, form: dict[str, str]) -> None:
                             data_acesso = %s, decisao_impactada = %s,
                             responsavel_decisao = %s, prazo_decisao = %s, impacto_se_alterada = %s,
                             status_validacao = %s, justificativa_contadora = %s
-                        WHERE id = %s AND empresa_id = %s
+                        WHERE id = %s AND empresa_id = %s AND dossie = %s
                         """,
                         (
                             form["enunciado"].strip(), form["resposta_autoral"].strip(), form["norma_citada"].strip(),
@@ -1271,7 +1272,7 @@ def salvar_consulta(cons_id: int | None, form: dict[str, str]) -> None:
                             (form.get("prazo_decisao") or "").strip() or None,
                             (form.get("impacto_se_alterada") or "").strip() or None,
                             form["status_validacao"], form.get("justificativa_contadora", "").strip() or None,
-                            cons_id, emp_id,
+                            cons_id, emp_id, cod,
                         ),
                     )
                 else:
@@ -1281,13 +1282,13 @@ def salvar_consulta(cons_id: int | None, form: dict[str, str]) -> None:
                         SET enunciado = %s, resposta_autoral = %s, norma_citada = %s, link_oficial = %s,
                             data_acesso = %s, decisao_impactada = %s,
                             status_validacao = %s, justificativa_contadora = %s
-                        WHERE id = %s AND empresa_id = %s
+                        WHERE id = %s AND empresa_id = %s AND dossie = %s
                         """,
                         (
                             form["enunciado"].strip(), form["resposta_autoral"].strip(), form["norma_citada"].strip(),
                             form["link_oficial"].strip(), form["data_acesso"], form.get("decisao_impactada", "").strip() or None,
                             form["status_validacao"], form.get("justificativa_contadora", "").strip() or None,
-                            cons_id, emp_id,
+                            cons_id, emp_id, cod,
                         ),
                     )
         _validar_coerencia(conn, emp_id)
@@ -1298,8 +1299,9 @@ def excluir_consulta(cons_id: int) -> None:
     with conectar_pg() as conn:
         emp = empresa_em_foco(conn)
         emp_id = int(emp["id"])
+        cod = emp["dossie"]
         with conn.cursor() as cur:
-            cur.execute("DELETE FROM erp.consulta_normativa WHERE id = %s AND empresa_id = %s", (cons_id, emp_id))
+            cur.execute("DELETE FROM erp.consulta_normativa WHERE id = %s AND empresa_id = %s AND dossie = %s", (cons_id, emp_id, cod))
         _validar_coerencia(conn, emp_id)
         conn.commit()
 
@@ -1361,12 +1363,12 @@ def salvar_diario_ia(ia_id: int | None, form: dict[str, str]) -> None:
                     UPDATE auditoria.diario_ia
                     SET entregavel = %s, ferramenta = %s, finalidade = %s, fonte_oficial = %s,
                         revisao_humana = %s, status_validacao = %s
-                    WHERE id = %s AND empresa_id = %s
+                    WHERE id = %s AND empresa_id = %s AND dossie = %s
                     """,
                     (
                         form["entregavel"].strip(), form.get("ferramenta", "Assistente IA").strip(),
                         form["finalidade"].strip(), form["fonte_oficial"].strip(), form["revisao_humana"].strip(),
-                        form["status_validacao"], ia_id, emp_id,
+                        form["status_validacao"], ia_id, emp_id, cod,
                     ),
                 )
         conn.commit()
@@ -1376,8 +1378,9 @@ def excluir_diario_ia(ia_id: int) -> None:
     with conectar_pg() as conn:
         emp = empresa_em_foco(conn)
         emp_id = int(emp["id"])
+        cod = emp["dossie"]
         with conn.cursor() as cur:
-            cur.execute("DELETE FROM auditoria.diario_ia WHERE id = %s AND empresa_id = %s", (ia_id, emp_id))
+            cur.execute("DELETE FROM auditoria.diario_ia WHERE id = %s AND empresa_id = %s AND dossie = %s", (ia_id, emp_id, cod))
         conn.commit()
 
 
@@ -1424,7 +1427,12 @@ DOCUMENTOS_SECAO_D2 = (
     "d2_12_resumo_contab", "d2_13_auditoria", "d2_14_premissas", "d2_15_ia",
     "d2_16_rastreabilidade",
 )
-DOCUMENTOS_SECAO = DOCUMENTOS_SECAO_D1 + DOCUMENTOS_SECAO_D2
+DOCUMENTOS_SECAO_D3 = (
+    "d3_00_indice", "d3_01_fluxo_obrigacoes", "d3_02_parametrizacao", "d3_03_produtos_ti",
+    "d3_04_nfe_importacao", "d3_05_importacao", "d3_06_vendas", "d3_07_fechamento",
+    "d3_08_auditoria_nfse", "d3_09_premissas", "d3_10_ia",
+)
+DOCUMENTOS_SECAO = DOCUMENTOS_SECAO_D1 + DOCUMENTOS_SECAO_D2 + DOCUMENTOS_SECAO_D3
 
 
 def carregar_emissao() -> dict[str, Any]:
@@ -1467,8 +1475,8 @@ def salvar_secao(sec_id: int | None, form: dict[str, str]) -> int:
             if sec_id is None:
                 codigo = _slug(form.get("codigo_secao") or titulo)[:40]
                 cur.execute(
-                    "SELECT COALESCE(MAX(ordem), 0) + 1 AS prox FROM erp.documento_secao WHERE empresa_id = %s AND documento = %s",
-                    (emp_id, documento),
+                    "SELECT COALESCE(MAX(ordem), 0) + 1 AS prox FROM erp.documento_secao WHERE empresa_id = %s AND dossie = %s AND documento = %s",
+                    (emp_id, cod, documento),
                 )
                 ordem = parse_int_br(form.get("ordem"), int(cur.fetchone()["prox"]))
                 cur.execute(
@@ -1492,12 +1500,12 @@ def salvar_secao(sec_id: int | None, form: dict[str, str]) -> int:
                     UPDATE erp.documento_secao
                     SET ordem = %s, titulo = %s, conteudo_md = %s,
                         status_validacao = %s, justificativa_contadora = %s
-                    WHERE id = %s AND empresa_id = %s
+                    WHERE id = %s AND empresa_id = %s AND dossie = %s
                     """,
                     (
                         max(parse_int_br(form.get("ordem"), 1), 1), titulo, (form.get("conteudo_md") or "").strip(),
                         form.get("status_validacao", "pendente_revisao"),
-                        (form.get("justificativa_contadora") or "").strip() or None, sec_id, emp_id,
+                        (form.get("justificativa_contadora") or "").strip() or None, sec_id, emp_id, cod,
                     ),
                 )
         _validar_coerencia(conn, emp_id)
@@ -1509,7 +1517,8 @@ def excluir_secao(sec_id: int) -> None:
     with conectar_pg() as conn:
         emp = empresa_em_foco(conn)
         emp_id = int(emp["id"])
+        cod = emp["dossie"]
         with conn.cursor() as cur:
-            cur.execute("DELETE FROM erp.documento_secao WHERE id = %s AND empresa_id = %s", (sec_id, emp_id))
+            cur.execute("DELETE FROM erp.documento_secao WHERE id = %s AND empresa_id = %s AND dossie = %s", (sec_id, emp_id, cod))
         _validar_coerencia(conn, emp_id)
         conn.commit()
