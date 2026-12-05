@@ -27,7 +27,6 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | Credenciamento NF-e | Credenciada na SEFAZ-GO | Credenciada na SEFAZ-SC | — |
 | Certificado digital | e-CNPJ A1, válido até 30/09/2027 | (o mesmo, CNPJ raiz) | A1 vale 1 ano |
 | Radar (Siscomex) | Limitada (até US$ 150 mil por semestre) | Não se aplica (habilitação é do CNPJ raiz) | IN RFB 1.984/2020 |
-
 | 3ª Alteração Contratual | Arquivada na JUCEG em 16/10/2026; exclui 4541-2/01, 4541-2/03 e 4511-1/02 (matriz fica com 15 CNAEs) | Filial fica com 14 CNAEs | Cumpre a R-01 do D2 (prazo 20/10/2026) |
 
 Premissas no banco: **PR-D3-01** (`cons:d3:f1:q09`, cadastro) e **PR-D3-02** (`cons:d3:f1:q10`, 3ª Alteração).
