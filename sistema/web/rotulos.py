@@ -264,6 +264,10 @@ ROTULOS: dict[str, dict[str, str]] = {
         "fgts": "FGTS Digital",
         "cct_clausula": "CCT SECEG × SINDILOJAS-GO",
         "retencao_federal_in1234": "Retenção federal (IN RFB nº 1.234/2012)",
+        "ii": "Imposto de Importação (II)",
+        "ipi": "IPI na importação",
+        "pis_cofins_imp": "PIS/COFINS-Importação",
+        "icms": "ICMS (alíquota estadual)",
     },
     "cenario_negocial": {
         "A_desconta": "Cenário A — Sem oposição (desconta 3,33%)",

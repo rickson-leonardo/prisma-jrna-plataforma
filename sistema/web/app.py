@@ -784,6 +784,22 @@ def create_app() -> Flask:
         return redirect(url_for("fiscal_produtos") + "#chamado-ti")
 
     # -------------------------------------------------------------------------
+    # ESTACAO F5: DOSSIE 3 — CALCULO DOS TRIBUTOS NA IMPORTACAO
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/importacao")
+    def fiscal_importacao():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_importacao.html", **repo_d3.carregar_importacao())
+
+    @app.post("/fiscal/importacao/parametro/<int:par_id>/salvar")
+    def post_fiscal_importacao_parametro_salvar(par_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_parametro_fiscal(par_id, f)
+        flash(_msg("Parâmetro fiscal atualizado.", f), "ok")
+        return redirect(url_for("fiscal_importacao") + f"#param-fiscal-{par_id}")
+
+    # -------------------------------------------------------------------------
     # ESTACAO F8: DOSSIE 3 — AUDITORIA DA NFS-E (HORIZONTE x ENTE FEDERAL)
     # -------------------------------------------------------------------------
     @app.get("/fiscal/nfse")

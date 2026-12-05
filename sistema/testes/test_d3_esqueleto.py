@@ -215,7 +215,7 @@ def test_html_documento_ausencia_rt_e_empresa_mostra_traco() -> None:
 
 def test_montar_workbook_d3_parametros_fiscais() -> None:
     wb = planilha_dossie3._montar_workbook_d3(_fixture_dados_d3())
-    assert wb.sheetnames == ["Parametros_Fiscais", "Auditoria_NFSe"]
+    assert {"Parametros_Fiscais", "Auditoria_NFSe", "Importacao"}.issubset(wb.sheetnames)
     ws = wb["Parametros_Fiscais"]
     header = [ws.cell(5, col).value for col in range(1, 9)]
     assert header == [

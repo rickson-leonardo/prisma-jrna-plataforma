@@ -84,6 +84,12 @@ ESTACOES: dict[str, dict[str, str]] = {
         "desenviesar": "Dados fixos ficam na ficha do produto; códigos que variam por operação ficam na tabela de regras; itens ainda em pesquisa permanecem pendentes de revisão. Alíquotas não são duplicadas aqui — permanecem em erp.parametro_legal.",
         "dossie": "Sustenta o Doc. 03 (Ficha do produto e resposta ao chamado de TI) do Dossiê 3.",
     },
+    "fiscal_importacao": {
+        "titulo": "Estação F5 — Cálculo dos tributos na importação",
+        "pratica": "Conferir por Declaração de Importação (DI) e por adição os tributos federais (II, IPI em cascata sobre VA + II, PIS-Importação e COFINS-Importação) e o ICMS-Importação 'por dentro' contra a guia DARE-GO.",
+        "desenviesar": "As alíquotas vêm exclusivamente de erp.parametro_legal (empresa_id nulo) em quarentena. Sem taxa cadastrada, o motor sinaliza o parâmetro ausente sem fabricar valor padrão. Documentos emitidos em nome de Meia Ponte Pneus ficam registrados como divergência documental.",
+        "dossie": "Sustenta o Doc. 05 (Cálculo dos tributos na importação — memória por DI) e a aba Importacao da planilha do Dossiê 3.",
+    },
     "fiscal_nfse": {
         "titulo": "Estação F8 — Auditoria da NFS-e (Horizonte × ente federal)",
         "pratica": "Confrontar os dados e retenções informados na NFS-e com os parâmetros legais federais e premissas normativas cadastrados no banco, mantendo papel de trabalho em 6 linhas e achados de risco.",
@@ -465,6 +471,23 @@ AJUDA: dict[str, str] = {
     "f8.aliquota": "Alíquota percentual do tributo federal cadastrada no banco para o recálculo pelo motor fiscal.",
     "f8.link": "URL oficial do ato normativo consultado para verificação e rastreabilidade.",
     "f8.data_consulta": "Data em que a fonte oficial da norma foi conferida pela equipe.",
+    # ---------------- Dossiê 3 — Estação F5 (Cálculo dos tributos na importação) ----------------
+    "f5.di_cabecalho": "Identificação da Declaração de Importação: número, data de registro, importador vinculado no cadastro, moeda/taxa de câmbio e valor aduaneiro total.",
+    "f5.tab_adicoes": "Confronto por adição entre os tributos federais declarados na DI e os recalculados pelo motor fiscal (II sobre VA, IPI em cascata sobre VA + II, PIS-Imp. e COFINS-Imp. sobre VA).",
+    "f5.col_adicao": "Número sequencial da adição dentro da Declaração de Importação.",
+    "f5.col_ncm": "Nomenclatura Comum do Mercosul (8 dígitos) da adição, usada para localizar as alíquotas em erp.parametro_legal.",
+    "f5.col_va": "Valor aduaneiro (base CIF em R$) declarado para a adição na DI.",
+    "f5.col_ii": "Imposto de Importação (VA × alíquota II): declarado na DI, recalculado pelo motor e diferença.",
+    "f5.col_ipi": "IPI na importação ((VA + II) × alíquota IPI): declarado na DI, recalculado em cascata e diferença.",
+    "f5.col_pis": "PIS/PASEP-Importação (VA × alíquota PIS-Imp.): declarado na DI, recalculado pelo motor e diferença.",
+    "f5.col_cofins": "COFINS-Importação (VA × alíquota COFINS-Imp.): declarado na DI, recalculado pelo motor e diferença.",
+    "f5.col_total_fed": "Soma dos quatro tributos federais (II + IPI + PIS-Imp. + COFINS-Imp.) declarados, recalculados e diferença.",
+    "f5.icms_memoria": "Apuração do ICMS-Importação 'por dentro': Base = Soma(VA + II + IPI + PIS + COFINS + despesas) / (1 − alíquota ICMS) e ICMS = Base × alíquota, confrontado com a guia DARE-GO.",
+    "f5.tab_parametros": "Parâmetros legais globais (empresa_id nulo) das categorias II, IPI, PIS/COFINS-Importação e ICMS usados no recálculo das DIs.",
+    "f5.aliquota": "Alíquota percentual cadastrada no banco (armazenada em unidades micro) para o recálculo dos tributos na importação.",
+    "f5.data_consulta": "Data em que a fonte oficial da alíquota (TEC, TIPI, Lei 10.865/2004 ou CTE-GO) foi conferida pela equipe.",
+    "f5.norma": "Dispositivo legal, tabela ou decreto oficial citado como fundamento da alíquota.",
+    "f5.link": "URL oficial da norma ou tabela consultada para verificação e rastreabilidade.",
 }
 
 

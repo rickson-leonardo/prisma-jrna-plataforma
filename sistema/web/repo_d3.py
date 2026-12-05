@@ -684,3 +684,183 @@ def salvar_estabelecimento_fiscal(estab_id: int, form: Mapping[str, Any]) -> Non
                 ),
             )
         conn.commit()
+
+
+# -------------------------------------------------------------------------
+# ESTACAO F5: CALCULO DOS TRIBUTOS NA IMPORTACAO (DI + ADICOES + DARE GO)
+# -------------------------------------------------------------------------
+_CATEGORIAS_IMPORTACAO = ("ii", "ipi", "pis_cofins_imp", "icms")
+NOTA_DESPESAS_IMPORTACAO = "Siscomex/AFRMM: premissa a registrar"
+
+
+def _ym_de_data(valor: Any) -> str | None:
+    if valor is None:
+        return None
+    if hasattr(valor, "year") and hasattr(valor, "month"):
+        return f"{valor.year:04d}-{valor.month:02d}"
+    txt = str(valor).strip()
+    if len(txt) >= 7 and txt[4] == "-" and txt[:4].isdigit() and txt[5:7].isdigit():
+        return txt[:7]
+    if len(txt) == 7 and txt[2] == "/" and txt[:2].isdigit() and txt[3:7].isdigit():
+        return f"{txt[3:7]}-{txt[:2]}"
+    if len(txt) == 10 and txt[2] == "/" and txt[5] == "/" and txt[6:10].isdigit():
+        return f"{txt[6:10]}-{txt[3:5]}"
+    return None
+
+
+def _montar_aliquotas_importacao(
+    parametros: Sequence[Mapping[str, Any]],
+) -> tuple[dict[str, dict[str, int | None]], int | None]:
+    """Indexa aliquotas globais de importacao por NCM e a aliquota de ICMS GO_IMPORTACAO."""
+    por_ncm: dict[str, dict[str, int | None]] = {}
+    aliq_icms_micro: int | None = None
+
+    for par in parametros or []:
+        cat = str(par.get("categoria") or "").strip().lower()
+        cod = str(par.get("codigo") or "").strip()
+        cod_up = cod.upper()
+        raw = par.get("aliquota_micro")
+        val = int(raw) if raw is not None else None
+
+        if cat in ("ii", "ipi") and cod:
+            por_ncm.setdefault(cod, {})[cat] = val
+        elif cat == "pis_cofins_imp" and ":" in cod:
+            pref, ncm = cod.split(":", 1)
+            pref_low = pref.strip().lower()
+            ncm_clean = ncm.strip()
+            if pref_low in ("pis", "cofins") and ncm_clean:
+                por_ncm.setdefault(ncm_clean, {})[pref_low] = val
+        elif cat == "icms" and cod_up == "GO_IMPORTACAO":
+            aliq_icms_micro = val
+
+    return por_ncm, aliq_icms_micro
+
+
+def _casar_guia_icms(
+    di: Mapping[str, Any],
+    guias: Sequence[Mapping[str, Any]],
+    usadas_ids: set[Any],
+) -> dict[str, Any] | None:
+    """Casa uma DI com a guia DARE_GO_ICMS_IMP por doc_ref ou pelo mes de vencimento/competencia."""
+    di_ref = str(di.get("doc_ref") or "").strip()
+    if di_ref:
+        for idx, g in enumerate(guias):
+            gid = g.get("id", f"idx:{idx}")
+            if gid not in usadas_ids and str(g.get("doc_ref") or "").strip() == di_ref:
+                usadas_ids.add(gid)
+                return dict(g)
+
+    di_ym = _ym_de_data(di.get("data_registro"))
+    if not di_ym:
+        return None
+
+    for idx, g in enumerate(guias):
+        gid = g.get("id", f"idx:{idx}")
+        if gid in usadas_ids:
+            continue
+        g_ym_venc = _ym_de_data(g.get("data_vencimento"))
+        g_ym_comp = _ym_de_data(g.get("competencia"))
+        if di_ym in (g_ym_venc, g_ym_comp):
+            usadas_ids.add(gid)
+            return dict(g)
+    return None
+
+
+def _montar_importacao(
+    emp_d3: Mapping[str, Any],
+    dis_rows: Sequence[Mapping[str, Any]],
+    adicoes_rows: Sequence[Mapping[str, Any]],
+    parametros: Sequence[Mapping[str, Any]],
+    guias: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Monta a estrutura da Estacao F5 a partir das linhas do banco usando o motor fiscal puro."""
+    adicoes_por_di: dict[Any, list[dict[str, Any]]] = {}
+    for ad in adicoes_rows or []:
+        adicoes_por_di.setdefault(ad.get("di_id"), []).append(dict(ad))
+
+    aliquotas_por_ncm, aliq_icms_micro = _montar_aliquotas_importacao(parametros)
+    usadas_ids: set[Any] = set()
+    dis_calculadas: list[dict[str, Any]] = []
+
+    for di in dis_rows or []:
+        di_dict = dict(di)
+        ads = adicoes_por_di.get(di_dict.get("id"), [])
+        guia = _casar_guia_icms(di_dict, guias or [], usadas_ids)
+        icms_guia_c: int | None = None
+        if guia is not None:
+            raw_v = guia.get("valor_total_centavos")
+            if raw_v is None:
+                raw_v = guia.get("valor_principal_centavos")
+            if raw_v is not None:
+                icms_guia_c = int(raw_v)
+
+        # ponytail: despesas aduaneiras (Siscomex/AFRMM) ainda nao estao estruturadas por DI no banco;
+        # passar lista vazia e exibir premissa a registrar ate criar campo/tabela de despesas por DI.
+        resultado = motor_fiscal.conferir_di(
+            adicoes=ads,
+            aliquotas_por_ncm=aliquotas_por_ncm,
+            despesas_centavos=[],
+            aliq_icms_micro=aliq_icms_micro,
+            icms_guia_centavos=icms_guia_c,
+        )
+        dis_calculadas.append({
+            "di": di_dict,
+            "adicoes": ads,
+            "guia_icms": guia,
+            "resultado": resultado,
+        })
+
+    parametros_list = [dict(p) for p in (parametros or [])]
+    parametros_pendentes = sum(
+        1 for p in parametros_list if p.get("status_validacao") != "homologado_contadora"
+    )
+    return {
+        "empresa": dict(emp_d3),
+        "dis": dis_calculadas,
+        "parametros": parametros_list,
+        "parametros_pendentes": parametros_pendentes,
+        "aliq_icms_micro": aliq_icms_micro,
+        "nota_despesas": NOTA_DESPESAS_IMPORTACAO,
+    }
+
+
+def carregar_importacao() -> dict[str, Any]:
+    """Carrega DIs, adicoes, parametros globais de importacao e guias DARE GO ICMS."""
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT d.*, p.nome_canonico AS importador_nome, es.cnpj AS importador_cnpj
+                FROM erp.di d
+                LEFT JOIN erp.estabelecimento es ON es.id = d.estabelecimento_id
+                LEFT JOIN erp.empresa em ON em.id = es.empresa_id
+                LEFT JOIN erp.pessoa p ON p.id = em.pessoa_id
+                ORDER BY d.data_registro, d.id
+                """
+            )
+            dis_rows = cur.fetchall()
+
+            cur.execute("SELECT * FROM erp.di_adicao ORDER BY di_id, numero_adicao, id")
+            adicoes_rows = cur.fetchall()
+
+            cur.execute(
+                """
+                SELECT * FROM erp.parametro_legal
+                WHERE empresa_id IS NULL
+                  AND categoria IN ('ii', 'ipi', 'pis_cofins_imp', 'icms')
+                ORDER BY categoria, ordem, id
+                """
+            )
+            parametros = cur.fetchall()
+
+            cur.execute(
+                """
+                SELECT * FROM erp.guia
+                WHERE tipo_guia = 'DARE_GO_ICMS_IMP'
+                ORDER BY data_vencimento, id
+                """
+            )
+            guias = cur.fetchall()
+
+    return _montar_importacao(emp_d3, dis_rows, adicoes_rows, parametros, guias)

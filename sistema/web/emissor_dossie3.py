@@ -49,6 +49,14 @@ DOCUMENTOS: dict[str, dict[str, Any]] = {
         "just": False,
         "dossie_label": "Dossiê 3",
     },
+    "d3_05_importacao": {
+        "arquivo": "05_Calculo_Importacao.pdf",
+        "nn": "05",
+        "curto": "Tributos na importação",
+        "titulo": "Cálculo dos tributos na importação — memória por DI",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
     "d3_08_auditoria_nfse": {
         "arquivo": "08_Auditoria_NFSe_Horizonte.pdf",
         "nn": "08",
@@ -113,6 +121,7 @@ def carregar_dados_dossie3() -> dict[str, Any]:
         "parametros_fiscais": parametros_fiscais,
         "parametrizacao": repo_d3.carregar_parametrizacao_fiscal(),
         "produtos_ti": repo_d3.carregar_produtos_fiscal(),
+        "importacao": repo_d3.carregar_importacao(),
         "nfse": repo_d3.carregar_auditoria_nfse(),
         "pendencias_total": sum(int(q["pendentes"]) + int(q["inconsistencias"]) for q in quarentena),
     }
@@ -156,6 +165,7 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
 
     secoes_doc = (d.get("secoes") or {}).get(doc, [])
     quarentena = d.get("quarentena") or []
+    importacao = d.get("importacao") or {}
     nfse_aud = d.get("nfse") or {}
     parametrizacao = d.get("parametrizacao") or {}
     estabs_f1 = parametrizacao.get("estabelecimentos") if isinstance(parametrizacao, dict) else None
@@ -186,6 +196,8 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         elif doc == "d3_03_produtos_ti":
             regs_doc.extend(p for p in produtos_f3 if p.get("status_validacao") != "acervo_referencia")
             regs_doc.extend(regras_f3)
+        elif doc == "d3_05_importacao":
+            regs_doc.extend(importacao.get("parametros") or [])
         elif doc == "d3_08_auditoria_nfse":
             for chave in ("parametros", "papel_trabalho", "achados", "premissas"):
                 regs_doc.extend(nfse_aud.get(chave) or [])
@@ -215,6 +227,7 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         div_f1=div_f1,
         produtos_f3=produtos_f3,
         regras_f3=regras_f3,
+        importacao=importacao,
         nfse_aud=nfse_aud,
         fmt_data=_fmt_data,
         md=texto.md_html,
