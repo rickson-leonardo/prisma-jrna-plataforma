@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
+import uuid
 from typing import Any, Mapping, Sequence
 
 from sistema.erp import motor_fiscal
 from sistema.pg.db import conectar_pg
-from sistema.web import fluxo_fiscal, repo
+from sistema.web import fluxo_fiscal, repo, texto
 
 EMPRESA_HORIZONTE_CHAVE = "emp:horizonte"
 EMPRESA_ROTA_SUL_D4_CHAVE = "emp:rota_sul_d4"
@@ -1288,4 +1289,442 @@ def excluir_obrigacao_fiscal(ob_id: int) -> None:
             )
             if cur.rowcount == 0:
                 raise ValueError("Obrigação fiscal não encontrada.")
+        conn.commit()
+
+
+# -------------------------------------------------------------------------
+# ESTACAO F4: NF-E DE ENTRADA DE IMPORTACAO (MEIA PONTE — LEITURA + ANOTACOES)
+# -------------------------------------------------------------------------
+CFOP_NAO_EXTRAIDO = "não extraído — ver PDF"
+CAMPOS_ANOTACAO_NFE: tuple[str, ...] = (
+    "cabecalho",
+    "natureza",
+    "cfop",
+    "itens",
+    "tributos",
+    "totais",
+    "informacoes_complementares",
+)
+_ALIAS_CAMPO_ANOTACAO: dict[str, str] = {
+    "cabecalho": "cabecalho",
+    "cabeçalho": "cabecalho",
+    "natureza": "natureza",
+    "cfop": "cfop",
+    "itens": "itens",
+    "tributos": "tributos",
+    "totais": "totais",
+    "informacoes_complementares": "informacoes_complementares",
+    "informações complementares": "informacoes_complementares",
+}
+SITUACOES_FECHAMENTO: tuple[str, ...] = ("pendente", "em_andamento", "concluida", "com_divergencia")
+COMPETENCIA_FECHAMENTO_PADRAO = "02/2026"
+
+
+def _formatar_quantidade_micro(qtd_micro: int | None) -> str:
+    if qtd_micro is None:
+        return "—"
+    val = int(qtd_micro)
+    if val % 1_000_000 == 0:
+        return texto.num_br(val // 1_000_000, 0)
+    return texto.num_br(val / 1_000_000.0, 2)
+
+
+def _montar_nfes_importacao(
+    emp_d3: Mapping[str, Any],
+    docs_rows: Sequence[Mapping[str, Any]],
+    itens_rows: Sequence[Mapping[str, Any]],
+    tributos_rows: Sequence[Mapping[str, Any]],
+    anotacoes_rows: Sequence[Mapping[str, Any]],
+    doc_id: int | None = None,
+) -> dict[str, Any]:
+    """Monta o contexto da Estacao F4 sem acesso ao banco (agrupa tributos por item e trata CFOP vazio)."""
+    # ponytail: split('#', 1) no repo_d3 identifica o campo comentado em auditoria.anotacao.alvo_chave.
+    documentos = [dict(d) for d in (docs_rows or [])]
+    documento: dict[str, Any] | None = None
+    if documentos:
+        if doc_id is not None:
+            for d in documentos:
+                if d.get("id") is not None and int(d["id"]) == int(doc_id):
+                    documento = d
+                    break
+        if documento is None:
+            documento = documentos[0]
+
+    tributos_por_item: dict[Any, list[dict[str, Any]]] = {}
+    for tr in tributos_rows or []:
+        tributos_por_item.setdefault(tr.get("item_id"), []).append(dict(tr))
+
+    itens: list[dict[str, Any]] = []
+    for raw_it in itens_rows or []:
+        it = dict(raw_it)
+        cfop_txt = str(it.get("cfop") or "").strip()
+        it["cfop_ausente"] = not bool(cfop_txt)
+        it["cfop_exibicao"] = cfop_txt if cfop_txt else CFOP_NAO_EXTRAIDO
+        it["qtd_exibicao"] = _formatar_quantidade_micro(it.get("quantidade_micro"))
+        it["tributos"] = tributos_por_item.get(it.get("id"), [])
+        itens.append(it)
+
+    anotacoes: list[dict[str, Any]] = []
+    for raw_an in anotacoes_rows or []:
+        an = dict(raw_an)
+        alvo = str(an.get("alvo_chave") or "")
+        campo = alvo.split("#", 1)[1].strip() if "#" in alvo else "cabecalho"
+        an["campo"] = campo or "cabecalho"
+        anotacoes.append(an)
+
+    return {
+        "empresa": dict(emp_d3),
+        "documentos": documentos,
+        "documento": documento,
+        "itens": itens,
+        "tributos_por_item": tributos_por_item,
+        "tributos_documento": tributos_por_item.get(None, []),
+        "anotacoes": anotacoes,
+        "tem_cfop_ausente": any(i["cfop_ausente"] for i in itens),
+        "nota_meia_ponte": NOTA_MEIA_PONTE,
+    }
+
+
+def carregar_nfes_importacao(doc_id: int | None = None) -> dict[str, Any]:
+    """Carrega as 4 NF-e de entrada de importacao (Meia Ponte), itens, tributos e anotacoes D3."""
+    # ponytail: query unica WHERE tipo_documento = 'NFe_entrada_importacao' (4 linhas); se o D4 precisar de navegador completo das 551 notas, implementar na tela do D4.
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        with conn.cursor() as cur:
+            meia_ponte_id = _meia_ponte_id(cur)
+            cur.execute(
+                """
+                SELECT df.*, es.cnpj AS estab_cnpj,
+                       pe.nome_canonico AS emitente,
+                       pd.nome_canonico AS destinatario
+                FROM erp.documento_fiscal df
+                JOIN erp.estabelecimento es ON es.id = df.estabelecimento_id
+                LEFT JOIN erp.pessoa pe ON pe.id = df.emitente_pessoa_id
+                LEFT JOIN erp.pessoa pd ON pd.id = df.destinatario_pessoa_id
+                WHERE es.empresa_id = %s
+                  AND df.tipo_documento = 'NFe_entrada_importacao'
+                ORDER BY df.data_emissao, df.id
+                """,
+                (meia_ponte_id,),
+            )
+            docs_rows = cur.fetchall()
+
+            sel: Mapping[str, Any] | None = None
+            if docs_rows:
+                if doc_id is not None:
+                    for d in docs_rows:
+                        if int(d["id"]) == int(doc_id):
+                            sel = d
+                            break
+                if sel is None:
+                    sel = docs_rows[0]
+
+            itens_rows: list[Any] = []
+            tributos_rows: list[Any] = []
+            anotacoes_rows: list[Any] = []
+            if sel is not None:
+                sel_id = int(sel["id"])
+                cur.execute(
+                    """
+                    SELECT * FROM erp.documento_fiscal_item
+                    WHERE documento_fiscal_id = %s
+                    ORDER BY n_item, id
+                    """,
+                    (sel_id,),
+                )
+                itens_rows = cur.fetchall()
+
+                cur.execute(
+                    """
+                    SELECT * FROM erp.item_tributo
+                    WHERE documento_fiscal_id = %s
+                    ORDER BY item_id NULLS LAST, id
+                    """,
+                    (sel_id,),
+                )
+                tributos_rows = cur.fetchall()
+
+                cur.execute(
+                    """
+                    SELECT * FROM auditoria.anotacao
+                    WHERE alvo_tabela = 'documento_fiscal'
+                      AND dossie = 'D3'
+                      AND alvo_chave LIKE %s
+                    ORDER BY id
+                    """,
+                    (f"{sel['chave']}%",),
+                )
+                anotacoes_rows = cur.fetchall()
+
+    return _montar_nfes_importacao(emp_d3, docs_rows, itens_rows, tributos_rows, anotacoes_rows, doc_id=doc_id)
+
+
+def salvar_anotacao_documento(doc_id: int, campo: str, autor: str, conteudo: str) -> int:
+    """Registra comentario tecnico campo a campo para uma NF-e de importacao em auditoria.anotacao (D3)."""
+    # ponytail: auditoria.anotacao nao tem status_validacao proprio; homologacao formal do P5 ocorre na secao narrativa do Doc 04.
+    if int(doc_id) <= 0:
+        raise ValueError("Documento fiscal inválido.")
+    campo_norm = _ALIAS_CAMPO_ANOTACAO.get((campo or "").strip().lower())
+    if not campo_norm:
+        raise ValueError("Campo comentado inválido para leitura da NF-e.")
+    autor_clean = (autor or "").strip()
+    if not autor_clean:
+        raise ValueError("Informe o autor da anotação.")
+    conteudo_clean = (conteudo or "").strip()
+    if not conteudo_clean:
+        raise ValueError("Informe o conteúdo da anotação técnica.")
+
+    with conectar_pg() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT chave FROM erp.documento_fiscal
+                WHERE id = %s AND tipo_documento = 'NFe_entrada_importacao'
+                """,
+                (int(doc_id),),
+            )
+            doc = cur.fetchone()
+            if not doc:
+                raise ValueError("NF-e de entrada de importação não encontrada.")
+
+            chave = f"anot:d3:{uuid.uuid4().hex[:12]}"
+            alvo_chave = f"{doc['chave']}#{campo_norm}"
+            cur.execute(
+                """
+                INSERT INTO auditoria.anotacao (chave, alvo_tabela, alvo_chave, autor, dossie, conteudo)
+                VALUES (%s, 'documento_fiscal', %s, %s, 'D3', %s)
+                RETURNING id
+                """,
+                (chave, alvo_chave, autor_clean, conteudo_clean),
+            )
+            anot_id = int(cur.fetchone()["id"])
+        conn.commit()
+    return anot_id
+
+
+def excluir_anotacao_documento(anot_id: int) -> None:
+    """Remove anotacao de documento fiscal pertencente exclusivamente ao Dossie 3."""
+    if int(anot_id) <= 0:
+        raise ValueError("Identificador de anotação inválido.")
+    with conectar_pg() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                DELETE FROM auditoria.anotacao
+                WHERE id = %s AND alvo_tabela = 'documento_fiscal' AND dossie = 'D3'
+                """,
+                (int(anot_id),),
+            )
+            if cur.rowcount == 0:
+                raise ValueError("Anotação não encontrada no Dossiê 3.")
+        conn.commit()
+
+
+# -------------------------------------------------------------------------
+# ESTACAO F7: FECHAMENTO FISCAL DA COMPETENCIA (PILARES MEIA PONTE + 7 PASSOS)
+# -------------------------------------------------------------------------
+def _normalizar_comp_mm_yyyy(comp: Any) -> str:
+    txt = str(comp or "").strip()
+    if len(txt) == 7 and txt[4] == "-" and txt[:4].isdigit() and txt[5:7].isdigit():
+        return f"{txt[5:7]}/{txt[:4]}"
+    return txt
+
+
+def _montar_fechamento_fiscal(
+    emp_d3: Mapping[str, Any],
+    competencia: str,
+    competencias_disponiveis: Sequence[str],
+    etapas_rows: Sequence[Mapping[str, Any]],
+    apuracoes_rows: Sequence[Mapping[str, Any]],
+    guias_rows: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Monta pilares fiscais da Meia Ponte e as 7 etapas do fechamento sem acesso ao banco."""
+    # ponytail: conciliacao simples por competencia da Meia Ponte; quando houver lancamentos contabeis na mesma empresa (D4), incluir leitura contabil no pilar contabilidade.
+    target_ym = _ym_de_data(competencia)
+
+    fat_vals: list[int] = []
+    das_decl_vals: list[int] = []
+    for ap in apuracoes_rows or []:
+        ap_ym = _ym_de_data(ap.get("competencia"))
+        if target_ym and ap_ym and ap_ym != target_ym:
+            continue
+        if ap.get("receita_bruta_centavos") is not None:
+            fat_vals.append(int(ap["receita_bruta_centavos"]))
+        if ap.get("tributo_apurado_centavos") is not None:
+            das_decl_vals.append(int(ap["tributo_apurado_centavos"]))
+
+    das_pago_vals: list[int] = []
+    icms_imp_vals: list[int] = []
+    icms_st_vals: list[int] = []
+    for g in guias_rows or []:
+        g_ym = _ym_de_data(g.get("competencia") or g.get("data_vencimento"))
+        if target_ym and g_ym and g_ym != target_ym:
+            continue
+        tipo = str(g.get("tipo_guia") or "").strip()
+        raw_v = g.get("valor_total_centavos")
+        if raw_v is None:
+            raw_v = g.get("valor_principal_centavos")
+        if raw_v is None:
+            continue
+        val = int(raw_v)
+        if tipo == "DAS":
+            das_pago_vals.append(val)
+        elif tipo == "DARE_GO_ICMS_IMP":
+            icms_imp_vals.append(val)
+        elif tipo == "DARE_GO_ST" or tipo.startswith("GNRE_"):
+            icms_st_vals.append(val)
+
+    def _pilar(titulo: str, fonte: str, vals: list[int]) -> dict[str, Any]:
+        if vals:
+            return {"titulo": titulo, "fonte": fonte, "valor_centavos": sum(vals), "disponivel": True}
+        return {"titulo": titulo, "fonte": fonte, "valor_centavos": None, "disponivel": False}
+
+    pilares: dict[str, dict[str, Any]] = {
+        "faturamento": _pilar("Faturamento (PGDAS-D)", "erp.apuracao (PGDAS_D)", fat_vals),
+        "das_declarado": _pilar("DAS declarado (PGDAS-D)", "erp.apuracao (PGDAS_D)", das_decl_vals),
+        "das_pago": _pilar("DAS pago (Guia DAS)", "erp.guia (DAS)", das_pago_vals),
+        "icms_importacao": _pilar("ICMS-Importação (DARE-GO)", "erp.guia (DARE_GO_ICMS_IMP)", icms_imp_vals),
+        "icms_st": _pilar("ICMS-ST (DARE-GO + GNRE)", "erp.guia (DARE_GO_ST + GNRE_*)", icms_st_vals),
+        "contabilidade": {
+            "titulo": "Contabilidade (Razão / Diário)",
+            "fonte": "erp.lancamento (sem escrituração para Meia Ponte)",
+            "valor_centavos": None,
+            "disponivel": False,
+        },
+    }
+
+    dif_das_ok = pilares["das_declarado"]["disponivel"] and pilares["das_pago"]["disponivel"]
+    diferencas: dict[str, dict[str, Any]] = {
+        "das_declarado_x_pago": {
+            "titulo": "DAS declarado × DAS pago",
+            "valor_centavos": (
+                int(pilares["das_declarado"]["valor_centavos"]) - int(pilares["das_pago"]["valor_centavos"])
+                if dif_das_ok
+                else None
+            ),
+            "disponivel": dif_das_ok,
+        }
+    }
+
+    comps_ord = sorted({str(c) for c in (competencias_disponiveis or []) if str(c).strip()}, key=_chave_competencia)
+    return {
+        "empresa": dict(emp_d3),
+        "competencia": competencia,
+        "competencias_disponiveis": comps_ord,
+        "pilares": pilares,
+        "pilares_lista": [{"chave": k, **v} for k, v in pilares.items()],
+        "diferencas": diferencas,
+        "etapas": [dict(e) for e in (etapas_rows or [])],
+        "nota_meia_ponte": NOTA_MEIA_PONTE,
+    }
+
+
+def carregar_fechamento_fiscal(competencia: str | None = None) -> dict[str, Any]:
+    """Carrega pilares da Meia Ponte e as 7 etapas do fechamento fiscal da empresa D3."""
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        emp_d3_id = int(emp_d3["id"])
+        with conn.cursor() as cur:
+            meia_ponte_id = _meia_ponte_id(cur)
+
+            cur.execute(
+                """
+                SELECT DISTINCT competencia
+                FROM erp.fechamento_fiscal_etapa
+                WHERE empresa_id = %s
+                """,
+                (emp_d3_id,),
+            )
+            comps_disp = sorted(
+                (str(r["competencia"]).strip() for r in cur.fetchall() if r.get("competencia")),
+                key=_chave_competencia,
+            )
+
+            comp_req = (competencia or "").strip()
+            comp_sel = comp_req or (comps_disp[0] if comps_disp else COMPETENCIA_FECHAMENTO_PADRAO)
+
+            cur.execute(
+                """
+                SELECT * FROM erp.fechamento_fiscal_etapa
+                WHERE empresa_id = %s AND competencia = %s
+                ORDER BY passo, id
+                """,
+                (emp_d3_id, comp_sel),
+            )
+            etapas_rows = cur.fetchall()
+
+            comp_mm_yyyy = _normalizar_comp_mm_yyyy(comp_sel)
+            cur.execute(
+                """
+                SELECT id, competencia, receita_bruta_centavos, tributo_apurado_centavos
+                FROM erp.apuracao
+                WHERE empresa_id = %s AND tipo_apuracao = 'PGDAS_D' AND competencia = %s
+                ORDER BY id
+                """,
+                (meia_ponte_id, comp_mm_yyyy),
+            )
+            apuracoes_rows = cur.fetchall()
+
+            cur.execute(
+                """
+                SELECT g.id, g.tipo_guia, g.competencia, g.data_vencimento,
+                       g.valor_principal_centavos, g.valor_total_centavos
+                FROM erp.guia g
+                JOIN erp.estabelecimento es ON es.id = g.estabelecimento_id
+                WHERE es.empresa_id = %s
+                  AND (g.tipo_guia IN ('DAS', 'DARE_GO_ICMS_IMP', 'DARE_GO_ST') OR g.tipo_guia LIKE 'GNRE_%%')
+                  AND (g.competencia = %s OR (g.competencia IS NULL AND to_char(g.data_vencimento, 'MM/YYYY') = %s))
+                ORDER BY g.id
+                """,
+                (meia_ponte_id, comp_mm_yyyy, comp_mm_yyyy),
+            )
+            guias_rows = cur.fetchall()
+
+    return _montar_fechamento_fiscal(emp_d3, comp_sel, comps_disp, etapas_rows, apuracoes_rows, guias_rows)
+
+
+def salvar_etapa_fechamento(etapa_id: int, form: Mapping[str, Any]) -> None:
+    """Atualiza passo do fechamento fiscal em erp.fechamento_fiscal_etapa (sem alterar origem_registro/chave/empresa_id)."""
+    # ponytail: 1 divergencia estruturada por passo em (empresa_id, competencia, passo); se houver multiplas divergencias independentes no mesmo passo, extrair tabela filha.
+    situacao = (form.get("situacao") or "").strip()
+    if situacao not in SITUACOES_FECHAMENTO:
+        raise ValueError(
+            "Situação da etapa inválida (permitido: pendente, em_andamento, concluida ou com_divergencia)."
+        )
+
+    status_validacao = (form.get("status_validacao") or "pendente_revisao").strip()
+    if status_validacao not in _STATUS_VALIDACAO:
+        raise ValueError("Situação na quarentena inválida.")
+
+    justificativa = (form.get("justificativa_contadora") or "").strip() or None
+    _validar_homologacao(status_validacao, justificativa)
+
+    divergencia_texto = (form.get("divergencia_texto") or "").strip()
+    causa = (form.get("causa") or "").strip()
+    impacto = (form.get("impacto") or "").strip()
+    responsavel = (form.get("responsavel") or "").strip() or None
+    prazo_texto = (form.get("prazo_texto") or "").strip() or None
+    evidencia_ref = (form.get("evidencia_ref") or "").strip() or None
+
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        emp_d3_id = int(emp_d3["id"])
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE erp.fechamento_fiscal_etapa
+                SET situacao = %s, divergencia_texto = %s, causa = %s, impacto = %s,
+                    responsavel = %s, prazo_texto = %s, evidencia_ref = %s,
+                    status_validacao = %s, justificativa_contadora = %s
+                WHERE id = %s AND empresa_id = %s
+                """,
+                (
+                    situacao, divergencia_texto, causa, impacto,
+                    responsavel, prazo_texto, evidencia_ref,
+                    status_validacao, justificativa,
+                    int(etapa_id), emp_d3_id,
+                ),
+            )
+            if cur.rowcount == 0:
+                raise ValueError("Etapa de fechamento fiscal não encontrada.")
         conn.commit()

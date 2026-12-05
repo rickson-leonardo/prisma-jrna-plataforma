@@ -90,6 +90,12 @@ ESTACOES: dict[str, dict[str, str]] = {
         "desenviesar": "Dados fixos ficam na ficha do produto; códigos que variam por operação ficam na tabela de regras; itens ainda em pesquisa permanecem pendentes de revisão. Alíquotas não são duplicadas aqui — permanecem em erp.parametro_legal.",
         "dossie": "Sustenta o Doc. 03 (Ficha do produto e resposta ao chamado de TI) do Dossiê 3.",
     },
+    "fiscal_documentos": {
+        "titulo": "Estação F4 — NF-e de entrada de importação",
+        "pratica": "Consultar em modo somente leitura o cabeçalho, os itens e os tributos das 4 NF-e de entrada de importação do acervo e registrar comentários técnicos campo a campo em auditoria.anotacao.",
+        "desenviesar": "Os documentos fiscais da operação de Goiânia pertencem à Meia Ponte e nunca são alterados aqui. Quando o CFOP não tiver sido extraído no banco, a tela sinaliza explicitamente 'não extraído — ver PDF' sem fabricar código.",
+        "dossie": "Sustenta o Doc. 04 (Leitura comentada da NF-e de entrada de importação) do Dossiê 3.",
+    },
     "fiscal_importacao": {
         "titulo": "Estação F5 — Cálculo dos tributos na importação",
         "pratica": "Conferir por Declaração de Importação (DI) e por adição os tributos federais (II, IPI em cascata sobre VA + II, PIS-Importação e COFINS-Importação) e o ICMS-Importação 'por dentro' contra a guia DARE-GO.",
@@ -101,6 +107,12 @@ ESTACOES: dict[str, dict[str, str]] = {
         "pratica": "Conferir mensalmente o DAS recalculado pela tabela progressiva do Anexo I (LC 123/2006) contra o PGDAS-D declarado e a guia DAS, além de inventariar as guias de ICMS-ST (GO/DF/MG/ES) e DARF de IPI por competência.",
         "desenviesar": "Os dados operacionais de Goiânia são lidos da Meia Ponte (emp:meia_ponte) sem mesclar cadastros. Esta versão aplica a alíquota efetiva integral sem segregação de ST/monofásico e destaca DARF de IPI e ICMS-ST para outras UFs como premissa a homologar.",
         "dossie": "Sustenta o Doc. 06 (Tributos nas vendas: Simples Nacional e ICMS-ST) e a aba Vendas_Simples da planilha do Dossiê 3.",
+    },
+    "fiscal_fechamento": {
+        "titulo": "Estação F7 — Fechamento fiscal da competência",
+        "pratica": "Acompanhar os pilares fiscais disponíveis na competência selecionada e executar o roteiro de 7 passos do fechamento fiscal com registro de divergência, causa, impacto, responsável, prazo e evidência.",
+        "desenviesar": "Pilares sem dados no banco para a empresa operacional (como a escrituração contábil da Meia Ponte) aparecem explicitamente como 'sem dados', sem forçar conciliação artificial. Diferenças são apuradas apenas entre pilares disponíveis.",
+        "dossie": "Sustenta o Doc. 07 (Fechamento fiscal da competência) do Dossiê 3.",
     },
     "fiscal_nfse": {
         "titulo": "Estação F8 — Auditoria da NFS-e (Horizonte × ente federal)",
@@ -533,6 +545,33 @@ AJUDA: dict[str, str] = {
     "f6.tab_guias": "Inventário de guias de ICMS-ST (DARE-GO, GNRE DF/MG/ES) e DARF de IPI agrupadas por tipo de guia e competência (quantidade e valor total).",
     "f6.col_tipo_guia": "Tipo de guia de recolhimento fora do DAS (ICMS-ST estadual/interestadual ou DARF de IPI).",
     "f6.col_total_guia": "Quantidade acumulada e soma do valor total das guias em todas as competências.",
+    # ---------------- Dossiê 3 — Estação F4 (NF-e de entrada de importação) ----------------
+    "f4.seletor": "Seleção direta das 4 NF-e de entrada de importação cadastradas para a operação de Goiânia (erp.documento_fiscal, tipo NFe_entrada_importacao).",
+    "f4.cabecalho": "Identificação somente leitura da NF-e selecionada: número, série, data de emissão, emitente, destinatário, natureza da operação, chave de acesso e valor total.",
+    "f4.tab_itens": "Itens da NF-e selecionada (erp.documento_fiscal_item) e respectivos tributos por item (erp.item_tributo). Quando o CFOP estiver vazio no banco, exibe 'não extraído — ver PDF'.",
+    "f4.col_codigo": "Código do item informado no documento fiscal (codigo_item_documento).",
+    "f4.col_descricao": "Descrição do produto ou mercadoria conforme consta na NF-e.",
+    "f4.col_ncm": "Código NCM/HS informado no item da NF-e.",
+    "f4.col_cfop": "CFOP extraído do item; quando ausente no banco, sinaliza explicitamente 'não extraído — ver PDF' para conferência no documento original.",
+    "f4.col_qtd": "Quantidade comercial do item convertida a partir de quantidade_micro.",
+    "f4.col_valor": "Valor total do item na NF-e em reais (R$).",
+    "f4.col_tributos": "Tributos vinculados ao item em erp.item_tributo (tributo, base de cálculo, alíquota e valor).",
+    "f4.anotacoes": "Comentários técnicos campo a campo gravados em auditoria.anotacao (dossie = 'D3', alvo_chave = '<chave>#<campo>').",
+    "f4.campo": "Seção ou campo da NF-e comentado na leitura técnica (cabeçalho, natureza, CFOP, itens, tributos, totais ou informações complementares).",
+    "f4.autor": "Identificação de quem registrou a leitura comentada ou observação técnica.",
+    "f4.conteudo": "Texto da análise técnica, conferência documental ou achado observado no campo escolhido da NF-e.",
+    # ---------------- Dossiê 3 — Estação F7 (Fechamento fiscal) ----------------
+    "f7.competencias": "Competências com roteiro de fechamento fiscal cadastrado em erp.fechamento_fiscal_etapa para a empresa do Dossiê 3.",
+    "f7.pilares": "Resumo somente leitura dos pilares fiscais disponíveis na competência para a Meia Ponte (PGDAS-D, guias DAS, ICMS-Importação, ICMS-ST e contabilidade). Pilares ausentes exibem 'sem dados'.",
+    "f7.diferencas": "Confronto automático calculado apenas entre pilares disponíveis na competência (ex.: DAS declarado no PGDAS-D × DAS pago na guia).",
+    "f7.tab_etapas": "Roteiro de 7 passos do fechamento fiscal da competência (erp.fechamento_fiscal_etapa), com registro de situação, divergência, causa, impacto, responsável, prazo e evidência.",
+    "f7.situacao": "Andamento do passo no fechamento fiscal: Pendente, Em andamento, Concluída ou Com divergência.",
+    "f7.divergencia": "Descrição objetiva da divergência constatada neste passo do fechamento (deixe em branco se não houver divergência).",
+    "f7.causa": "Causa raiz identificada para a divergência fiscal ou documental.",
+    "f7.impacto": "Impacto tributário, financeiro, cadastral ou contábil estimado da divergência.",
+    "f7.responsavel": "Responsável designado para tratar ou regularizar o ponto identificado no passo.",
+    "f7.prazo": "Prazo ou marco acordado para saneamento ou conclusão deste passo.",
+    "f7.evidencia": "Referência ao documento, guia, extrato ou papel de trabalho que comprova a verificação deste passo.",
 }
 
 

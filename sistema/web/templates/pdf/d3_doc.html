@@ -272,6 +272,121 @@
     </table>
   {% endfor %}
   <p class="fonte">Fonte: erp.regra_operacao (alíquotas centralizadas em erp.parametro_legal).</p>
+{% elif doc == 'd3_04_nfe_importacao' %}
+  {%- set nfe_doc = nfe_importacao.get('documento') or {} -%}
+  {%- set nfe_itens = nfe_importacao.get('itens') or [] -%}
+  {%- set nfe_anots = nfe_importacao.get('anotacoes') or [] -%}
+  {%- set nfe_tribs_doc = nfe_importacao.get('tributos_documento') or [] -%}
+
+  <div class="caixa in">
+    <span class="rot">Nota operacional</span>
+    <p>{{ nfe_importacao.get('nota_meia_ponte') or 'Operação de Goiânia conduzida pela Meia Ponte (Carta dos Sócios, item 1–3); a questão societária e de regime é tratada no D4.' }}</p>
+  </div>
+
+  <h2>1. Identificação da NF-e de Entrada de Importação</h2>
+  <table class="ficha keep">
+    <tbody>
+      <tr><td>Número / Série</td><td class="mono">{{ nfe_doc.numero or '—' }}{% if nfe_doc.serie %}/{{ nfe_doc.serie }}{% endif %}</td></tr>
+      <tr><td>Data de emissão</td><td class="mono">{{ fmt_data(nfe_doc.data_emissao) }}</td></tr>
+      <tr><td>Chave de acesso</td><td class="mono">{{ nfe_doc.chave_acesso or '—' }}</td></tr>
+      <tr><td>Emitente</td><td>{{ nfe_doc.emitente or '—' }}</td></tr>
+      <tr><td>Destinatário / Importador</td><td>{{ nfe_doc.destinatario or '—' }}</td></tr>
+      <tr><td>Natureza da operação</td><td>{{ nfe_doc.natureza_operacao or '—' }}</td></tr>
+      <tr><td>Valor total da NF-e</td><td class="mono">{{ brl(nfe_doc.valor_total_centavos) if nfe_doc.valor_total_centavos is not none else '—' }}</td></tr>
+      <tr><td>Referência documental</td><td class="mono">{{ nfe_doc.doc_ref or nfe_doc.chave or '—' }}</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: erp.documento_fiscal (primeira NF-e de entrada de importação por data de emissão).</p>
+
+  {% if nfe_importacao.get('tem_cfop_ausente') %}
+    <div class="caixa at">
+      <span class="rot">Achado de extração</span>
+      <p>Um ou mais itens desta NF-e constam sem CFOP extraído no PostgreSQL e exibem “não extraído — ver PDF” para conferência direta no documento original.</p>
+    </div>
+  {% endif %}
+
+  <h2>2. Itens e Tributos da NF-e</h2>
+  <p class="tt">Tabela 1 — Itens da NF-e e tributos vinculados ({{ nfe_itens|length }})</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Descrição</th>
+        <th>NCM</th>
+        <th>CFOP</th>
+        <th class="num">Qtd</th>
+        <th class="num">Valor total</th>
+        <th>Tributos do item</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in nfe_itens %}
+        <tr>
+          <td class="mono">{{ it.codigo_item_documento or ('#%s'|format(it.n_item) if it.n_item is not none else '—') }}</td>
+          <td>{{ it.descricao or '—' }}</td>
+          <td class="mono">{{ it.ncm_hs or '—' }}</td>
+          <td class="mono">{{ it.cfop_exibicao or (it.cfop or 'não extraído — ver PDF') }}</td>
+          <td class="num mono">{{ it.qtd_exibicao or '—' }}</td>
+          <td class="num">{{ brl(it.valor_total_centavos) if it.valor_total_centavos is not none else '—' }}</td>
+          <td>
+            {% if it.tributos %}
+              {% for tr in it.tributos %}
+                <div><span class="mono"><strong>{{ tr.tributo or '—' }}</strong></span>: {{ brl(tr.valor_centavos) if tr.valor_centavos is not none else '—' }}{% if tr.base_centavos is not none %} (BC {{ brl(tr.base_centavos) }}{% if tr.aliquota_texto %}, {{ tr.aliquota_texto }}{% elif tr.aliquota_micro is not none %}, {{ pct(tr.aliquota_micro) }}{% endif %}){% endif %}</div>
+              {% endfor %}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: erp.documento_fiscal_item e erp.item_tributo.</p>
+
+  {% if nfe_tribs_doc %}
+    <p class="tt">Tabela 2 — Tributos em nível de documento</p>
+    <table>
+      <thead><tr><th>Tributo</th><th class="num">Base de cálculo</th><th>Alíquota</th><th class="num">Valor</th></tr></thead>
+      <tbody>
+        {% for tr in nfe_tribs_doc %}
+          <tr>
+            <td class="mono"><strong>{{ tr.tributo or '—' }}</strong></td>
+            <td class="num">{{ brl(tr.base_centavos) if tr.base_centavos is not none else '—' }}</td>
+            <td class="mono">{{ tr.aliquota_texto or (pct(tr.aliquota_micro) if tr.aliquota_micro is not none else '—') }}</td>
+            <td class="num">{{ brl(tr.valor_centavos) if tr.valor_centavos is not none else '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  <h2>3. Comentários Técnicos Campo a Campo</h2>
+  <p class="tt">Tabela de anotações registradas para a NF-e ({{ nfe_anots|length }})</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Campo</th>
+        <th>Autor</th>
+        <th>Data</th>
+        <th>Comentário técnico</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for an in nfe_anots %}
+        <tr>
+          <td><strong>{{ rot(an.campo, 'campo_anotacao_nfe') if an.campo else '—' }}</strong></td>
+          <td>{{ an.autor or '—' }}</td>
+          <td class="mono">{{ fmt_data(an.criado_em) }}</td>
+          <td>{{ an.conteudo or '—' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: auditoria.anotacao (alvo_tabela = 'documento_fiscal', dossie = 'D3').</p>
 {% elif doc == 'd3_05_importacao' %}
   {%- set imp_dis = importacao.get('dis') or [] -%}
   {%- set imp_pars = importacao.get('parametros') or [] -%}
@@ -511,6 +626,85 @@
     <span class="rot">Achado fiscal — premissa a homologar</span>
     <p>{{ vendas.get('achado_ipi_st') or 'DARF de IPI fora do DAS e ICMS-ST para outras UFs: conferir inscrição de substituto nas UFs de destino e o tratamento do IPI do importador optante (premissa a homologar).' }}</p>
   </div>
+{% elif doc == 'd3_07_fechamento' %}
+  {%- set f7_comp = fechamento.get('competencia') or '—' -%}
+  {%- set f7_pilares = fechamento.get('pilares_lista') or [] -%}
+  {%- set f7_dif = (fechamento.get('diferencas') or {}).get('das_declarado_x_pago') -%}
+  {%- set f7_etapas = fechamento.get('etapas') or [] -%}
+
+  <div class="caixa in">
+    <span class="rot">Nota operacional</span>
+    <p>{{ fechamento.get('nota_meia_ponte') or 'Operação de Goiânia conduzida pela Meia Ponte (Carta dos Sócios, item 1–3); a questão societária e de regime é tratada no D4.' }}</p>
+  </div>
+
+  <h2>1. Pilares Fiscais Disponíveis — Competência {{ f7_comp }}</h2>
+  <p class="tt">Tabela 1 — Quadro de pilares da competência {{ f7_comp }}</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Pilar</th>
+        <th>Fonte</th>
+        <th>Disponibilidade</th>
+        <th class="num">Valor</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in f7_pilares %}
+        <tr>
+          <td><strong>{{ p.titulo or '—' }}</strong></td>
+          <td class="mono">{{ p.fonte or '—' }}</td>
+          <td>{{ 'Disponível' if p.disponivel else 'sem dados' }}</td>
+          <td class="num">{{ brl(p.valor_centavos) if (p.disponivel and p.valor_centavos is not none) else 'sem dados' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">—</td></tr>
+      {% endfor %}
+      {% if f7_dif %}
+        <tr class="total">
+          <td colspan="2"><strong>{{ f7_dif.titulo or 'DAS declarado × DAS pago' }}</strong></td>
+          <td>{{ 'Apurado' if f7_dif.disponivel else 'sem dados' }}</td>
+          <td class="num">{{ brl(f7_dif.valor_centavos) if (f7_dif.disponivel and f7_dif.valor_centavos is not none) else 'sem dados' }}</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: erp.apuracao (PGDAS_D) e erp.guia (DAS, DARE_GO_ICMS_IMP, DARE_GO_ST, GNRE_*) — Meia Ponte.</p>
+
+  <h2>2. Roteiro de Fechamento Fiscal (7 Passos)</h2>
+  <p class="tt">Tabela 2 — Passos do fechamento fiscal ({{ f7_etapas|length }})</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Passo</th>
+        <th>Etapa / Roteiro</th>
+        <th>Situação</th>
+        <th>Divergência</th>
+        <th>Causa</th>
+        <th>Impacto</th>
+        <th>Responsável / Prazo</th>
+        <th>Evidência</th>
+        <th>Quarentena</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in f7_etapas %}
+        <tr>
+          <td class="mono"><strong>{{ e.passo if e.passo is not none else '—' }}</strong></td>
+          <td><strong>{{ e.titulo or '—' }}</strong>{% if e.descricao_roteiro %}<br><small>{{ e.descricao_roteiro }}</small>{% endif %}</td>
+          <td>{{ rot(e.situacao, 'situacao_fechamento') if e.situacao else '—' }}</td>
+          <td>{{ e.divergencia_texto or '—' }}</td>
+          <td>{{ e.causa or '—' }}</td>
+          <td>{{ e.impacto or '—' }}</td>
+          <td>{{ e.responsavel or '—' }}{% if e.prazo_texto %}<br><small>{{ e.prazo_texto }}</small>{% endif %}</td>
+          <td class="mono">{{ e.evidencia_ref or '—' }}</td>
+          <td>{% if e.status_validacao %}{{ m.badge(e.status_validacao) }}{% else %}—{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="9">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: erp.fechamento_fiscal_etapa (ordenado por passo).</p>
 {% elif doc == 'd3_08_auditoria_nfse' %}
   {%- set nfse_doc = nfse_aud.get('nfse') or {} -%}
   {%- set nfse_res = nfse_aud.get('resultado') or {} -%}

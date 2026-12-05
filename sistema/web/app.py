@@ -815,6 +815,36 @@ def create_app() -> Flask:
         return redirect(url_for("fiscal_produtos") + "#chamado-ti")
 
     # -------------------------------------------------------------------------
+    # ESTACAO F4: DOSSIE 3 — NF-E DE ENTRADA DE IMPORTACAO (LEITURA + ANOTACOES)
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/documentos")
+    def fiscal_documentos():
+        session["dossie_ativo"] = "D3"
+        raw_doc = (request.args.get("doc_id") or "").strip()
+        doc_id = int(raw_doc) if raw_doc.isdigit() else None
+        return render_template("fiscal_documentos.html", **repo_d3.carregar_nfes_importacao(doc_id=doc_id))
+
+    @app.post("/fiscal/documentos/<int:doc_id>/anotacao/salvar")
+    def post_fiscal_documento_anotacao_salvar(doc_id: int):
+        session["dossie_ativo"] = "D3"
+        campo = request.form.get("campo") or ""
+        autor = request.form.get("autor") or session.get("usuario") or ""
+        conteudo = request.form.get("conteudo") or ""
+        repo_d3.salvar_anotacao_documento(doc_id, campo, autor, conteudo)
+        flash("Anotação técnica registrada.", "ok")
+        return redirect(url_for("fiscal_documentos", doc_id=doc_id) + "#anotacoes-f4")
+
+    @app.post("/fiscal/documentos/anotacao/<int:anot_id>/excluir")
+    def post_fiscal_documento_anotacao_excluir(anot_id: int):
+        session["dossie_ativo"] = "D3"
+        repo_d3.excluir_anotacao_documento(anot_id)
+        flash("Anotação removida.", "info")
+        raw_doc = (request.form.get("doc_id") or request.args.get("doc_id") or "").strip()
+        if raw_doc.isdigit():
+            return redirect(url_for("fiscal_documentos", doc_id=int(raw_doc)) + "#anotacoes-f4")
+        return redirect(url_for("fiscal_documentos") + "#anotacoes-f4")
+
+    # -------------------------------------------------------------------------
     # ESTACAO F5: DOSSIE 3 — CALCULO DOS TRIBUTOS NA IMPORTACAO
     # -------------------------------------------------------------------------
     @app.get("/fiscal/importacao")
@@ -837,6 +867,25 @@ def create_app() -> Flask:
     def fiscal_vendas():
         session["dossie_ativo"] = "D3"
         return render_template("fiscal_vendas.html", **repo_d3.carregar_vendas())
+
+    # -------------------------------------------------------------------------
+    # ESTACAO F7: DOSSIE 3 — FECHAMENTO FISCAL DA COMPETENCIA
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/fechamento")
+    def fiscal_fechamento():
+        session["dossie_ativo"] = "D3"
+        comp = (request.args.get("competencia") or "").strip() or None
+        return render_template("fiscal_fechamento.html", **repo_d3.carregar_fechamento_fiscal(competencia=comp))
+
+    @app.post("/fiscal/fechamento/etapa/<int:etapa_id>/salvar")
+    def post_fiscal_fechamento_etapa_salvar(etapa_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_etapa_fechamento(etapa_id, f)
+        flash(_msg("Etapa do fechamento fiscal atualizada.", f), "ok")
+        comp = (f.get("competencia") or "").strip()
+        destino = url_for("fiscal_fechamento", competencia=comp) if comp else url_for("fiscal_fechamento")
+        return redirect(destino + f"#etapa-fech-{etapa_id}")
 
     # -------------------------------------------------------------------------
     # ESTACAO F8: DOSSIE 3 — AUDITORIA DA NFS-E (HORIZONTE x ENTE FEDERAL)

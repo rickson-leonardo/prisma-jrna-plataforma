@@ -57,6 +57,14 @@ DOCUMENTOS: dict[str, dict[str, Any]] = {
         "just": False,
         "dossie_label": "Dossiê 3",
     },
+    "d3_04_nfe_importacao": {
+        "arquivo": "04_Leitura_NFe_Importacao.pdf",
+        "nn": "04",
+        "curto": "NF-e de importação",
+        "titulo": "Leitura comentada da NF-e de entrada de importação",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
     "d3_05_importacao": {
         "arquivo": "05_Calculo_Importacao.pdf",
         "nn": "05",
@@ -70,6 +78,14 @@ DOCUMENTOS: dict[str, dict[str, Any]] = {
         "nn": "06",
         "curto": "Tributos nas vendas",
         "titulo": "Tributos nas vendas: Simples Nacional e ICMS-ST",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
+    "d3_07_fechamento": {
+        "arquivo": "07_Fechamento_Fiscal.pdf",
+        "nn": "07",
+        "curto": "Fechamento fiscal",
+        "titulo": "Fechamento fiscal da competência",
         "just": False,
         "dossie_label": "Dossiê 3",
     },
@@ -138,8 +154,10 @@ def carregar_dados_dossie3() -> dict[str, Any]:
         "obrigacoes_fiscais": repo_d3.carregar_obrigacoes_fiscais(),
         "parametrizacao": repo_d3.carregar_parametrizacao_fiscal(),
         "produtos_ti": repo_d3.carregar_produtos_fiscal(),
+        "nfe_importacao": repo_d3.carregar_nfes_importacao(),
         "importacao": repo_d3.carregar_importacao(),
         "vendas": repo_d3.carregar_vendas(),
+        "fechamento": repo_d3.carregar_fechamento_fiscal(),
         "nfse": repo_d3.carregar_auditoria_nfse(),
         "pendencias_total": sum(int(q["pendentes"]) + int(q["inconsistencias"]) for q in quarentena),
     }
@@ -196,8 +214,10 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         montado_f2 = repo_d3._montar_obrigacoes_fiscais(empresa, obrigacoes_f2)
         etapas_f2 = etapas_f2 or montado_f2["etapas"]
         svg_f2 = montado_f2["svg"]
+    nfe_importacao = d.get("nfe_importacao") or {}
     importacao = d.get("importacao") or {}
     vendas = d.get("vendas") or {}
+    fechamento = d.get("fechamento") or {}
     nfse_aud = d.get("nfse") or {}
     parametrizacao = d.get("parametrizacao") or {}
     estabs_f1 = parametrizacao.get("estabelecimentos") if isinstance(parametrizacao, dict) else None
@@ -232,6 +252,8 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
             regs_doc.extend(regras_f3)
         elif doc == "d3_05_importacao":
             regs_doc.extend(importacao.get("parametros") or [])
+        elif doc == "d3_07_fechamento":
+            regs_doc.extend(fechamento.get("etapas") or [])
         elif doc == "d3_08_auditoria_nfse":
             for chave in ("parametros", "papel_trabalho", "achados", "premissas"):
                 regs_doc.extend(nfse_aud.get(chave) or [])
@@ -264,8 +286,10 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         div_f1=div_f1,
         produtos_f3=produtos_f3,
         regras_f3=regras_f3,
+        nfe_importacao=nfe_importacao,
         importacao=importacao,
         vendas=vendas,
+        fechamento=fechamento,
         nfse_aud=nfse_aud,
         fmt_data=_fmt_data,
         md=texto.md_html,

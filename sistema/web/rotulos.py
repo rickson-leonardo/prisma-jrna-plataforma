@@ -334,6 +334,21 @@ ROTULOS: dict[str, dict[str, str]] = {
         "fiscal": "Setor fiscal",
         "fisco": "Fisco / órgãos públicos",
     },
+    "campo_anotacao_nfe": {
+        "cabecalho": "Cabeçalho",
+        "natureza": "Natureza",
+        "cfop": "CFOP",
+        "itens": "Itens",
+        "tributos": "Tributos",
+        "totais": "Totais",
+        "informacoes_complementares": "Informações complementares",
+    },
+    "situacao_fechamento": {
+        "pendente": "Pendente",
+        "em_andamento": "Em andamento",
+        "concluida": "Concluída",
+        "com_divergencia": "Com divergência",
+    },
 }
 
 # Status -> classe visual DMA v3 (ok / at / cr / in)
@@ -347,6 +362,9 @@ CLASSE_STATUS = {
     "info": "in",
     "ok": "ok",
     "pendente": "at",
+    "em_andamento": "in",
+    "concluida": "ok",
+    "com_divergencia": "cr",
     "nao_aplicavel": "in",
 }
 

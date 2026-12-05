@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}NF-e de importação (D3){% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="kicker">Estação F4 · Dossiê 3</div>
+    <h2>NF-e de importação</h2>
+    <div class="subtitle">Leitura comentada somente leitura das 4 NF-e de entrada de importação do acervo, itens, tributos e anotações técnicas campo a campo.</div>
+  </div>
+</div>
+{{ m.guia('fiscal_documentos') }}
+
+<section class="card" id="nota-meia-ponte-f4">
+  <div class="alerta" role="alert">
+    <span class="badge b-in">Nota operacional</span>
+    <div>
+      <strong>Empresa operacional do caso fiscal:</strong>
+      <div class="rec">{{ nota_meia_ponte or 'Operação de Goiânia conduzida pela Meia Ponte (Carta dos Sócios, item 1–3); a questão societária e de regime é tratada no D4.' }}</div>
+    </div>
+  </div>
+</section>
+
+{# ==================== BLOCO 1: SELETOR DAS 4 NF-E ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 1 · Acervo de Importação</span><h2>1. Seletor das NF-e de entrada de importação ({{ documentos|length }})</h2></div>
+
+<section class="card" id="seletor-nfes-f4">
+  {{ m.titulo_tabela('F4.1', 'Notas fiscais de entrada de importação (somente leitura)', 'f4.seletor', 'erp.documento_fiscal') }}
+  {% if documentos %}
+    <div class="grid-kpi" id="lista-nfes-f4">
+      {% for d in documentos %}
+        {% set _ativa = documento and d.id == documento.id %}
+        <div class="kpi"{% if _ativa %} style="border-color: var(--p600);"{% endif %}>
+          <div class="k-l">
+            NF-e {{ d.numero or '—' }}{% if d.serie %} · Série {{ d.serie }}{% endif %}
+            {% if _ativa %}<span class="badge b-ok">Selecionada</span>{% endif %}
+          </div>
+          <div class="val">{{ d.valor_total_centavos|brl if d.valor_total_centavos is not none else '—' }}</div>
+          <small>Emissão: <span class="mono">{{ d.data_emissao|data_br }}</span>{% if d.doc_ref %} · <span class="mono">{{ d.doc_ref }}</span>{% endif %}</small>
+          <div style="margin-top:8px;">
+            <a class="btn btn-sm {{ 'btn-primary' if _ativa else 'btn-sec' }}" href="{{ url_for('fiscal_documentos', doc_id=d.id) }}"{{ ' aria-current=page' if _ativa }}>
+              {{ 'Em exibição' if _ativa else 'Abrir ficha' }}
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="vazio">Nenhuma NF-e de entrada de importação encontrada para a Meia Ponte.</div>
+  {% endif %}
+</section>
+
+{% if documento %}
+{# ==================== BLOCO 2: CABECALHO, ITENS E TRIBUTOS ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 2 · Ficha da NF-e</span><h2>2. Cabeçalho, itens e tributos da NF-e {{ documento.numero or '—' }} (somente leitura)</h2></div>
+
+<section class="card" id="cabecalho-nfe-f4">
+  {{ m.titulo_tabela('F4.2', 'Cabeçalho do documento fiscal', 'f4.cabecalho', 'erp.documento_fiscal') }}
+  <div class="grid-kpi">
+    <div class="kpi"><div class="k-l">Número / Série</div><div class="val">{{ documento.numero or '—' }}{% if documento.serie %}/{{ documento.serie }}{% endif %}</div><small>Referência: <span class="mono">{{ documento.doc_ref or documento.chave or '—' }}</span></small></div>
+    <div class="kpi"><div class="k-l">Data de emissão</div><div class="val">{{ documento.data_emissao|data_br }}</div><small>Tipo: <span class="mono">{{ documento.tipo_documento or 'NFe_entrada_importacao' }}</span></small></div>
+    <div class="kpi"><div class="k-l">Emitente</div><div class="val txt">{{ documento.emitente or '—' }}</div><small>CNPJ estab.: <span class="mono">{{ documento.estab_cnpj or '—' }}</span></small></div>
+    <div class="kpi"><div class="k-l">Destinatário / Importador</div><div class="val txt">{{ documento.destinatario or '—' }}</div><small>Natureza: {{ documento.natureza_operacao or '—' }}</small></div>
+    <div class="kpi"><div class="k-l">Valor total da NF-e</div><div class="val">{{ documento.valor_total_centavos|brl if documento.valor_total_centavos is not none else '—' }}</div><small>Moeda: <span class="mono">{{ documento.moeda or 'BRL' }}</span></small></div>
+    <div class="kpi"><div class="k-l">Chave de acesso</div><div class="val txt mono" style="font-size:12px;word-break:break-all;">{{ documento.chave_acesso or '—' }}</div><small>Chave interna: <span class="mono">{{ documento.chave or '—' }}</span></small></div>
+  </div>
+</section>
+
+<section class="card" id="itens-nfe-f4">
+  {{ m.titulo_tabela('Tabela F4.3', 'Itens da NF-e e tributos vinculados (' ~ itens|length ~ ')', 'f4.tab_itens', 'erp.documento_fiscal_item · erp.item_tributo') }}
+  {% if tem_cfop_ausente %}
+    <div class="alerta" role="alert" id="aviso-cfop-ausente-f4">
+      <span class="badge b-at">Achado de extração</span>
+      <div>
+        <strong>CFOP não extraído no banco em um ou mais itens:</strong>
+        <div class="rec">Os itens sem CFOP preenchido exibem “não extraído — ver PDF” para conferência direta no documento original{% if documento.doc_ref %} (<span class="mono">{{ documento.doc_ref }}</span>){% endif %}, sem fabricação de valor na camada web.</div>
+      </div>
+    </div>
+  {% endif %}
+  <div class="tabela-wrap">
+    <table id="tabela-itens-f4">
+      <thead>
+        <tr>
+          {{ m.th('Código', 'f4.col_codigo') }}
+          {{ m.th('Descrição', 'f4.col_descricao') }}
+          {{ m.th('NCM', 'f4.col_ncm') }}
+          {{ m.th('CFOP', 'f4.col_cfop') }}
+          {{ m.th('Qtd', 'f4.col_qtd', 'num') }}
+          {{ m.th('Valor total', 'f4.col_valor', 'num') }}
+          {{ m.th('Tributos do item', 'f4.col_tributos') }}
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in itens %}
+          <tr>
+            <td class="mono">{{ it.codigo_item_documento or ('#%s'|format(it.n_item) if it.n_item is not none else '—') }}</td>
+            <td>{{ it.descricao or '—' }}{% if it.cst_csosn %}<br><small class="mono">CST/CSOSN: {{ it.cst_csosn }}</small>{% endif %}</td>
+            <td class="mono">{{ it.ncm_hs or '—' }}</td>
+            <td class="mono">{% if it.cfop_ausente %}<span class="badge b-at">{{ it.cfop_exibicao }}</span>{% else %}{{ it.cfop_exibicao }}{% endif %}</td>
+            <td class="num mono">{{ it.qtd_exibicao }}{% if it.unidade %} {{ it.unidade }}{% endif %}</td>
+            <td class="num">{{ it.valor_total_centavos|brl if it.valor_total_centavos is not none else '—' }}</td>
+            <td>
+              {% if it.tributos %}
+                <ul style="margin:0;padding-left:16px;font-size:12.5px;">
+                  {% for tr in it.tributos %}
+                    <li>
+                      <strong class="mono">{{ tr.tributo }}</strong>:
+                      {{ tr.valor_centavos|brl if tr.valor_centavos is not none else '—' }}
+                      {% if tr.base_centavos is not none %}<small>(BC {{ tr.base_centavos|brl }}{% if tr.aliquota_texto %}, {{ tr.aliquota_texto }}{% elif tr.aliquota_micro is not none %}, {{ tr.aliquota_micro|pct_micro }}{% endif %})</small>{% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="vazio">Nenhum item encontrado para esta NF-e.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if tributos_documento %}
+    <div style="margin-top:14px;">
+      <p style="font-weight:600;margin-bottom:6px;">Tributos em nível de cabeçalho da NF-e</p>
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Tributo</th><th scope="col" class="num">Base de cálculo</th><th scope="col">Alíquota</th><th scope="col" class="num">Valor</th></tr>
+          </thead>
+          <tbody>
+            {% for tr in tributos_documento %}
+              <tr>
+                <td class="mono"><strong>{{ tr.tributo }}</strong></td>
+                <td class="num">{{ tr.base_centavos|brl if tr.base_centavos is not none else '—' }}</td>
+                <td class="mono">{{ tr.aliquota_texto or (tr.aliquota_micro|pct_micro if tr.aliquota_micro is not none else '—') }}</td>
+                <td class="num">{{ tr.valor_centavos|brl if tr.valor_centavos is not none else '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+{# ==================== BLOCO 3: COMENTARIOS CAMPO A CAMPO ==================== #}
+<div class="zona"><span class="mundo mundo-sus">Bloco 3 · Leitura Comentada</span><h2>3. Anotações técnicas campo a campo ({{ anotacoes|length }})</h2></div>
+
+<section class="card" id="anotacoes-f4">
+  {{ m.titulo_tabela('F4.4', 'Comentários técnicos registrados para esta NF-e', 'f4.anotacoes', 'auditoria.anotacao (dossie = D3)') }}
+  <div class="lista" id="lista-anotacoes-f4">
+    {% for an in anotacoes %}
+      <details class="item" id="anotacao-{{ an.id }}" open style="--cols: 160px minmax(0,1fr) auto">
+        <summary>
+          <span class="it-cod">{{ an.campo|rotulo('campo_anotacao_nfe') }}</span>
+          <span class="it-tit">{{ an.conteudo }}<span class="it-sub">Autor: <strong>{{ an.autor or '—' }}</strong> · {{ an.criado_em|data_br }} · <span class="mono">{{ an.alvo_chave }}</span></span></span>
+          <span class="it-meta"><span class="badge b-in">D3</span></span>
+        </summary>
+        <div class="corpo crud-bloco" data-crud-bloco>
+          {{ m.crud_ctrl('Habilitar exclusão', 'modo.editar_item') }}
+          <p style="margin:8px 0 12px;white-space:pre-line;">{{ an.conteudo }}</p>
+          <div class="barra-acoes">
+            {{ m.excluir(url_for('post_fiscal_documento_anotacao_excluir', anot_id=an.id, doc_id=documento.id), 'a anotação do campo ' ~ (an.campo|rotulo('campo_anotacao_nfe'))) }}
+          </div>
+        </div>
+      </details>
+    {% else %}
+      <div class="vazio">Nenhuma anotação técnica registrada para esta NF-e.</div>
+    {% endfor %}
+
+    <details class="item" id="nova-anotacao-f4" open>
+      <summary><span class="it-cod">+ Nova</span><span class="it-tit">Registrar anotação técnica campo a campo</span><span></span></summary>
+      <div class="corpo crud-bloco" data-crud-bloco>
+        {{ m.crud_ctrl('Habilitar inclusão', 'modo.incluir') }}
+        <form method="post" action="{{ url_for('post_fiscal_documento_anotacao_salvar', doc_id=documento.id) }}">
+          {{ m.csrf() }}
+          <fieldset class="crud-fs" disabled>
+            <div class="form-grid">
+              {% call m.field('Campo comentado', 'f4.campo') %}{{ m.select_rotulos('campo', 'campo_anotacao_nfe', 'cabecalho') }}{% endcall %}
+              {% call m.field('Autor', 'f4.autor', 'span-2') %}<input type="text" name="autor" value="{{ session.get('usuario') or '' }}" required>{% endcall %}
+              {% call m.field('Comentário técnico', 'f4.conteudo', 'span-all') %}<textarea name="conteudo" required></textarea>{% endcall %}
+            </div>
+            <div class="barra-acoes">
+              <span class="acoes">
+                <button class="btn btn-primary" type="submit">Registrar anotação</button>{{ m.tip('acao.incluir', 'Incluir') }}
+              </span>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </details>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
