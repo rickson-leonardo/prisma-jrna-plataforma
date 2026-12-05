@@ -16,7 +16,21 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | 05/12/2026 | Deploy #1 | Migração 011 (tabelas fiscais do D3) e F8 (auditoria da NFS-e da Horizonte) | `011_d3_setor_fiscal.sql`, `01_f8_nfse_horizonte.sql`; merge `659c181` |
 | 05/12/2026 | Deploys #2–#7 | Estações F1–F7, Docs 00–10, planilha, régua P1–P10 | `02` a `07`; merge `f4de736` |
 | 05/12/2026 | Revisão F1 | Ficha fiscal da matriz e da filial fechada (ver abaixo) | `08_revisao_f1.sql` |
-| 05/12/2026 | Revisão F1 | Item de CNAEs fechado pela 3ª Alteração Contratual (fictícia) | `09_revisao_f1_cnaes.sql` |
+| 05/12/2026 | Revisão F1 | Item de CNAEs fechado pela 3ª Alteração Contratual (fictícia) | `09_revisao_f1_cnaes.sql` (rodar depois do `08`) |
+| 05/12/2026 | Revisão F3 | Ficha do pneu, câmara de ar e 4 operações do chamado do TI | `10_revisao_f3.sql` |
+
+## Ordem de trabalho (por dependência, não pela numeração)
+
+1. F1 Parametrização (P3, Doc 02) ✅
+2. F3 Produto e chamado do TI (P4, Doc 03)
+3. F4 NF-e de importação (P5, Doc 04)
+4. F5 Tributos na importação (P6, Doc 05)
+5. F6 Vendas e Simples (P7, Doc 06)
+6. F2 Obrigações e fluxo (P1 + P2, Doc 01): depende de saber quais operações geram tributo
+7. F7 Fechamento de 02/2026 (P8, Doc 07): consolida F4–F6
+8. F8 Auditoria da NFS-e (P9, Doc 08): independente
+9. Sustentação (P10, Docs 09, 10 e 00)
+10. Régua P1–P10 e emissão do pacote
 
 ## Dados fictícios criados
 
@@ -46,9 +60,23 @@ Premissas no banco: **PR-D3-01** (`cons:d3:f1:q09`, cadastro) e **PR-D3-02** (`c
 
 _A revisar._
 
-### F3 — Produto e chamado do TI
+### F3 — Produto e chamado do TI (`10_revisao_f3.sql`)
 
-_A revisar._
+Fonte conferida em 05/12/2026: Convênio ICMS 142/2018 (CONFAZ), Anexo XVI e cláusula nona.
+
+- **Pneu PN-9018:** NCM 4011.40.00 (pneu novo de borracha para moto), CEST 16.003.00, origem 1 (importação direta), unidade UN, GTIN "SEM GTIN" (valor aceito pela NF-e quando o produto não tem código de barras; não é dado fictício). Homologado.
+- **Câmara CA-18:** a divergência de CEST foi resolvida. O correto é 16.008.00 (câmaras de ar); o 16.006.00 da versão 1 é "pneus recauchutados". Homologada.
+- **Operações (resposta ao TI):**
+
+| Operação | CFOP | CSOSN | ST? | Por quê |
+|---|---|---|---|---|
+| Importação direta | 3.102 | 900 | Não | Compra no exterior para revenda; tributos pagos no desembaraço |
+| Venda em GO | 5.403 | 202 | Sim | Importador é o substituto do ICMS-ST de pneus |
+| Venda GO → SC | 6.403 | 202 | Sim | Depende de acordo GO–SC (Conv. 85/1993); DIFAL se o comprador não for contribuinte |
+| Transferência GO → SC | 6.409 | 400 | **Não** | Sem ICMS (ADC 49, LC 204/2023) e sem ST (Conv. 142/2018, cláusula nona, II) |
+
+- **Correções em relação à proposta inicial:** a transferência estava marcada com ST (errado, a filial não é varejista); CSOSN da transferência 900 → 400; CSOSN das vendas 201 → 202 (o comprador revende sob ST e não usa crédito); CSTs de PIS/Cofins e IPI preenchidos (98/49 na entrada, 99 nas saídas).
+- **Fixo × muda × pesquisar:** fixo = descrição, NCM, CEST, origem, unidade; muda por operação = CFOP, CSOSN, ST, UF de destino; ainda exige pesquisa = acordo de ST GO–SC e MVA (F6).
 
 ### F4 — NF-e de importação
 
