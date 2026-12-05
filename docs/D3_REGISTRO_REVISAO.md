@@ -16,6 +16,7 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | 05/12/2026 | Deploy #1 | Migração 011 (tabelas fiscais do D3) e F8 (auditoria da NFS-e da Horizonte) | `011_d3_setor_fiscal.sql`, `01_f8_nfse_horizonte.sql`; merge `659c181` |
 | 05/12/2026 | Deploys #2–#7 | Estações F1–F7, Docs 00–10, planilha, régua P1–P10 | `02` a `07`; merge `f4de736` |
 | 05/12/2026 | Revisão F1 | Ficha fiscal da matriz e da filial fechada (ver abaixo) | `08_revisao_f1.sql` |
+| 05/12/2026 | Revisão F1 | Item de CNAEs fechado pela 3ª Alteração Contratual (fictícia) | `09_revisao_f1_cnaes.sql` |
 
 ## Dados fictícios criados
 
@@ -27,7 +28,9 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | Certificado digital | e-CNPJ A1, válido até 30/09/2027 | (o mesmo, CNPJ raiz) | A1 vale 1 ano |
 | Radar (Siscomex) | Limitada (até US$ 150 mil por semestre) | Não se aplica (habilitação é do CNPJ raiz) | IN RFB 1.984/2020 |
 
-Premissa no banco: **PR-D3-01** (`cons:d3:f1:q09`).
+| 3ª Alteração Contratual | Arquivada na JUCEG em 16/10/2026; exclui 4541-2/01, 4541-2/03 e 4511-1/02 (matriz fica com 15 CNAEs) | Filial fica com 14 CNAEs | Cumpre a R-01 do D2 (prazo 20/10/2026) |
+
+Premissas no banco: **PR-D3-01** (`cons:d3:f1:q09`, cadastro) e **PR-D3-02** (`cons:d3:f1:q10`, 3ª Alteração).
 
 ## Estações
 
@@ -37,8 +40,8 @@ Premissa no banco: **PR-D3-01** (`cons:d3:f1:q09`).
 - **CRT 1 conferido:** a receita de 12 meses (R$ 2.878.147,98) está abaixo do sublimite de R$ 3,6 milhões (LC 123/2006, arts. 13-A e 19).
 - **Criado (fictício):** IE, IM, NF-e, certificado e Radar (tabela acima).
 - **Controle de alteração:** responsável Grupo G07; aprovadora a RT. Vigência desde 01/01/2026.
-- **Continua pendente:** a compatibilidade dos CNAEs com o Simples. O CNAE 4541-2/01 (motocicletas) junto com a importação esbarra na vedação da LC 123/2006, art. 17, VIII. O saneamento está no D2 (PR-02 e R-01).
-- **Status:** matriz e filial homologadas, cada uma com 1 item pendente (CNAEs).
+- **CNAEs × Simples (resolvido com o `09`):** o D2 achou CNAEs de motocicletas e automóveis sob "importação", o que a LC 123/2006 (art. 17, VIII) proíbe no Simples, e recomendou excluí-los na 3ª Alteração até 20/10/2026 (R-01). No D3 assumimos que a alteração foi feita em 16/10/2026 (PR-D3-02). Para jan–out/2026 o risco é baixo: a proibição vale para quem *exerce* a importação de motos, e as 4 DIs do caso só trazem pneus e câmaras. O D2 não foi alterado (está congelado).
+- **Status:** matriz e filial homologadas, sem itens pendentes.
 
 ### F2 — Obrigações
 
