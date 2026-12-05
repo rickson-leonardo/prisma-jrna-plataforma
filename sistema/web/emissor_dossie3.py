@@ -14,8 +14,9 @@ from markupsafe import Markup
 
 from sistema.config import PLATAFORMA_DIR
 from sistema.pg.db import conectar_pg
-from sistema.web import repo, repo_d2, rotulos, texto
+from sistema.web import repo, repo_d2, repo_d3, rotulos, texto
 from sistema.web.emissor_dossie1 import BRAND_DIR, CSS, JS_ORIENTACAO, WEB_DIR, verificar_pdf
+from sistema.web.emissor_dossie2 import _fmt_data
 from sistema.web.fontes_pdf import garantir_fontes_estaticas
 from sistema.web.planilha_dossie3 import XLSX_D3_NOME, gravar_xlsx_d3
 
@@ -29,6 +30,14 @@ DOCUMENTOS: dict[str, dict[str, Any]] = {
         "nn": "00",
         "curto": "Índice Geral do Dossiê 3",
         "titulo": "Índice geral do Dossiê 3 — Escrituração e fechamento fiscal (Rota Sul)",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
+    "d3_08_auditoria_nfse": {
+        "arquivo": "08_Auditoria_NFSe_Horizonte.pdf",
+        "nn": "08",
+        "curto": "Auditoria da NFS-e (Horizonte)",
+        "titulo": "Auditoria da NFS-e (Horizonte): papel de trabalho e conclusão",
         "just": False,
         "dossie_label": "Dossiê 3",
     },
@@ -86,6 +95,7 @@ def carregar_dados_dossie3() -> dict[str, Any]:
         "secoes": secoes,
         "quarentena": quarentena,
         "parametros_fiscais": parametros_fiscais,
+        "nfse": repo_d3.carregar_auditoria_nfse(),
         "pendencias_total": sum(int(q["pendentes"]) + int(q["inconsistencias"]) for q in quarentena),
     }
 
@@ -128,14 +138,20 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
 
     secoes_doc = (d.get("secoes") or {}).get(doc, [])
     quarentena = d.get("quarentena") or []
+    nfse_aud = d.get("nfse") or {}
     pendencias_total = d.get("pendencias_total")
     if pendencias_total is None:
         pendencias_total = sum(int(q.get("pendentes") or 0) + int(q.get("inconsistencias") or 0) for q in quarentena)
-    pend_doc = (
-        pendencias_total
-        if doc == "d3_00_indice"
-        else sum(1 for r in secoes_doc if r.get("status_validacao") not in ("homologado_contadora", "acervo_referencia"))
-    )
+    if doc == "d3_00_indice":
+        pend_doc = pendencias_total
+    else:
+        regs_doc = list(secoes_doc)
+        if doc == "d3_08_auditoria_nfse":
+            for chave in ("parametros", "papel_trabalho", "achados", "premissas"):
+                regs_doc.extend(nfse_aud.get(chave) or [])
+        pend_doc = sum(
+            1 for r in regs_doc if r.get("status_validacao") not in ("homologado_contadora", "acervo_referencia")
+        )
 
     return _jinja().get_template("d3_doc.html").render(
         doc=doc,
@@ -154,6 +170,8 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         secoes=secoes_doc,
         documentos_d3=[{"doc": k, **v} for k, v in DOCUMENTOS.items()],
         quarentena=quarentena,
+        nfse_aud=nfse_aud,
+        fmt_data=_fmt_data,
         md=texto.md_html,
         rot=rotulos.rotulo,
         brl=texto.brl,
