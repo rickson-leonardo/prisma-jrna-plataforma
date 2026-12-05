@@ -8,6 +8,7 @@ from typing import Any
 
 import openpyxl
 
+from sistema.erp.motor_contabil import FAIXAS_ANEXO_I
 from sistema.web.planilha_dossie2 import (
     FX,
     IN,
@@ -42,6 +43,65 @@ CABECALHO_AUDITORIA_NFSE = [
     "Diferença (R$)",
 ]
 
+CABECALHO_IMPORTACAO = [
+    "DI",
+    "Adição",
+    "NCM",
+    "VA (R$)",
+    "Alíq. II",
+    "II Recalc. (R$)",
+    "II Decl. (R$)",
+    "Dif. II (R$)",
+    "Alíq. IPI",
+    "IPI Recalc. (R$)",
+    "IPI Decl. (R$)",
+    "Dif. IPI (R$)",
+    "Alíq. PIS",
+    "PIS Recalc. (R$)",
+    "PIS Decl. (R$)",
+    "Dif. PIS (R$)",
+    "Alíq. COFINS",
+    "COFINS Recalc. (R$)",
+    "COFINS Decl. (R$)",
+    "Dif. COFINS (R$)",
+    "Total Recalc. (R$)",
+    "Total Decl. (R$)",
+    "Dif. Total (R$)",
+]
+
+CABECALHO_ICMS_IMPORTACAO = [
+    "DI",
+    "Soma Comp. (R$)",
+    "Alíq. ICMS",
+    "Base ICMS por dentro (R$)",
+    "ICMS Recalc. (R$)",
+    "Guia DARE-GO (R$)",
+    "Dif. ICMS (R$)",
+]
+
+CABECALHO_ANEXO_I = [
+    "Faixa",
+    "RBT12 De (R$)",
+    "RBT12 Até (R$)",
+    "Alíquota Nominal",
+    "Parcela a Deduzir (R$)",
+]
+
+CABECALHO_VENDAS_SIMPLES = [
+    "Competência",
+    "Receita Bruta (R$)",
+    "RBT12 (R$)",
+    "Faixa",
+    "Alíq. Nominal",
+    "Parcela a Deduzir (R$)",
+    "Alíq. Efetiva",
+    "DAS Recalculado (R$)",
+    "DAS Declarado PGDAS-D (R$)",
+    "Dif. Declarado (R$)",
+    "DAS Guia (R$)",
+    "Dif. Guia (R$)",
+]
+
 _TRIBUTOS_AUDITORIA_NFSE = ("IRRF", "CSLL", "PIS", "COFINS", "ISS")
 
 
@@ -60,13 +120,17 @@ def _montar_workbook_d3(d: dict[str, Any]) -> openpyxl.Workbook:
     r += 1
 
     linha_param: dict[str, int] = {}
+    linha_param_cat: dict[tuple[str, str], int] = {}
     for p in d.get("parametros_fiscais", []):
         aliq = _p(p.get("aliquota_micro"))
         data_cons = p.get("data_consulta")
         data_txt = data_cons.isoformat() if hasattr(data_cons, "isoformat") else (str(data_cons) if data_cons else "—")
+        cat_norm = str(p.get("categoria") or "").strip().lower()
         cod_norm = str(p.get("codigo") or "").strip().upper()
-        if cod_norm and (cod_norm not in linha_param or p.get("categoria") == "retencao_federal_in1234"):
+        if cod_norm and (cod_norm not in linha_param or cat_norm == "retencao_federal_in1234"):
             linha_param[cod_norm] = r
+        if cat_norm and cod_norm:
+            linha_param_cat[(cat_norm, cod_norm)] = r
 
         _cell(ws, r, 1, p.get("categoria") or "—", TXT, "txt")
         _cell(ws, r, 2, p.get("codigo") or "—", TXT, "txt", True)
@@ -156,7 +220,257 @@ def _montar_workbook_d3(d: dict[str, Any]) -> openpyxl.Workbook:
 
     _ajustar_impressao(ws_nfse, {1: 16, 2: 16, 3: 14, 4: 18, 5: 18, 6: 18})
     ws_nfse.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
+
+    _montar_aba_importacao(wb, d, linha_param_cat)
+    _montar_aba_vendas_simples(wb, d)
     return wb
+
+
+def _montar_aba_importacao(
+    wb: openpyxl.Workbook,
+    d: dict[str, Any],
+    linha_param_cat: dict[tuple[str, str], int],
+) -> None:
+    ws_imp = wb.create_sheet("Importacao")
+    ri = _estilizar_cab_aba(
+        ws_imp,
+        "CÁLCULO DOS TRIBUTOS NA IMPORTAÇÃO — MEMÓRIA POR DI E ADIÇÃO",
+        "II, IPI em cascata (VA+II), PIS/COFINS-Importação e ICMS 'por dentro' · Siscomex/AFRMM: premissa a registrar",
+        len(CABECALHO_IMPORTACAO),
+    )
+    _hdr(ws_imp, ri, CABECALHO_IMPORTACAO)
+    ri += 1
+    first_imp = ri
+
+    imp_data = d.get("importacao") or {}
+    dis_lista = imp_data.get("dis") or []
+    faixas_di: list[tuple[str, int, int, int | None]] = []
+
+    for item in dis_lista:
+        di = item.get("di") or {}
+        res = item.get("resultado") or {}
+        adicoes = res.get("adicoes") or []
+        numero_di = str(di.get("numero_di") or "—")
+        di_start = ri
+
+        for ad in adicoes:
+            ncm = str(ad.get("ncm") or "").strip()
+            ncm_up = ncm.upper()
+            decl = ad.get("declarado") or {}
+
+            r_ii = linha_param_cat.get(("ii", ncm_up))
+            r_ipi = linha_param_cat.get(("ipi", ncm_up))
+            r_pis = linha_param_cat.get(("pis_cofins_imp", f"PIS:{ncm_up}"))
+            r_cof = linha_param_cat.get(("pis_cofins_imp", f"COFINS:{ncm_up}"))
+
+            _cell(ws_imp, ri, 1, numero_di, TXT, "txt", True)
+            _cell(ws_imp, ri, 2, str(ad.get("numero_adicao") or "—"), TXT, "txt")
+            _cell(ws_imp, ri, 3, ncm or "—", TXT, "txt")
+            _cell(ws_imp, ri, 4, _r(ad.get("va_centavos")), IN, "brl")
+
+            # II: cols 5..8 (E, F, G, H)
+            if r_ii is not None:
+                _cell(ws_imp, ri, 5, f"=Parametros_Fiscais!D{r_ii}", FX, "pct")
+                _cell(ws_imp, ri, 6, f"=ROUND(D{ri}*E{ri},2)", FX, "brl")
+                _cell(ws_imp, ri, 7, _r(decl.get("ii", 0)), IN, "brl")
+                _cell(ws_imp, ri, 8, f"=F{ri}-G{ri}", FX, "brl")
+            else:
+                _cell(ws_imp, ri, 5, "—", TXT, "txt")
+                _cell(ws_imp, ri, 6, "—", TXT, "txt")
+                _cell(ws_imp, ri, 7, _r(decl.get("ii", 0)), IN, "brl")
+                _cell(ws_imp, ri, 8, "—", TXT, "txt")
+
+            # IPI (sobre VA + II): cols 9..12 (I, J, K, L)
+            if r_ipi is not None:
+                _cell(ws_imp, ri, 9, f"=Parametros_Fiscais!D{r_ipi}", FX, "pct")
+            else:
+                _cell(ws_imp, ri, 9, "—", TXT, "txt")
+            if r_ii is not None and r_ipi is not None:
+                _cell(ws_imp, ri, 10, f"=ROUND((D{ri}+F{ri})*I{ri},2)", FX, "brl")
+                _cell(ws_imp, ri, 11, _r(decl.get("ipi", 0)), IN, "brl")
+                _cell(ws_imp, ri, 12, f"=J{ri}-K{ri}", FX, "brl")
+            else:
+                _cell(ws_imp, ri, 10, "—", TXT, "txt")
+                _cell(ws_imp, ri, 11, _r(decl.get("ipi", 0)), IN, "brl")
+                _cell(ws_imp, ri, 12, "—", TXT, "txt")
+
+            # PIS-Imp.: cols 13..16 (M, N, O, P)
+            if r_pis is not None:
+                _cell(ws_imp, ri, 13, f"=Parametros_Fiscais!D{r_pis}", FX, "pct")
+                _cell(ws_imp, ri, 14, f"=ROUND(D{ri}*M{ri},2)", FX, "brl")
+                _cell(ws_imp, ri, 15, _r(decl.get("pis", 0)), IN, "brl")
+                _cell(ws_imp, ri, 16, f"=N{ri}-O{ri}", FX, "brl")
+            else:
+                _cell(ws_imp, ri, 13, "—", TXT, "txt")
+                _cell(ws_imp, ri, 14, "—", TXT, "txt")
+                _cell(ws_imp, ri, 15, _r(decl.get("pis", 0)), IN, "brl")
+                _cell(ws_imp, ri, 16, "—", TXT, "txt")
+
+            # COFINS-Imp.: cols 17..20 (Q, R, S, T)
+            if r_cof is not None:
+                _cell(ws_imp, ri, 17, f"=Parametros_Fiscais!D{r_cof}", FX, "pct")
+                _cell(ws_imp, ri, 18, f"=ROUND(D{ri}*Q{ri},2)", FX, "brl")
+                _cell(ws_imp, ri, 19, _r(decl.get("cofins", 0)), IN, "brl")
+                _cell(ws_imp, ri, 20, f"=R{ri}-S{ri}", FX, "brl")
+            else:
+                _cell(ws_imp, ri, 17, "—", TXT, "txt")
+                _cell(ws_imp, ri, 18, "—", TXT, "txt")
+                _cell(ws_imp, ri, 19, _r(decl.get("cofins", 0)), IN, "brl")
+                _cell(ws_imp, ri, 20, "—", TXT, "txt")
+
+            # Totais federais da adicao: cols 21..23 (U, V, W)
+            if all(x is not None for x in (r_ii, r_ipi, r_pis, r_cof)):
+                _cell(ws_imp, ri, 21, f"=F{ri}+J{ri}+N{ri}+R{ri}", FX, "brl", True)
+            else:
+                _cell(ws_imp, ri, 21, "—", TXT, "txt")
+            _cell(ws_imp, ri, 22, f"=G{ri}+K{ri}+O{ri}+S{ri}", FX, "brl", True)
+            if all(x is not None for x in (r_ii, r_ipi, r_pis, r_cof)):
+                _cell(ws_imp, ri, 23, f"=U{ri}-V{ri}", FX, "brl", True)
+            else:
+                _cell(ws_imp, ri, 23, "—", TXT, "txt")
+            ri += 1
+
+        if ri > di_start:
+            icms_guia_c = (res.get("icms") or {}).get("guia_centavos")
+            faixas_di.append((numero_di, di_start, ri - 1, icms_guia_c))
+
+    if ri > first_imp:
+        last_imp = ri - 1
+        _cell(ws_imp, ri, 1, "Total Geral", TXT, "txt", True)
+        _cell(ws_imp, ri, 2, "—", TXT, "txt")
+        _cell(ws_imp, ri, 3, "—", TXT, "txt")
+        for col_idx, col_ltr in (
+            (4, "D"), (6, "F"), (7, "G"), (8, "H"),
+            (10, "J"), (11, "K"), (12, "L"),
+            (14, "N"), (15, "O"), (16, "P"),
+            (18, "R"), (19, "S"), (20, "T"),
+            (21, "U"), (22, "V"), (23, "W"),
+        ):
+            _cell(ws_imp, ri, col_idx, f"=SUM({col_ltr}{first_imp}:{col_ltr}{last_imp})", FX, "brl", True)
+        for col_pct in (5, 9, 13, 17):
+            _cell(ws_imp, ri, col_pct, "—", TXT, "txt")
+        ri += 2
+
+        _hdr(ws_imp, ri, CABECALHO_ICMS_IMPORTACAO, freezes=False)
+        ri += 1
+        r_icms = linha_param_cat.get(("icms", "GO_IMPORTACAO"))
+        for numero_di, di_ini, di_fim, icms_guia_c in faixas_di:
+            _cell(ws_imp, ri, 1, numero_di, TXT, "txt", True)
+            _cell(
+                ws_imp,
+                ri,
+                2,
+                f"=SUM(D{di_ini}:D{di_fim})+SUM(F{di_ini}:F{di_fim})+SUM(J{di_ini}:J{di_fim})+SUM(N{di_ini}:N{di_fim})+SUM(R{di_ini}:R{di_fim})",
+                FX,
+                "brl",
+            )
+            if r_icms is not None:
+                _cell(ws_imp, ri, 3, f"=Parametros_Fiscais!D{r_icms}", FX, "pct")
+                _cell(ws_imp, ri, 4, f"=ROUND(B{ri}/(1-C{ri}),2)", FX, "brl")
+                _cell(ws_imp, ri, 5, f"=ROUND(D{ri}*C{ri},2)", FX, "brl", True)
+            else:
+                _cell(ws_imp, ri, 3, "—", TXT, "txt")
+                _cell(ws_imp, ri, 4, "—", TXT, "txt")
+                _cell(ws_imp, ri, 5, "—", TXT, "txt")
+            if icms_guia_c is not None:
+                _cell(ws_imp, ri, 6, _r(icms_guia_c), IN, "brl")
+            else:
+                _cell(ws_imp, ri, 6, "—", TXT, "txt")
+            if r_icms is not None and icms_guia_c is not None:
+                _cell(ws_imp, ri, 7, f"=E{ri}-F{ri}", FX, "brl", True)
+            else:
+                _cell(ws_imp, ri, 7, "—", TXT, "txt")
+            ri += 1
+
+    _ajustar_impressao(
+        ws_imp,
+        {
+            1: 16, 2: 10, 3: 14, 4: 16,
+            5: 12, 6: 15, 7: 15, 8: 14,
+            9: 12, 10: 15, 11: 15, 12: 14,
+            13: 12, 14: 15, 15: 15, 16: 14,
+            17: 13, 18: 16, 19: 16, 20: 14,
+            21: 16, 22: 16, 23: 15,
+        },
+    )
+    ws_imp.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
+
+
+def _montar_aba_vendas_simples(wb: openpyxl.Workbook, d: dict[str, Any]) -> None:
+    ws_vs = wb.create_sheet("Vendas_Simples")
+    rv = _estilizar_cab_aba(
+        ws_vs,
+        "VENDAS: SIMPLES NACIONAL (ANEXO I) — MEMÓRIA DE CÁLCULO",
+        "LC 123/2006, Anexo I (Comércio) · alíquota efetiva = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12",
+        len(CABECALHO_VENDAS_SIMPLES),
+    )
+
+    _hdr(ws_vs, rv, CABECALHO_ANEXO_I, freezes=False)
+    rv += 1
+    anexo_ini = rv
+    prev_lim = 0
+    for idx, (lim_c, aliq_nom, pd_c) in enumerate(FAIXAS_ANEXO_I, start=1):
+        de_c = 0 if idx == 1 else prev_lim + 1
+        _cell(ws_vs, rv, 1, idx, TXT, "int", True)
+        _cell(ws_vs, rv, 2, _r(de_c), IN, "brl")
+        _cell(ws_vs, rv, 3, _r(lim_c), IN, "brl")
+        _cell(ws_vs, rv, 4, float(aliq_nom), IN, "pct")
+        _cell(ws_vs, rv, 5, _r(pd_c), IN, "brl")
+        prev_lim = lim_c
+        rv += 1
+    anexo_fim = rv - 1
+
+    rv += 1
+    _hdr(ws_vs, rv, CABECALHO_VENDAS_SIMPLES, freezes=False)
+    rv += 1
+    comp_ini = rv
+
+    vendas = d.get("vendas") or {}
+    competencias = vendas.get("competencias") or []
+    for c in competencias:
+        _cell(ws_vs, rv, 1, str(c.get("competencia") or "—"), TXT, "txt", True)
+        _cell(ws_vs, rv, 2, _r(c.get("receita_centavos")), IN, "brl")
+        _cell(ws_vs, rv, 3, _r(c.get("rbt12_centavos")), IN, "brl")
+        _cell(ws_vs, rv, 4, f"=INDEX($A${anexo_ini}:$A${anexo_fim},MATCH(C{rv},$B${anexo_ini}:$B${anexo_fim},1))", FX, "int")
+        _cell(ws_vs, rv, 5, f"=INDEX($D${anexo_ini}:$D${anexo_fim},MATCH(C{rv},$B${anexo_ini}:$B${anexo_fim},1))", FX, "pct")
+        _cell(ws_vs, rv, 6, f"=INDEX($E${anexo_ini}:$E${anexo_fim},MATCH(C{rv},$B${anexo_ini}:$B${anexo_fim},1))", FX, "brl")
+        _cell(ws_vs, rv, 7, f"=IF(C{rv}<=0,E{rv},(C{rv}*E{rv}-F{rv})/C{rv})", FX, "pct")
+        _cell(ws_vs, rv, 8, f"=ROUND(B{rv}*G{rv},2)", FX, "brl", True)
+
+        decl_c = c.get("das_declarado_centavos")
+        if decl_c is not None:
+            _cell(ws_vs, rv, 9, _r(decl_c), IN, "brl")
+            _cell(ws_vs, rv, 10, f"=H{rv}-I{rv}", FX, "brl")
+        else:
+            _cell(ws_vs, rv, 9, "—", TXT, "txt")
+            _cell(ws_vs, rv, 10, "—", TXT, "txt")
+
+        guia_c = c.get("das_guia_centavos")
+        if guia_c is not None:
+            _cell(ws_vs, rv, 11, _r(guia_c), IN, "brl")
+            _cell(ws_vs, rv, 12, f"=H{rv}-K{rv}", FX, "brl")
+        else:
+            _cell(ws_vs, rv, 11, "—", TXT, "txt")
+            _cell(ws_vs, rv, 12, "—", TXT, "txt")
+        rv += 1
+
+    if rv > comp_ini:
+        comp_fim = rv - 1
+        _cell(ws_vs, rv, 1, "Total", TXT, "txt", True)
+        _cell(ws_vs, rv, 2, f"=SUM(B{comp_ini}:B{comp_fim})", FX, "brl", True)
+        for col_traco in (3, 4, 5, 6, 7):
+            _cell(ws_vs, rv, col_traco, "—", TXT, "txt")
+        for col_idx, col_ltr in ((8, "H"), (9, "I"), (10, "J"), (11, "K"), (12, "L")):
+            _cell(ws_vs, rv, col_idx, f"=SUM({col_ltr}{comp_ini}:{col_ltr}{comp_fim})", FX, "brl", True)
+
+    _ajustar_impressao(
+        ws_vs,
+        {
+            1: 14, 2: 18, 3: 18, 4: 10, 5: 14, 6: 18,
+            7: 14, 8: 18, 9: 20, 10: 16, 11: 16, 12: 16,
+        },
+    )
+    ws_vs.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
 
 
 def gravar_xlsx_d3(d: dict[str, Any], caminho: Path) -> Path:

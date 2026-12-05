@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Produtos e chamado de TI (D3){% endblock %}
+{% block content %}
+{%- set produtos_ativos = produtos|rejectattr('status_validacao', 'equalto', 'acervo_referencia')|list -%}
+{%- set produtos_acervo = produtos|selectattr('status_validacao', 'equalto', 'acervo_referencia')|list -%}
+
+<div class="topbar">
+  <div>
+    <div class="kicker">Estação F3 · Dossiê 3</div>
+    <h2>Produtos e chamado de TI</h2>
+    <div class="subtitle">Dados fiscais fixos do produto na ficha cadastral e matriz de códigos por operação para resposta ao chamado de TI.</div>
+  </div>
+</div>
+{{ m.guia('fiscal_produtos') }}
+
+{# ==================== BLOCO 1: DADOS FIXOS DO PRODUTO ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 1 · Dados fixos</span><h2>1. Dados fixos do produto</h2></div>
+
+<section class="card" id="produtos-revisao">
+  {{ m.titulo_tabela('Tabela F3.1', 'Produtos em revisão fiscal (' ~ produtos_ativos|length ~ ')', 'f3.tab_produtos', 'erp.produto') }}
+  <div class="progs">{{ m.progresso(produtos_ativos|selectattr('status_validacao', 'equalto', 'homologado_contadora')|list|length, produtos_ativos|length, 'produtos homologados') }}</div>
+  {{ m.filtros('lista-produtos-f3', 'Buscar produto por código, descrição, NCM ou CEST…') }}
+</section>
+
+<div id="lista-produtos-f3">
+  {% for p in produtos_ativos %}
+    <section class="card" id="produto-{{ p.id }}" data-item data-status="{{ p.status_validacao }}">
+      <details class="item" open data-crud-bloco style="--cols: 108px minmax(0,1fr) auto">
+        <summary>
+          <span class="it-cod">{{ p.codigo_interno }}</span>
+          <span class="it-tit">{{ p.descricao }}{% if p.descricao_tecnica %} · <span class="mono">{{ p.descricao_tecnica }}</span>{% endif %}<span class="it-sub">NCM <span class="mono">{{ p.ncm or '—' }}</span> · CEST <span class="mono">{{ p.cest or '—' }}</span> · Unidade <span class="mono">{{ p.unidade or '—' }}</span> · Origem: {{ p.origem_mercadoria|rotulo('origem_mercadoria') if p.origem_mercadoria is not none else '—' }}</span></span>
+          <span class="it-meta">{{ m.badge(p.status_validacao) }}</span>
+        </summary>
+        <div class="corpo crud-bloco">
+          {{ m.governanca(p) }}
+          {{ m.crud_ctrl() }}
+          <form method="post" action="{{ url_for('post_fiscal_produto_salvar', produto_id=p.id) }}">
+            {{ m.csrf() }}
+            <fieldset class="crud-fs" disabled>
+            <div class="form-grid">
+              {% call m.field('Descrição técnica', 'f3.descricao_tecnica', 'span-2') %}<input type="text" name="descricao_tecnica" value="{{ p.descricao_tecnica or '' }}">{% endcall %}
+              {% call m.field('NCM', 'f3.ncm') %}<input class="mono-in" type="text" name="ncm" value="{{ p.ncm or '' }}">{% endcall %}
+              {% call m.field('CEST', 'f3.cest') %}<input class="mono-in" type="text" name="cest" value="{{ p.cest or '' }}">{% endcall %}
+              {% call m.field('Unidade', 'f3.unidade') %}<input class="mono-in" type="text" name="unidade" value="{{ p.unidade or '' }}">{% endcall %}
+              {% call m.field('GTIN / EAN', 'f3.gtin') %}<input class="mono-in" type="text" name="gtin" value="{{ p.gtin or '' }}">{% endcall %}
+              {% call m.field('Origem da mercadoria (0–8)', 'f3.origem_mercadoria', 'span-2') %}{{ m.select_rotulos('origem_mercadoria', 'origem_mercadoria', p.origem_mercadoria, '— não informada —') }}{% endcall %}
+              {% call m.field('Vigente desde', 'f3.vigente_de') %}<input type="date" name="vigente_de" value="{{ p.vigente_de or '' }}">{% endcall %}
+              {% call m.field('Responsável pelo cadastro', 'f3.responsavel') %}<input type="text" name="responsavel_cadastro" value="{{ p.responsavel_cadastro or '' }}">{% endcall %}
+              {% call m.field('Aprovador do cadastro', 'f3.aprovador') %}<input type="text" name="aprovador_cadastro" value="{{ p.aprovador_cadastro or '' }}">{% endcall %}
+              {% call m.field('Situação na quarentena', 'gov.status') %}{{ m.status_select(p.status_validacao) }}{% endcall %}
+              {% call m.field('Fonte normativa', 'f3.fonte', 'span-all') %}<input type="text" name="fonte_normativa" value="{{ p.fonte_normativa or '' }}">{% endcall %}
+              {% call m.field('Justificativa técnica', 'gov.justificativa', 'span-all') %}<input type="text" name="justificativa_contadora" value="{{ p.justificativa_contadora or '' }}">{% endcall %}
+            </div>
+            <div class="barra-acoes">{{ m.acoes() }}</div>
+            </fieldset>
+          </form>
+        </div>
+      </details>
+    </section>
+  {% else %}
+    <section class="card"><div class="vazio">Nenhum produto em revisão fiscal encontrado.</div></section>
+  {% endfor %}
+</div>
+
+<section class="card" id="acervo-referencia">
+  {{ m.titulo_tabela('', 'Acervo de referência (' ~ produtos_acervo|length ~ ')', 'f3.tab_acervo', 'erp.produto') }}
+  <div class="lista">
+    <details class="item" style="--cols: 96px minmax(0,1fr) auto">
+      <summary>
+        <span class="it-cod">Acervo</span>
+        <span class="it-tit">Acervo de referência — produtos fora do chamado de TI<span class="it-sub">Consulta somente leitura ({{ produtos_acervo|length }} itens).</span></span>
+        <span class="it-meta">{{ m.badge('acervo_referencia') }}</span>
+      </summary>
+      <div class="corpo">
+        <div class="tabela-wrap">
+          <table>
+            <thead>
+              <tr>
+                {{ m.th('Código', 'f3.col_codigo') }}
+                {{ m.th('Descrição', 'f3.col_descricao') }}
+                {{ m.th('NCM', 'f3.ncm') }}
+                {{ m.th('CEST', 'f3.cest') }}
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in produtos_acervo %}
+                <tr>
+                  <td class="mono"><strong>{{ p.codigo_interno }}</strong></td>
+                  <td>{{ p.descricao }}</td>
+                  <td class="mono">{{ p.ncm or '—' }}</td>
+                  <td class="mono">{{ p.cest or '—' }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="vazio">Nenhum produto no acervo de referência.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+{# ==================== BLOCO 2: CHAMADO DE TI ==================== #}
+<div class="zona"><span class="mundo mundo-sus">Bloco 2 · Chamado de TI</span><h2>2. Chamado de TI — códigos por operação</h2></div>
+
+<section class="card" id="chamado-ti">
+  {{ m.titulo_tabela('Tabela F3.2', 'Códigos fiscais por produto e operação (' ~ regras|length ~ ')', 'f3.tab_regras', 'erp.regra_operacao') }}
+  <div class="legenda" style="margin-bottom:12px;">
+    <span>Fixo = ficha do produto · Varia por operação = esta tabela · Em pesquisa = pendente de revisão</span>{{ m.tip('f3.legenda', 'Legenda F3') }}
+  </div>
+  <div class="progs">{{ m.progresso(regras|selectattr('status_validacao', 'equalto', 'homologado_contadora')|list|length, regras|length, 'regras de operação homologadas') }}</div>
+  {{ m.filtros('lista-regras-f3', 'Buscar regra por operação, CFOP, CSOSN, cBenef ou observação ao TI…') }}
+
+  {% for pid, grupo in regras|groupby('produto_id') %}
+    {%- set prod = (produtos|selectattr('id', 'equalto', pid)|list|first) -%}
+    <div style="margin-top:14px;">
+      <h4 style="margin:0 0 8px;">{{ prod.codigo_interno if prod else grupo[0].codigo_interno }} — {{ prod.descricao if prod else 'Produto' }}{% if prod and prod.descricao_tecnica %} <small class="mono">({{ prod.descricao_tecnica }})</small>{% endif %}</h4>
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr>
+              {{ m.th('Operação', 'f3.operacao') }}
+              {{ m.th('UF orig→dest', 'f3.uf_fluxo') }}
+              {{ m.th('CFOP', 'f3.cfop') }}
+              {{ m.th('CSOSN', 'f3.csosn') }}
+              {{ m.th('CST PIS/Cofins', 'f3.cst_pis_cofins') }}
+              {{ m.th('CST IPI', 'f3.cst_ipi') }}
+              {{ m.th('ST', 'f3.sujeito_st') }}
+              {{ m.th('cBenef', 'f3.cbenef') }}
+              {{ m.th('Observação ao TI', 'f3.observacao_ti') }}
+              {{ m.th('Fonte', 'f3.fonte') }}
+              {{ m.th('Situação', 'gov.status') }}
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in grupo %}
+              <tr>
+                <td><a href="#regra-{{ r.id }}" class="mono"><strong>{{ r.codigo_operacao }}</strong></a><br><small>{{ r.nome_operacao }}</small></td>
+                <td class="mono">{{ r.uf_origem or '—' }} → {{ r.uf_destino or '—' }}</td>
+                <td class="mono"><strong>{{ r.cfop or '—' }}</strong></td>
+                <td class="mono">{{ r.csosn or '—' }}</td>
+                <td class="mono">{{ r.cst_pis_cofins or '—' }}</td>
+                <td class="mono">{{ r.cst_ipi or '—' }}</td>
+                <td>{{ 'Sim' if r.sujeito_st else 'Não' }}</td>
+                <td class="mono">{{ r.cbenef or '—' }}</td>
+                <td style="font-size:12.5px;">{{ r.observacao_ti or '—' }}</td>
+                <td style="font-size:12px;">{{ r.fonte_normativa or '—' }}{% if r.link_oficial %} · <a href="{{ r.link_oficial }}" target="_blank" rel="noopener">Fonte oficial</a>{% endif %}{% if r.data_consulta %}<br><span class="mono">{{ r.data_consulta|data_br }}</span>{% endif %}</td>
+                <td>{{ m.badge(r.status_validacao) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="vazio">Nenhuma regra de operação cadastrada para o chamado de TI.</div>
+  {% endfor %}
+
+  <div class="lista" id="lista-regras-f3" style="margin-top:16px;">
+    {% for r in regras %}
+      <details class="item" id="regra-{{ r.id }}" data-item data-status="{{ r.status_validacao }}" data-crud-bloco style="--cols: 132px minmax(0,1fr) auto">
+        <summary>
+          <span class="it-cod">{{ r.codigo_interno }} · {{ r.codigo_operacao }}</span>
+          <span class="it-tit">{{ r.nome_operacao }}<span class="it-sub">{{ r.uf_origem or '—' }} → {{ r.uf_destino or '—' }} · CFOP <span class="mono">{{ r.cfop or '—' }}</span> · CSOSN <span class="mono">{{ r.csosn or '—' }}</span> · ST: {{ 'Sim' if r.sujeito_st else 'Não' }}</span></span>
+          <span class="it-meta">{{ m.badge(r.status_validacao) }}</span>
+        </summary>
+        <div class="corpo crud-bloco">
+          {{ m.governanca(r) }}
+          {{ m.crud_ctrl() }}
+          <form method="post" action="{{ url_for('post_fiscal_regra_salvar', regra_id=r.id) }}">
+            {{ m.csrf() }}
+            <fieldset class="crud-fs" disabled>
+            <div class="form-grid">
+              {% call m.field('Produto', 'f3.produto', 'span-2') %}
+                <select name="produto_id" required>
+                  {% for p in produtos %}
+                    <option value="{{ p.id }}" {{ 'selected' if p.id == r.produto_id }}>{{ p.codigo_interno }} — {{ p.descricao }}</option>
+                  {% endfor %}
+                </select>
+              {% endcall %}
+              {% call m.field('Ordem', 'f3.ordem') %}<input class="num-in" type="text" data-fmt="int" name="ordem" value="{{ r.ordem or 1 }}" required>{% endcall %}
+              {% call m.field('Código da operação', 'f3.codigo_operacao') %}<input class="mono-in" type="text" name="codigo_operacao" value="{{ r.codigo_operacao or '' }}" required>{% endcall %}
+              {% call m.field('Nome da operação', 'f3.operacao', 'span-2') %}<input type="text" name="nome_operacao" value="{{ r.nome_operacao or '' }}" required>{% endcall %}
+              {% call m.field('UF origem', 'f3.uf_origem') %}<input class="mono-in" type="text" name="uf_origem" value="{{ r.uf_origem or '' }}" required>{% endcall %}
+              {% call m.field('UF destino', 'f3.uf_destino') %}<input class="mono-in" type="text" name="uf_destino" value="{{ r.uf_destino or '' }}" required>{% endcall %}
+              {% call m.field('CFOP', 'f3.cfop') %}<input class="mono-in" type="text" name="cfop" value="{{ r.cfop or '' }}" required>{% endcall %}
+              {% call m.field('CSOSN', 'f3.csosn') %}<input class="mono-in" type="text" name="csosn" value="{{ r.csosn or '' }}">{% endcall %}
+              {% call m.field('CST PIS/Cofins', 'f3.cst_pis_cofins') %}<input class="mono-in" type="text" name="cst_pis_cofins" value="{{ r.cst_pis_cofins or '' }}">{% endcall %}
+              {% call m.field('CST IPI', 'f3.cst_ipi') %}<input class="mono-in" type="text" name="cst_ipi" value="{{ r.cst_ipi or '' }}">{% endcall %}
+              {% call m.field('cBenef', 'f3.cbenef') %}<input class="mono-in" type="text" name="cbenef" value="{{ r.cbenef or '' }}">{% endcall %}
+              <label class="check" style="align-self:end;"><input type="checkbox" name="sujeito_st" {{ 'checked' if r.sujeito_st }}> Sujeito a ICMS-ST{{ m.tip('f3.sujeito_st', 'Sujeito a ST') }}</label>
+              {% call m.field('Data da consulta', 'f3.data_consulta') %}<input type="date" name="data_consulta" value="{{ r.data_consulta or '' }}">{% endcall %}
+              {% call m.field('Situação na quarentena', 'gov.status') %}{{ m.status_select(r.status_validacao) }}{% endcall %}
+              {% call m.field('Observação ao TI', 'f3.observacao_ti', 'span-all') %}<textarea name="observacao_ti">{{ r.observacao_ti or '' }}</textarea>{% endcall %}
+              {% call m.field('Fonte normativa', 'f3.fonte', 'span-2') %}<input type="text" name="fonte_normativa" value="{{ r.fonte_normativa or '' }}">{% endcall %}
+              {% call m.field('Link oficial', 'f3.link', 'span-2') %}<input type="url" name="link_oficial" value="{{ r.link_oficial or '' }}">{% endcall %}
+              {% call m.field('Justificativa técnica', 'gov.justificativa', 'span-all') %}<input type="text" name="justificativa_contadora" value="{{ r.justificativa_contadora or '' }}">{% endcall %}
+            </div>
+            <div class="barra-acoes">{{ m.acoes() }}</div>
+            </fieldset>
+          </form>
+          <div class="barra-acoes">{{ m.excluir(url_for('post_fiscal_regra_excluir', regra_id=r.id), 'a regra ' ~ r.codigo_operacao) }}</div>
+        </div>
+      </details>
+    {% endfor %}
+
+    <details class="item" data-crud-bloco>
+      <summary><span class="it-cod">+ Nova</span><span class="it-tit">Adicionar regra de operação ao chamado de TI</span><span></span></summary>
+      <div class="corpo crud-bloco">
+        {{ m.crud_ctrl('Habilitar inclusão', 'modo.incluir') }}
+        <form method="post" action="{{ url_for('post_fiscal_regra_nova') }}">
+          {{ m.csrf() }}
+          <input type="hidden" name="status_validacao" value="pendente_revisao">
+          <fieldset class="crud-fs" disabled>
+          <div class="form-grid">
+            {% call m.field('Produto', 'f3.produto', 'span-2') %}
+              <select name="produto_id" required>
+                <option value="">— selecione o produto —</option>
+                {% for p in produtos %}
+                  <option value="{{ p.id }}">{{ p.codigo_interno }} — {{ p.descricao }}</option>
+                {% endfor %}
+              </select>
+            {% endcall %}
+            {% call m.field('Ordem', 'f3.ordem') %}<input class="num-in" type="text" data-fmt="int" name="ordem" placeholder="1">{% endcall %}
+            {% call m.field('Código da operação', 'f3.codigo_operacao') %}<input class="mono-in" type="text" name="codigo_operacao" placeholder="OP-01" required>{% endcall %}
+            {% call m.field('Nome da operação', 'f3.operacao', 'span-2') %}<input type="text" name="nome_operacao" required>{% endcall %}
+            {% call m.field('UF origem', 'f3.uf_origem') %}<input class="mono-in" type="text" name="uf_origem" required>{% endcall %}
+            {% call m.field('UF destino', 'f3.uf_destino') %}<input class="mono-in" type="text" name="uf_destino" required>{% endcall %}
+            {% call m.field('CFOP', 'f3.cfop') %}<input class="mono-in" type="text" name="cfop" required>{% endcall %}
+            {% call m.field('CSOSN', 'f3.csosn') %}<input class="mono-in" type="text" name="csosn">{% endcall %}
+            {% call m.field('CST PIS/Cofins', 'f3.cst_pis_cofins') %}<input class="mono-in" type="text" name="cst_pis_cofins">{% endcall %}
+            {% call m.field('CST IPI', 'f3.cst_ipi') %}<input class="mono-in" type="text" name="cst_ipi">{% endcall %}
+            {% call m.field('cBenef', 'f3.cbenef') %}<input class="mono-in" type="text" name="cbenef">{% endcall %}
+            <label class="check" style="align-self:end;"><input type="checkbox" name="sujeito_st"> Sujeito a ICMS-ST{{ m.tip('f3.sujeito_st', 'Sujeito a ST') }}</label>
+            {% call m.field('Data da consulta', 'f3.data_consulta') %}<input type="date" name="data_consulta">{% endcall %}
+            {% call m.field('Observação ao TI', 'f3.observacao_ti', 'span-all') %}<textarea name="observacao_ti"></textarea>{% endcall %}
+            {% call m.field('Fonte normativa', 'f3.fonte', 'span-2') %}<input type="text" name="fonte_normativa">{% endcall %}
+            {% call m.field('Link oficial', 'f3.link', 'span-2') %}<input type="url" name="link_oficial">{% endcall %}
+          </div>
+          <div class="barra-acoes"><span class="acoes"><button class="btn btn-primary" type="submit">Adicionar regra</button>{{ m.tip('acao.incluir', 'Incluir') }}</span></div>
+          </fieldset>
+        </form>
+      </div>
+    </details>
+  </div>
+</section>
+{% endblock %}

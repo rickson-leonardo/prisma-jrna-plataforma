@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Fluxo do setor fiscal e obrigações (D3){% endblock %}
+{% block content %}
+{%- set _etapa_titulos = {} -%}
+{%- for et in etapas -%}
+  {%- set _ = _etapa_titulos.update({et.etapa: et.titulo}) -%}
+{%- endfor -%}
+
+<div class="topbar">
+  <div>
+    <div class="kicker">Estação F2 · Dossiê 3</div>
+    <h2>Fluxo do setor fiscal e obrigações</h2>
+    <div class="subtitle">Fluxo do documento à obrigação em 7 etapas (Aula 17, slide 26) e inventário de obrigações fiscais em quarentena.</div>
+  </div>
+</div>
+{{ m.guia('fiscal_obrigacoes') }}
+
+{% macro select_etapa_fluxo(atual) -%}
+<select name="etapa_fluxo" required>
+  {% for et in etapas %}
+    <option value="{{ et.etapa }}" {{ 'selected' if atual == et.etapa }}>{{ et.etapa }}. {{ et.titulo }}</option>
+  {% endfor %}
+</select>
+{%- endmacro %}
+
+{# ==================== BLOCO 1: FLUXO DO SETOR FISCAL (SVG) ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 1 · Fluxo do setor fiscal</span><h2>1. Fluxo do documento à obrigação (7 etapas)</h2></div>
+<section class="card" id="fluxo-fiscal">
+  {{ m.titulo_tabela('Figura F2.1', 'Fluxo do documento à obrigação — Aula 17, slide 26', 'f2.fluxo', 'erp.obrigacao_fiscal') }}
+  <div class="bpmn-box">{{ svg|safe }}</div>
+  <p class="fonte">Diagrama vetorial standalone com as 7 etapas da Aula 17 (slide 26), o controle de cada etapa e a contagem de obrigações vinculadas. O mesmo SVG compõe o Doc. 01 do Dossiê 3.</p>
+</section>
+
+{# ==================== BLOCO 2: INVENTARIO DE OBRIGACOES ==================== #}
+<div class="zona"><span class="mundo mundo-sus">Bloco 2 · Inventário de obrigações</span><h2>2. Tabela de obrigações fiscais e edição</h2></div>
+<section class="card" id="obrigacoes-fiscais">
+  {{ m.titulo_tabela('Tabela F2.1', 'Inventário de obrigações fiscais (' ~ obrigacoes|length ~ ')', 'f2.tab_obrigacoes', 'erp.obrigacao_fiscal') }}
+  <div class="progs">{{ m.progresso(obrigacoes|selectattr('status_validacao', 'equalto', 'homologado_contadora')|list|length, obrigacoes|length, 'obrigações homologadas') }}</div>
+  {{ m.filtros('lista-obrigacoes-f2', 'Buscar obrigação por código, nome, órgão ou fonte normativa…') }}
+
+  <div class="tabela-wrap" style="margin-top:12px;">
+    <table id="tabela-obrigacoes-f2">
+      <thead>
+        <tr>
+          {{ m.th('Código', 'f2.codigo') }}
+          {{ m.th('Nome', 'f2.nome') }}
+          {{ m.th('Órgão', 'f2.orgao') }}
+          {{ m.th('Esfera', 'f2.esfera') }}
+          {{ m.th('Periodicidade', 'f2.periodicidade') }}
+          {{ m.th('Prazo', 'f2.prazo') }}
+          {{ m.th('Aplica-se?', 'f2.aplica') }}
+          {{ m.th('Etapa', 'f2.etapa') }}
+          {{ m.th('Fonte', 'f2.fonte') }}
+          {{ m.th('Status', 'gov.status') }}
+        </tr>
+      </thead>
+      <tbody>
+        {% for ob in obrigacoes %}
+          <tr>
+            <td class="mono"><a href="#obrigacao-{{ ob.id }}"><strong>{{ ob.codigo }}</strong></a></td>
+            <td>{{ ob.nome }}</td>
+            <td>{{ ob.orgao }}</td>
+            <td>{{ ob.esfera|rotulo('esfera_fiscal') }}</td>
+            <td>{{ ob.periodicidade|rotulo('periodicidade_fiscal') }}</td>
+            <td>{{ ob.prazo_texto or '—' }}</td>
+            <td>{{ 'Sim' if ob.aplica_rota_sul else 'Não' }}</td>
+            <td><span class="mono">{{ ob.etapa_fluxo }}</span>{% if _etapa_titulos.get(ob.etapa_fluxo) %} · {{ _etapa_titulos.get(ob.etapa_fluxo) }}{% endif %}</td>
+            <td style="font-size:12px;">{{ ob.fonte_normativa or '—' }}{% if ob.link_oficial %} · <a href="{{ ob.link_oficial }}" target="_blank" rel="noopener">Fonte oficial</a>{% endif %}{% if ob.data_consulta %}<br><span class="mono">{{ ob.data_consulta|data_br }}</span>{% endif %}</td>
+            <td>{{ m.badge(ob.status_validacao) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="10" class="vazio">Nenhuma obrigação fiscal cadastrada no banco.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="lista" id="lista-obrigacoes-f2" style="margin-top:16px;">
+    {% for ob in obrigacoes %}
+      <details class="item" id="obrigacao-{{ ob.id }}" data-item data-status="{{ ob.status_validacao }}" data-crud-bloco style="--cols: 108px minmax(0,1fr) auto">
+        <summary>
+          <span class="it-cod">{{ ob.codigo }}</span>
+          <span class="it-tit">{{ ob.nome }}<span class="it-sub">{{ ob.orgao }} · {{ ob.esfera|rotulo('esfera_fiscal') }} · {{ ob.periodicidade|rotulo('periodicidade_fiscal') }} · Etapa {{ ob.etapa_fluxo }}{% if _etapa_titulos.get(ob.etapa_fluxo) %} ({{ _etapa_titulos.get(ob.etapa_fluxo) }}){% endif %} · Aplica-se: {{ 'Sim' if ob.aplica_rota_sul else 'Não' }}</span></span>
+          <span class="it-meta">{{ m.badge(ob.status_validacao) }}</span>
+        </summary>
+        <div class="corpo crud-bloco">
+          {{ m.governanca(ob) }}
+          {{ m.crud_ctrl() }}
+          <form method="post" action="{{ url_for('post_fiscal_obrigacao_salvar', ob_id=ob.id) }}">
+            {{ m.csrf() }}
+            <fieldset class="crud-fs" disabled>
+            <div class="form-grid">
+              {% call m.field('Código', 'f2.codigo') %}<input class="mono-in" type="text" name="codigo" value="{{ ob.codigo }}" required>{% endcall %}
+              {% call m.field('Nome', 'f2.nome', 'span-2') %}<input type="text" name="nome" value="{{ ob.nome }}" required>{% endcall %}
+              {% call m.field('Ordem', 'f2.ordem') %}<input class="num-in" type="text" data-fmt="int" name="ordem" value="{{ ob.ordem or 1 }}" required>{% endcall %}
+              {% call m.field('Órgão', 'f2.orgao') %}<input type="text" name="orgao" value="{{ ob.orgao }}" required>{% endcall %}
+              {% call m.field('Esfera', 'f2.esfera') %}{{ m.select_rotulos('esfera', 'esfera_fiscal', ob.esfera) }}{% endcall %}
+              {% call m.field('Periodicidade', 'f2.periodicidade') %}{{ m.select_rotulos('periodicidade', 'periodicidade_fiscal', ob.periodicidade) }}{% endcall %}
+              {% call m.field('Prazo', 'f2.prazo') %}<input type="text" name="prazo_texto" value="{{ ob.prazo_texto or '' }}">{% endcall %}
+              {% call m.field('Etapa do fluxo (1–7)', 'f2.etapa') %}{{ select_etapa_fluxo(ob.etapa_fluxo) }}{% endcall %}
+              {% call m.field('Raia do fluxo', 'f2.raia') %}{{ m.select_rotulos('raia_fluxo', 'raia_fiscal', ob.raia_fluxo) }}{% endcall %}
+              <label class="check" style="align-self:end;"><input type="checkbox" name="aplica_rota_sul" {{ 'checked' if ob.aplica_rota_sul }}> Aplica-se à Rota Sul{{ m.tip('f2.aplica', 'Aplica-se à Rota Sul') }}</label>
+              {% call m.field('Situação na quarentena', 'gov.status') %}{{ m.status_select(ob.status_validacao) }}{% endcall %}
+              {% call m.field('Condição de obrigatoriedade', 'f2.condicao', 'span-all') %}<textarea name="condicao_obrigatoriedade">{{ ob.condicao_obrigatoriedade or '' }}</textarea>{% endcall %}
+              {% call m.field('Justificativa de aplicabilidade', 'f2.justificativa_aplicabilidade', 'span-all') %}<textarea name="justificativa_aplicabilidade">{{ ob.justificativa_aplicabilidade or '' }}</textarea>{% endcall %}
+              {% call m.field('Fonte normativa', 'f2.fonte', 'span-2') %}<input type="text" name="fonte_normativa" value="{{ ob.fonte_normativa or '' }}">{% endcall %}
+              {% call m.field('Link oficial', 'f2.link') %}<input type="url" name="link_oficial" value="{{ ob.link_oficial or '' }}">{% endcall %}
+              {% call m.field('Data da consulta', 'f2.data_consulta') %}<input type="date" name="data_consulta" value="{{ ob.data_consulta or '' }}">{% endcall %}
+              {% call m.field('Justificativa técnica', 'gov.justificativa', 'span-all') %}<input type="text" name="justificativa_contadora" value="{{ ob.justificativa_contadora or '' }}">{% endcall %}
+            </div>
+            <div class="barra-acoes">{{ m.acoes() }}</div>
+            </fieldset>
+          </form>
+          <div class="barra-acoes">{{ m.excluir(url_for('post_fiscal_obrigacao_excluir', ob_id=ob.id), 'a obrigação ' ~ ob.codigo) }}</div>
+        </div>
+      </details>
+    {% endfor %}
+
+    <details class="item" data-crud-bloco>
+      <summary><span class="it-cod">+ Nova</span><span class="it-tit">Adicionar obrigação fiscal</span><span></span></summary>
+      <div class="corpo crud-bloco">
+        {{ m.crud_ctrl('Habilitar inclusão', 'modo.incluir') }}
+        <form method="post" action="{{ url_for('post_fiscal_obrigacao_nova') }}">
+          {{ m.csrf() }}
+          <input type="hidden" name="status_validacao" value="pendente_revisao">
+          <fieldset class="crud-fs" disabled>
+          <div class="form-grid">
+            {% call m.field('Código', 'f2.codigo') %}<input class="mono-in" type="text" name="codigo" placeholder="PGDAS-D" required>{% endcall %}
+            {% call m.field('Nome', 'f2.nome', 'span-2') %}<input type="text" name="nome" required>{% endcall %}
+            {% call m.field('Ordem', 'f2.ordem') %}<input class="num-in" type="text" data-fmt="int" name="ordem" placeholder="1">{% endcall %}
+            {% call m.field('Órgão', 'f2.orgao') %}<input type="text" name="orgao" required>{% endcall %}
+            {% call m.field('Esfera', 'f2.esfera') %}{{ m.select_rotulos('esfera', 'esfera_fiscal', 'federal') }}{% endcall %}
+            {% call m.field('Periodicidade', 'f2.periodicidade') %}{{ m.select_rotulos('periodicidade', 'periodicidade_fiscal', 'mensal') }}{% endcall %}
+            {% call m.field('Prazo', 'f2.prazo') %}<input type="text" name="prazo_texto">{% endcall %}
+            {% call m.field('Etapa do fluxo (1–7)', 'f2.etapa') %}{{ select_etapa_fluxo(6) }}{% endcall %}
+            {% call m.field('Raia do fluxo', 'f2.raia') %}{{ m.select_rotulos('raia_fluxo', 'raia_fiscal', 'fiscal') }}{% endcall %}
+            <label class="check" style="align-self:end;"><input type="checkbox" name="aplica_rota_sul" checked> Aplica-se à Rota Sul{{ m.tip('f2.aplica', 'Aplica-se à Rota Sul') }}</label>
+            {% call m.field('Data da consulta', 'f2.data_consulta') %}<input type="date" name="data_consulta">{% endcall %}
+            {% call m.field('Condição de obrigatoriedade', 'f2.condicao', 'span-all') %}<textarea name="condicao_obrigatoriedade"></textarea>{% endcall %}
+            {% call m.field('Justificativa de aplicabilidade', 'f2.justificativa_aplicabilidade', 'span-all') %}<textarea name="justificativa_aplicabilidade"></textarea>{% endcall %}
+            {% call m.field('Fonte normativa', 'f2.fonte', 'span-2') %}<input type="text" name="fonte_normativa">{% endcall %}
+            {% call m.field('Link oficial', 'f2.link', 'span-2') %}<input type="url" name="link_oficial">{% endcall %}
+          </div>
+          <div class="barra-acoes"><span class="acoes"><button class="btn btn-primary" type="submit">Adicionar obrigação</button>{{ m.tip('acao.incluir', 'Incluir') }}</span></div>
+          </fieldset>
+        </form>
+      </div>
+    </details>
+  </div>
+</section>
+{% endblock %}

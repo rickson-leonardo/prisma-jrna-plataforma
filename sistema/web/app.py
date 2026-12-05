@@ -727,6 +727,167 @@ def create_app() -> Flask:
         return redirect(url_for("folha") + f"#aud-{aud_id}")
 
     # -------------------------------------------------------------------------
+    # ESTACAO F1: DOSSIE 3 — PARAMETRIZACAO FISCAL DOS ESTABELECIMENTOS
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/parametrizacao")
+    def fiscal_parametrizacao():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_parametrizacao.html", **repo_d3.carregar_parametrizacao_fiscal())
+
+    @app.post("/fiscal/parametrizacao/<int:estab_id>/salvar")
+    def post_fiscal_parametrizacao_salvar(estab_id: int):
+        session["dossie_ativo"] = "D3"
+        f: dict[str, Any] = form_governanca(request.form)
+        for campo in ("chk_item[]", "chk_situacao[]", "chk_obs[]"):
+            f[campo] = request.form.getlist(campo)
+        repo_d3.salvar_estabelecimento_fiscal(estab_id, f)
+        flash(_msg("Parametrização fiscal do estabelecimento atualizada.", f), "ok")
+        return redirect(url_for("fiscal_parametrizacao") + f"#estab-fiscal-{estab_id}")
+
+    # -------------------------------------------------------------------------
+    # ESTACAO F2: DOSSIE 3 — FLUXO DO SETOR FISCAL E OBRIGACOES
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/obrigacoes")
+    def fiscal_obrigacoes():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_obrigacoes.html", **repo_d3.carregar_obrigacoes_fiscais())
+
+    @app.post("/fiscal/obrigacoes/nova")
+    def post_fiscal_obrigacao_nova():
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        oid = repo_d3.incluir_obrigacao_fiscal(f)
+        flash(_msg("Obrigação fiscal incluída.", f), "ok")
+        return redirect(url_for("fiscal_obrigacoes") + f"#obrigacao-{oid}")
+
+    @app.post("/fiscal/obrigacoes/<int:ob_id>/salvar")
+    def post_fiscal_obrigacao_salvar(ob_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_obrigacao_fiscal(ob_id, f)
+        flash(_msg("Obrigação fiscal atualizada.", f), "ok")
+        return redirect(url_for("fiscal_obrigacoes") + f"#obrigacao-{ob_id}")
+
+    @app.post("/fiscal/obrigacoes/<int:ob_id>/excluir")
+    def post_fiscal_obrigacao_excluir(ob_id: int):
+        session["dossie_ativo"] = "D3"
+        repo_d3.excluir_obrigacao_fiscal(ob_id)
+        flash("Obrigação fiscal removida.", "info")
+        return redirect(url_for("fiscal_obrigacoes") + "#obrigacoes-fiscais")
+
+    # -------------------------------------------------------------------------
+    # ESTACAO F3: DOSSIE 3 — PRODUTOS (DADOS FIXOS) E CHAMADO DE TI
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/produtos")
+    def fiscal_produtos():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_produtos.html", **repo_d3.carregar_produtos_fiscal())
+
+    @app.post("/fiscal/produtos/<int:produto_id>/salvar")
+    def post_fiscal_produto_salvar(produto_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_produto_fiscal(produto_id, f)
+        flash(_msg("Dados fiscais do produto atualizados.", f), "ok")
+        return redirect(url_for("fiscal_produtos") + f"#produto-{produto_id}")
+
+    @app.post("/fiscal/produtos/regra/nova")
+    def post_fiscal_regra_nova():
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        rid = repo_d3.salvar_regra_operacao(None, f)
+        flash(_msg("Regra de operação incluída no chamado de TI.", f), "ok")
+        return redirect(url_for("fiscal_produtos") + f"#regra-{rid}")
+
+    @app.post("/fiscal/produtos/regra/<int:regra_id>/salvar")
+    def post_fiscal_regra_salvar(regra_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_regra_operacao(regra_id, f)
+        flash(_msg("Regra de operação atualizada.", f), "ok")
+        return redirect(url_for("fiscal_produtos") + f"#regra-{regra_id}")
+
+    @app.post("/fiscal/produtos/regra/<int:regra_id>/excluir")
+    def post_fiscal_regra_excluir(regra_id: int):
+        session["dossie_ativo"] = "D3"
+        repo_d3.excluir_regra_operacao(regra_id)
+        flash("Regra de operação removida.", "info")
+        return redirect(url_for("fiscal_produtos") + "#chamado-ti")
+
+    # -------------------------------------------------------------------------
+    # ESTACAO F4: DOSSIE 3 — NF-E DE ENTRADA DE IMPORTACAO (LEITURA + ANOTACOES)
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/documentos")
+    def fiscal_documentos():
+        session["dossie_ativo"] = "D3"
+        raw_doc = (request.args.get("doc_id") or "").strip()
+        doc_id = int(raw_doc) if raw_doc.isdigit() else None
+        return render_template("fiscal_documentos.html", **repo_d3.carregar_nfes_importacao(doc_id=doc_id))
+
+    @app.post("/fiscal/documentos/<int:doc_id>/anotacao/salvar")
+    def post_fiscal_documento_anotacao_salvar(doc_id: int):
+        session["dossie_ativo"] = "D3"
+        campo = request.form.get("campo") or ""
+        autor = request.form.get("autor") or session.get("usuario") or ""
+        conteudo = request.form.get("conteudo") or ""
+        repo_d3.salvar_anotacao_documento(doc_id, campo, autor, conteudo)
+        flash("Anotação técnica registrada.", "ok")
+        return redirect(url_for("fiscal_documentos", doc_id=doc_id) + "#anotacoes-f4")
+
+    @app.post("/fiscal/documentos/anotacao/<int:anot_id>/excluir")
+    def post_fiscal_documento_anotacao_excluir(anot_id: int):
+        session["dossie_ativo"] = "D3"
+        repo_d3.excluir_anotacao_documento(anot_id)
+        flash("Anotação removida.", "info")
+        raw_doc = (request.form.get("doc_id") or request.args.get("doc_id") or "").strip()
+        if raw_doc.isdigit():
+            return redirect(url_for("fiscal_documentos", doc_id=int(raw_doc)) + "#anotacoes-f4")
+        return redirect(url_for("fiscal_documentos") + "#anotacoes-f4")
+
+    # -------------------------------------------------------------------------
+    # ESTACAO F5: DOSSIE 3 — CALCULO DOS TRIBUTOS NA IMPORTACAO
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/importacao")
+    def fiscal_importacao():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_importacao.html", **repo_d3.carregar_importacao())
+
+    @app.post("/fiscal/importacao/parametro/<int:par_id>/salvar")
+    def post_fiscal_importacao_parametro_salvar(par_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_parametro_fiscal(par_id, f)
+        flash(_msg("Parâmetro fiscal atualizado.", f), "ok")
+        return redirect(url_for("fiscal_importacao") + f"#param-fiscal-{par_id}")
+
+    # -------------------------------------------------------------------------
+    # ESTACAO F6: DOSSIE 3 — VENDAS: SIMPLES NACIONAL (ANEXO I) E ICMS-ST
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/vendas")
+    def fiscal_vendas():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_vendas.html", **repo_d3.carregar_vendas())
+
+    # -------------------------------------------------------------------------
+    # ESTACAO F7: DOSSIE 3 — FECHAMENTO FISCAL DA COMPETENCIA
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/fechamento")
+    def fiscal_fechamento():
+        session["dossie_ativo"] = "D3"
+        comp = (request.args.get("competencia") or "").strip() or None
+        return render_template("fiscal_fechamento.html", **repo_d3.carregar_fechamento_fiscal(competencia=comp))
+
+    @app.post("/fiscal/fechamento/etapa/<int:etapa_id>/salvar")
+    def post_fiscal_fechamento_etapa_salvar(etapa_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_etapa_fechamento(etapa_id, f)
+        flash(_msg("Etapa do fechamento fiscal atualizada.", f), "ok")
+        comp = (f.get("competencia") or "").strip()
+        destino = url_for("fiscal_fechamento", competencia=comp) if comp else url_for("fiscal_fechamento")
+        return redirect(destino + f"#etapa-fech-{etapa_id}")
+
+    # -------------------------------------------------------------------------
     # ESTACAO F8: DOSSIE 3 — AUDITORIA DA NFS-E (HORIZONTE x ENTE FEDERAL)
     # -------------------------------------------------------------------------
     @app.get("/fiscal/nfse")

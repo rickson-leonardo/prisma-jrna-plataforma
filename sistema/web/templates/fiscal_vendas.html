@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Vendas: Simples Nacional (Anexo I) e ICMS-ST (D3){% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="kicker">Estação F6 · Dossiê 3</div>
+    <h2>Vendas: Simples Nacional (Anexo I) e ICMS-ST</h2>
+    <div class="subtitle">Conferência determinística do DAS pela tabela progressiva do Anexo I (PGDAS-D × Guia DAS) e inventário de guias de ICMS-ST e IPI por competência.</div>
+  </div>
+</div>
+{{ m.guia('fiscal_vendas') }}
+
+<section class="card" id="nota-meia-ponte-f6">
+  <div class="alerta" role="alert">
+    <span class="badge b-in">Nota operacional</span>
+    <div>
+      <strong>Empresa operacional do caso fiscal:</strong>
+      <div class="rec">{{ nota_meia_ponte or 'Operação de Goiânia conduzida pela Meia Ponte (Carta dos Sócios, item 1–3); a questão societária e de regime é tratada no D4.' }}</div>
+    </div>
+  </div>
+</section>
+
+{# ==================== BLOCO 1: SIMPLES NACIONAL (ANEXO I) ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 1 · Simples Nacional (Anexo I)</span><h2>1. Conferência mensal do PGDAS-D × Guia DAS ({{ competencias|length }})</h2></div>
+
+<section class="card" id="bloco-simples-f6">
+  {{ m.titulo_tabela('Tabela F6.1', 'Apuração mensal do Simples Nacional — Anexo I (Comércio)', 'f6.tab_simples', 'erp.apuracao · erp.guia · motor_fiscal.conferir_das') }}
+  <div class="tabela-wrap">
+    <table id="tabela-simples-f6">
+      <thead>
+        <tr>
+          {{ m.th('Competência', 'f6.col_competencia') }}
+          {{ m.th('Receita bruta', 'f6.col_receita', 'num') }}
+          {{ m.th('RBT12', 'f6.col_rbt12', 'num') }}
+          {{ m.th('Faixa', 'f6.col_faixa', 'num') }}
+          {{ m.th('Alíquota efetiva', 'f6.col_aliq_efetiva', 'num') }}
+          {{ m.th('DAS recalculado', 'f6.col_das_recalculado', 'num') }}
+          {{ m.th('DAS declarado (PGDAS-D)', 'f6.col_das_declarado', 'num') }}
+          {{ m.th('DAS da guia', 'f6.col_das_guia', 'num') }}
+          {{ m.th('Dif. declarado', 'f6.col_dif_declarado', 'num') }}
+          {{ m.th('Dif. guia', 'f6.col_dif_guia', 'num') }}
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in competencias %}
+          <tr>
+            <td class="mono"><strong>{{ c.competencia or '—' }}</strong></td>
+            <td class="num">{{ c.receita_centavos|brl if c.receita_centavos is not none else '—' }}</td>
+            <td class="num">{{ c.rbt12_centavos|brl if c.rbt12_centavos is not none else '—' }}</td>
+            <td class="num mono">{{ c.faixa if c.faixa is not none else '—' }}</td>
+            <td class="num mono">{{ c.aliquota_efetiva_micro|pct_micro if c.aliquota_efetiva_micro is not none else '—' }}</td>
+            <td class="num"><strong>{{ c.das_recalculado_centavos|brl if c.das_recalculado_centavos is not none else '—' }}</strong></td>
+            <td class="num">{{ c.das_declarado_centavos|brl if c.das_declarado_centavos is not none else '—' }}</td>
+            <td class="num">{{ c.das_guia_centavos|brl if c.das_guia_centavos is not none else '—' }}</td>
+            <td class="num">{{ c.dif_declarado|brl if c.dif_declarado is not none else '—' }}</td>
+            <td class="num">{{ c.dif_guia|brl if c.dif_guia is not none else '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="10" class="vazio">Nenhuma apuração PGDAS-D cadastrada em erp.apuracao para a Meia Ponte.</td></tr>
+        {% endfor %}
+        {% if competencias and totais_simples %}
+          <tr class="total">
+            <td><strong>Total</strong></td>
+            <td class="num"><strong>{{ totais_simples.receita_centavos|brl }}</strong></td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num"><strong>{{ totais_simples.das_recalculado_centavos|brl }}</strong></td>
+            <td class="num"><strong>{{ totais_simples.das_declarado_centavos|brl if totais_simples.das_declarado_centavos is not none else '—' }}</strong></td>
+            <td class="num"><strong>{{ totais_simples.das_guia_centavos|brl if totais_simples.das_guia_centavos is not none else '—' }}</strong></td>
+            <td class="num"><strong>{{ totais_simples.dif_declarado|brl if totais_simples.dif_declarado is not none else '—' }}</strong></td>
+            <td class="num"><strong>{{ totais_simples.dif_guia|brl if totais_simples.dif_guia is not none else '—' }}</strong></td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <p id="memoria-efetiva-f6" style="margin:10px 0 0;font-size:13px;">
+    <strong>Memória de cálculo:</strong>
+    <span class="mono">alíquota efetiva = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12 (LC 123/2006, art. 18, §1º-A)</span>
+  </p>
+</section>
+
+{# ==================== BLOCO 2: ICMS-ST E OUTRAS GUIAS ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 2 · ICMS-ST e Outras Guias</span><h2>2. Inventário de guias por competência (DARE-GO ST, GNRE DF/MG/ES e DARF IPI)</h2></div>
+
+<section class="card" id="bloco-guias-f6">
+  {{ m.titulo_tabela('Tabela F6.2', 'Matriz guias × competência (quantidade e valor total)', 'f6.tab_guias', 'erp.guia') }}
+  {%- set comps_m = matriz_guias.competencias if matriz_guias else [] -%}
+  {%- set linhas_m = matriz_guias.linhas if matriz_guias else [] -%}
+  {%- set tots_comp = matriz_guias.totais_por_comp if matriz_guias else {} -%}
+  <div class="tabela-wrap">
+    <table id="tabela-guias-f6">
+      <thead>
+        <tr>
+          {{ m.th('Tipo de guia', 'f6.col_tipo_guia') }}
+          {% for comp in comps_m %}
+            <th scope="col" class="num mono">{{ comp }}</th>
+          {% endfor %}
+          {{ m.th('Total', 'f6.col_total_guia', 'num') }}
+        </tr>
+      </thead>
+      <tbody>
+        {% for ln in linhas_m %}
+          <tr>
+            <td><strong>{{ ln.tipo_guia|rotulo('tipo_guia') }}</strong><br><small class="mono">{{ ln.tipo_guia }}</small></td>
+            {% for comp in comps_m %}
+              {%- set cel = ln.celulas.get(comp) if ln.celulas else none -%}
+              <td class="num">
+                {% if cel %}
+                  <div>{{ cel.valor_total_centavos|brl }}</div>
+                  <div><small>{{ cel.qtd }} guia(s)</small></div>
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+            {% endfor %}
+            <td class="num">
+              {% if ln.total_qtd %}
+                <div><strong>{{ ln.total_centavos|brl }}</strong></div>
+                <div><small>{{ ln.total_qtd }} guia(s)</small></div>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="{{ comps_m|length + 2 }}" class="vazio">Nenhuma guia de ICMS-ST ou IPI encontrada.</td></tr>
+        {% endfor %}
+        {% if linhas_m %}
+          <tr class="total">
+            <td><strong>Total geral</strong></td>
+            {% for comp in comps_m %}
+              {%- set tc = tots_comp.get(comp) -%}
+              <td class="num">
+                {% if tc and tc.qtd %}
+                  <div><strong>{{ tc.valor_total_centavos|brl }}</strong></div>
+                  <div><small>{{ tc.qtd }} guia(s)</small></div>
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+            {% endfor %}
+            <td class="num">
+              {% if matriz_guias.total_geral_qtd %}
+                <div><strong>{{ matriz_guias.total_geral_centavos|brl }}</strong></div>
+                <div><small>{{ matriz_guias.total_geral_qtd }} guia(s)</small></div>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="alerta" role="alert" id="achado-ipi-st-f6" style="margin-top:14px;">
+    <span class="badge b-at">Achado fiscal</span>
+    <div>
+      <strong>Ponto de atenção — IPI e ICMS-ST interestadual:</strong>
+      <div class="rec">{{ achado_ipi_st or 'DARF de IPI fora do DAS e ICMS-ST para outras UFs: conferir inscrição de substituto nas UFs de destino e o tratamento do IPI do importador optante (premissa a homologar).' }}</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

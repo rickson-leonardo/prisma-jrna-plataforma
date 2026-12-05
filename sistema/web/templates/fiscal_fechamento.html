@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Fechamento fiscal (D3){% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="kicker">Estação F7 · Dossiê 3</div>
+    <h2>Fechamento fiscal</h2>
+    <div class="subtitle">Pilares fiscais disponíveis na competência {{ competencia }} e roteiro de 7 passos com registro de divergências, causa, impacto, responsável e prazo.</div>
+  </div>
+</div>
+{{ m.guia('fiscal_fechamento') }}
+
+<section class="card" id="nota-meia-ponte-f7">
+  <div class="alerta" role="alert">
+    <span class="badge b-in">Nota operacional</span>
+    <div>
+      <strong>Empresa operacional do caso fiscal:</strong>
+      <div class="rec">{{ nota_meia_ponte or 'Operação de Goiânia conduzida pela Meia Ponte (Carta dos Sócios, item 1–3); a questão societária e de regime é tratada no D4.' }}</div>
+    </div>
+  </div>
+</section>
+
+{# ==================== SELETOR DE COMPETENCIA ==================== #}
+<section class="card" id="seletor-competencia-f7">
+  {{ m.titulo_tabela('F7.0', 'Competência em fechamento (' ~ competencia ~ ')', 'f7.competencias', 'erp.fechamento_fiscal_etapa') }}
+  <div class="acoes" style="flex-wrap:wrap;gap:8px;">
+    {% if competencias_disponiveis %}
+      {% for comp in competencias_disponiveis %}
+        <a class="btn btn-sm {{ 'btn-primary' if comp == competencia else 'btn-sec' }}" href="{{ url_for('fiscal_fechamento', competencia=comp) }}"{{ ' aria-current=page' if comp == competencia }}>{{ comp }}</a>
+      {% endfor %}
+    {% else %}
+      <span class="badge b-in">{{ competencia }}</span>
+      <small>Nenhuma competência com passos gravados no banco; exibindo competência padrão.</small>
+    {% endif %}
+  </div>
+</section>
+
+{# ==================== BLOCO 1: PILARES DISPONIVEIS ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 1 · Pilares da Competência</span><h2>1. Resumo dos pilares disponíveis ({{ competencia }})</h2></div>
+
+<section class="card" id="pilares-fechamento-f7">
+  {{ m.titulo_tabela('F7.1', 'Pilares fiscais e contábeis disponíveis (somente leitura)', 'f7.pilares', 'erp.apuracao · erp.guia') }}
+  <div class="grid-kpi" id="cards-pilares-f7">
+    {% for p in pilares_lista %}
+      <div class="kpi" data-pilar="{{ p.chave }}">
+        <div class="k-l">
+          {{ p.titulo }}
+          {% if p.disponivel %}
+            <span class="badge b-ok">Disponível</span>
+          {% else %}
+            <span class="badge b-neutro">sem dados</span>
+          {% endif %}
+        </div>
+        <div class="val">{{ p.valor_centavos|brl if p.disponivel and p.valor_centavos is not none else 'sem dados' }}</div>
+        <small>{{ p.fonte }}</small>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% set dif_das = diferencas.das_declarado_x_pago if diferencas else none %}
+  <div style="margin-top:14px;">
+    {{ m.titulo_tabela('', 'Confronto entre pilares disponíveis', 'f7.diferencas', 'erp.apuracao × erp.guia') }}
+    <div class="grid-kpi">
+      <div class="kpi" id="dif-das-f7">
+        <div class="k-l">
+          {{ dif_das.titulo if dif_das else 'DAS declarado × DAS pago' }}
+          {% if dif_das and dif_das.disponivel %}
+            <span class="badge {{ 'b-ok' if dif_das.valor_centavos == 0 else 'b-at' }}">{{ 'Conciliado' if dif_das.valor_centavos == 0 else 'Divergência' }}</span>
+          {% else %}
+            <span class="badge b-neutro">sem dados</span>
+          {% endif %}
+        </div>
+        <div class="val">{{ dif_das.valor_centavos|brl if (dif_das and dif_das.disponivel and dif_das.valor_centavos is not none) else 'sem dados' }}</div>
+        <small>Diferença apurada apenas quando DAS declarado e guia DAS estão disponíveis.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ==================== BLOCO 2: ROTEIRO DE 7 PASSOS ==================== #}
+<div class="zona"><span class="mundo mundo-sus">Bloco 2 · Roteiro de 7 Passos</span><h2>2. Etapas do fechamento fiscal ({{ etapas|length }})</h2></div>
+
+<section class="card" id="etapas-fechamento-f7">
+  {{ m.titulo_tabela('Tabela F7.2', 'Roteiro de fechamento fiscal em 7 passos (' ~ competencia ~ ')', 'f7.tab_etapas', 'erp.fechamento_fiscal_etapa') }}
+  <div class="progs">{{ m.progresso(etapas|selectattr('status_validacao', 'equalto', 'homologado_contadora')|list|length, etapas|length, 'etapas do fechamento homologadas') }}</div>
+  {{ m.filtros('lista-etapas-f7', 'Buscar passo por título, divergência, causa ou responsável…') }}
+  <div class="lista" id="lista-etapas-f7">
+    {% for e in etapas %}
+      <details class="item" id="etapa-fech-{{ e.id }}" data-item data-status="{{ e.status_validacao }}" style="--cols: 96px minmax(0,1fr) auto">
+        <summary>
+          <span class="it-cod">Passo {{ e.passo }}</span>
+          <span class="it-tit">
+            {{ e.titulo }}
+            <span class="it-sub">
+              Situação: <strong>{{ e.situacao|rotulo('situacao_fechamento') }}</strong> ·
+              Responsável: {{ e.responsavel or '—' }} ·
+              Prazo: {{ e.prazo_texto or '—' }}
+            </span>
+          </span>
+          <span class="it-meta">{{ m.badge(e.situacao, 'situacao_fechamento') }} {{ m.badge(e.status_validacao) }}</span>
+        </summary>
+        <div class="corpo crud-bloco" data-crud-bloco>
+          {% if e.descricao_roteiro %}
+            <p style="margin:0 0 10px;font-size:13px;"><strong>Roteiro:</strong> {{ e.descricao_roteiro }}</p>
+          {% endif %}
+          {{ m.governanca(e) }}
+          {{ m.crud_ctrl() }}
+          <form method="post" action="{{ url_for('post_fiscal_fechamento_etapa_salvar', etapa_id=e.id) }}">
+            {{ m.csrf() }}
+            <input type="hidden" name="competencia" value="{{ competencia }}">
+            <fieldset class="crud-fs" disabled>
+              <div class="form-grid">
+                {% call m.field('Situação da etapa', 'f7.situacao') %}{{ m.select_rotulos('situacao', 'situacao_fechamento', e.situacao) }}{% endcall %}
+                {% call m.field('Situação na quarentena', 'gov.status') %}{{ m.status_select(e.status_validacao) }}{% endcall %}
+                {% call m.field('Responsável', 'f7.responsavel') %}<input type="text" name="responsavel" value="{{ e.responsavel or '' }}">{% endcall %}
+                {% call m.field('Prazo', 'f7.prazo') %}<input type="text" name="prazo_texto" value="{{ e.prazo_texto or '' }}">{% endcall %}
+                {% call m.field('Evidência / referência', 'f7.evidencia', 'span-2') %}<input type="text" name="evidencia_ref" value="{{ e.evidencia_ref or '' }}">{% endcall %}
+                {% call m.field('Divergência constatada', 'f7.divergencia', 'span-all') %}<textarea name="divergencia_texto">{{ e.divergencia_texto or '' }}</textarea>{% endcall %}
+                {% call m.field('Causa', 'f7.causa', 'span-2') %}<textarea name="causa">{{ e.causa or '' }}</textarea>{% endcall %}
+                {% call m.field('Impacto', 'f7.impacto', 'span-2') %}<textarea name="impacto">{{ e.impacto or '' }}</textarea>{% endcall %}
+                {% call m.field('Justificativa técnica', 'gov.justificativa', 'span-all') %}<input type="text" name="justificativa_contadora" value="{{ e.justificativa_contadora or '' }}">{% endcall %}
+              </div>
+              <div class="barra-acoes">{{ m.acoes() }}</div>
+            </fieldset>
+          </form>
+        </div>
+      </details>
+    {% else %}
+      <div class="vazio">Nenhuma etapa de fechamento fiscal cadastrada para a competência {{ competencia }}.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

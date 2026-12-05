@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import zipfile
 from collections import defaultdict
 from datetime import datetime
@@ -33,6 +34,62 @@ DOCUMENTOS: dict[str, dict[str, Any]] = {
         "just": False,
         "dossie_label": "Dossiê 3",
     },
+    "d3_01_fluxo_obrigacoes": {
+        "arquivo": "01_Fluxo_Obrigacoes_Fiscais.pdf",
+        "nn": "01",
+        "curto": "Fluxo e obrigações",
+        "titulo": "Fluxo do setor fiscal e inventário de obrigações",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
+    "d3_02_parametrizacao": {
+        "arquivo": "02_Parametrizacao_Fiscal.pdf",
+        "nn": "02",
+        "curto": "Parametrização fiscal",
+        "titulo": "Parametrização fiscal dos estabelecimentos",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
+    "d3_03_produtos_ti": {
+        "arquivo": "03_Ficha_Produto_Chamado_TI.pdf",
+        "nn": "03",
+        "curto": "Produtos e chamado de TI",
+        "titulo": "Ficha do produto e resposta ao chamado de TI",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
+    "d3_04_nfe_importacao": {
+        "arquivo": "04_Leitura_NFe_Importacao.pdf",
+        "nn": "04",
+        "curto": "NF-e de importação",
+        "titulo": "Leitura comentada da NF-e de entrada de importação",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
+    "d3_05_importacao": {
+        "arquivo": "05_Calculo_Importacao.pdf",
+        "nn": "05",
+        "curto": "Tributos na importação",
+        "titulo": "Cálculo dos tributos na importação — memória por DI",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
+    "d3_06_vendas": {
+        "arquivo": "06_Tributos_Vendas_Simples_ST.pdf",
+        "nn": "06",
+        "curto": "Tributos nas vendas",
+        "titulo": "Tributos nas vendas: Simples Nacional e ICMS-ST",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
+    "d3_07_fechamento": {
+        "arquivo": "07_Fechamento_Fiscal.pdf",
+        "nn": "07",
+        "curto": "Fechamento fiscal",
+        "titulo": "Fechamento fiscal da competência",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
     "d3_08_auditoria_nfse": {
         "arquivo": "08_Auditoria_NFSe_Horizonte.pdf",
         "nn": "08",
@@ -41,7 +98,34 @@ DOCUMENTOS: dict[str, dict[str, Any]] = {
         "just": False,
         "dossie_label": "Dossiê 3",
     },
+    "d3_09_premissas": {
+        "arquivo": "09_Premissas_Riscos_Duvidas_Fontes.pdf",
+        "nn": "09",
+        "curto": "Premissas, riscos e dúvidas",
+        "titulo": "Premissas, situações de risco, dúvidas para validação e fontes oficiais",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
+    "d3_10_ia": {
+        "arquivo": "10_Declaracao_Uso_IA.pdf",
+        "nn": "10",
+        "curto": "Declaração de uso de IA",
+        "titulo": "Declaração de uso de inteligência artificial — Dossiê 3",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
 }
+
+_CATEGORIAS_FONTES_D3 = (
+    "ii",
+    "ipi",
+    "pis_cofins_imp",
+    "icms",
+    "icms_st_mva",
+    "pis_cofins_monofasico",
+    "simples_anexo_i",
+    "retencao_federal_in1234",
+)
 
 _env: Environment | None = None
 
@@ -81,7 +165,47 @@ def carregar_dados_dossie3() -> dict[str, Any]:
             cur.execute("SELECT * FROM erp.parametro_legal WHERE empresa_id IS NULL ORDER BY categoria, ordem, id")
             parametros_fiscais = cur.fetchall()
 
+            cur.execute(
+                """
+                SELECT c.matriz, c.bloco, c.bloco_titulo, c.codigo, c.descricao, c.referencia_fonte,
+                       av.nota, av.nao_aplicavel, av.status_validacao
+                FROM auditoria.criterio_conformidade c
+                JOIN auditoria.avaliacao_conformidade av ON av.criterio_id = c.id
+                WHERE c.dossie = 'D3' AND av.empresa_id = %s
+                ORDER BY NULLIF(substring(c.matriz FROM '[0-9]+$'), '')::int NULLS LAST, c.matriz, c.codigo
+                """,
+                (emp_id,),
+            )
+            regua = cur.fetchall()
+
+            cur.execute(
+                """
+                SELECT * FROM erp.consulta_normativa
+                WHERE empresa_id = %s AND dossie = 'D3'
+                ORDER BY numero_questao
+                """,
+                (emp_id,),
+            )
+            consultas_d3 = cur.fetchall()
+
+            cur.execute("SELECT * FROM auditoria.diario_ia WHERE dossie = 'D3' ORDER BY id")
+            diario_ia_d3 = cur.fetchall()
+
             escritorio = repo_d2.obter_dados_escritorio_d1(cur)
+
+    fontes_d3 = [
+        {
+            "categoria": p.get("categoria"),
+            "codigo": p.get("codigo"),
+            "descricao": p.get("descricao"),
+            "norma_citada": p.get("norma_citada"),
+            "link_oficial": p.get("link_oficial"),
+            "data_consulta": p.get("data_consulta"),
+            "status_validacao": p.get("status_validacao"),
+        }
+        for p in parametros_fiscais
+        if p.get("categoria") in _CATEGORIAS_FONTES_D3
+    ]
 
     rt_nome = (escritorio or {}).get("rt_nome") or "—"
     rt_crc = (escritorio or {}).get("rt_crc") or "—"
@@ -95,9 +219,70 @@ def carregar_dados_dossie3() -> dict[str, Any]:
         "secoes": secoes,
         "quarentena": quarentena,
         "parametros_fiscais": parametros_fiscais,
+        "regua": regua,
+        "consultas_d3": consultas_d3,
+        "fontes_d3": fontes_d3,
+        "diario_ia_d3": diario_ia_d3,
+        "obrigacoes_fiscais": repo_d3.carregar_obrigacoes_fiscais(),
+        "parametrizacao": repo_d3.carregar_parametrizacao_fiscal(),
+        "produtos_ti": repo_d3.carregar_produtos_fiscal(),
+        "nfe_importacao": repo_d3.carregar_nfes_importacao(),
+        "importacao": repo_d3.carregar_importacao(),
+        "vendas": repo_d3.carregar_vendas(),
+        "fechamento": repo_d3.carregar_fechamento_fiscal(),
         "nfse": repo_d3.carregar_auditoria_nfse(),
         "pendencias_total": sum(int(q["pendentes"]) + int(q["inconsistencias"]) for q in quarentena),
     }
+
+
+def _chave_ordem_bloco(bloco: str) -> tuple[int, int, str]:
+    m = re.search(r"(\d+)$", bloco)
+    return (0, int(m.group(1)), bloco) if m else (1, 0, bloco)
+
+
+def _matriz_produtos_d3(regua: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    grupos: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in regua or []:
+        bloco = str(r.get("bloco") or "—").strip() or "—"
+        grupos[bloco].append(r)
+
+    linhas: list[dict[str, Any]] = []
+    for bloco in sorted(grupos, key=_chave_ordem_bloco):
+        itens = grupos[bloco]
+        titulo = next(
+            (str(i.get("bloco_titulo")).strip() for i in itens if (i.get("bloco_titulo") or "").strip()),
+            "—",
+        )
+        notas = [float(i["nota"]) for i in itens if i.get("nota") is not None and not i.get("nao_aplicavel")]
+        media = (sum(notas) / len(notas)) if notas else None
+        pendentes = sum(1 for i in itens if i.get("status_validacao") != "homologado_contadora")
+        linhas.append({
+            "bloco": bloco,
+            "bloco_titulo": titulo,
+            "total": len(itens),
+            "com_nota": len(notas),
+            "media_nota": media,
+            "pendentes": pendentes,
+        })
+    return linhas
+
+
+def _particionar_consultas_d3(
+    consultas: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    riscos: list[dict[str, Any]] = []
+    duvidas: list[dict[str, Any]] = []
+    premissas: list[dict[str, Any]] = []
+    for q in consultas or []:
+        en = str(q.get("enunciado") or "").lstrip()
+        en_low = en.lower()
+        if en_low.startswith("risco"):
+            riscos.append(q)
+        elif en_low.startswith(("dúvida", "duvida")):
+            duvidas.append(q)
+        else:
+            premissas.append(q)
+    return riscos, duvidas, premissas
 
 
 def _jinja() -> Environment:
@@ -138,7 +323,47 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
 
     secoes_doc = (d.get("secoes") or {}).get(doc, [])
     quarentena = d.get("quarentena") or []
+    obrigacoes_ctx = d.get("obrigacoes_fiscais")
+    if isinstance(obrigacoes_ctx, dict):
+        obrigacoes_f2 = obrigacoes_ctx.get("obrigacoes") or []
+        etapas_f2 = obrigacoes_ctx.get("etapas")
+        svg_f2 = obrigacoes_ctx.get("svg")
+    else:
+        obrigacoes_f2 = d.get("obrigacoes") or []
+        etapas_f2 = None
+        svg_f2 = None
+    if doc == "d3_01_fluxo_obrigacoes" and not svg_f2:
+        montado_f2 = repo_d3._montar_obrigacoes_fiscais(empresa, obrigacoes_f2)
+        etapas_f2 = etapas_f2 or montado_f2["etapas"]
+        svg_f2 = montado_f2["svg"]
+    nfe_importacao = d.get("nfe_importacao") or {}
+    importacao = d.get("importacao") or {}
+    vendas = d.get("vendas") or {}
+    fechamento = d.get("fechamento") or {}
     nfse_aud = d.get("nfse") or {}
+    regua = d.get("regua") or []
+    consultas_d3 = d.get("consultas_d3") or []
+    fontes_d3 = d.get("fontes_d3") or []
+    diario_ia_d3 = d.get("diario_ia_d3") or []
+    matriz_produtos_d3 = _matriz_produtos_d3(regua) if doc == "d3_00_indice" else []
+    riscos_d3, duvidas_d3, premissas_d3 = (
+        _particionar_consultas_d3(consultas_d3) if doc == "d3_09_premissas" else ([], [], [])
+    )
+    parametrizacao = d.get("parametrizacao") or {}
+    estabs_f1 = parametrizacao.get("estabelecimentos") if isinstance(parametrizacao, dict) else None
+    if estabs_f1 is None:
+        estabs_f1 = d.get("estabelecimentos_fiscais") or []
+    enq_f1 = parametrizacao.get("enquadramento") if isinstance(parametrizacao, dict) else d.get("enquadramento")
+    div_f1 = parametrizacao.get("divergencia") if isinstance(parametrizacao, dict) else None
+    if div_f1 is None:
+        div_f1 = d.get("divergencia") or []
+    produtos_ti = d.get("produtos_ti") or {}
+    produtos_f3 = produtos_ti.get("produtos") if isinstance(produtos_ti, dict) else None
+    if produtos_f3 is None:
+        produtos_f3 = d.get("produtos") or []
+    regras_f3 = produtos_ti.get("regras") if isinstance(produtos_ti, dict) else None
+    if regras_f3 is None:
+        regras_f3 = d.get("regras") or []
     pendencias_total = d.get("pendencias_total")
     if pendencias_total is None:
         pendencias_total = sum(int(q.get("pendentes") or 0) + int(q.get("inconsistencias") or 0) for q in quarentena)
@@ -146,9 +371,27 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         pend_doc = pendencias_total
     else:
         regs_doc = list(secoes_doc)
-        if doc == "d3_08_auditoria_nfse":
+        if doc == "d3_01_fluxo_obrigacoes":
+            regs_doc.extend(obrigacoes_f2)
+        elif doc == "d3_02_parametrizacao":
+            for est in estabs_f1:
+                st = est.get("ef_status") if "ef_status" in est else est.get("status_validacao")
+                regs_doc.append({"status_validacao": st or "pendente_revisao"})
+        elif doc == "d3_03_produtos_ti":
+            regs_doc.extend(p for p in produtos_f3 if p.get("status_validacao") != "acervo_referencia")
+            regs_doc.extend(regras_f3)
+        elif doc == "d3_05_importacao":
+            regs_doc.extend(importacao.get("parametros") or [])
+        elif doc == "d3_07_fechamento":
+            regs_doc.extend(fechamento.get("etapas") or [])
+        elif doc == "d3_08_auditoria_nfse":
             for chave in ("parametros", "papel_trabalho", "achados", "premissas"):
                 regs_doc.extend(nfse_aud.get(chave) or [])
+        elif doc == "d3_09_premissas":
+            regs_doc.extend(consultas_d3)
+            regs_doc.extend(fontes_d3)
+        elif doc == "d3_10_ia":
+            regs_doc.extend(diario_ia_d3)
         pend_doc = sum(
             1 for r in regs_doc if r.get("status_validacao") not in ("homologado_contadora", "acervo_referencia")
         )
@@ -170,7 +413,25 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         secoes=secoes_doc,
         documentos_d3=[{"doc": k, **v} for k, v in DOCUMENTOS.items()],
         quarentena=quarentena,
+        obrigacoes_f2=obrigacoes_f2,
+        etapas_f2=etapas_f2 or [],
+        svg_f2=Markup(svg_f2 or ""),
+        estabs_f1=estabs_f1,
+        enq_f1=enq_f1,
+        div_f1=div_f1,
+        produtos_f3=produtos_f3,
+        regras_f3=regras_f3,
+        nfe_importacao=nfe_importacao,
+        importacao=importacao,
+        vendas=vendas,
+        fechamento=fechamento,
         nfse_aud=nfse_aud,
+        matriz_produtos_d3=matriz_produtos_d3,
+        riscos_d3=riscos_d3,
+        duvidas_d3=duvidas_d3,
+        premissas_d3=premissas_d3,
+        fontes_d3=fontes_d3,
+        diario_ia_d3=diario_ia_d3,
         fmt_data=_fmt_data,
         md=texto.md_html,
         rot=rotulos.rotulo,

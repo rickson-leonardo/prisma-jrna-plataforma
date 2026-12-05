@@ -32,7 +32,7 @@ ROTULOS: dict[str, dict[str, str]] = {
         "Lucro_Presumido": "Lucro Presumido",
         "Lucro_Real": "Lucro Real",
     },
-    "anexo": {"Anexo_III": "Anexo III", "Anexo_V": "Anexo V"},
+    "anexo": {"Anexo_I": "Anexo I", "Anexo_III": "Anexo III", "Anexo_V": "Anexo V"},
     "raia": {
         "socias": "Sócias / requerentes",
         "escritorio_contabil": "Escritório / contadora RT",
@@ -264,6 +264,13 @@ ROTULOS: dict[str, dict[str, str]] = {
         "fgts": "FGTS Digital",
         "cct_clausula": "CCT SECEG × SINDILOJAS-GO",
         "retencao_federal_in1234": "Retenção federal (IN RFB nº 1.234/2012)",
+        "ii": "Imposto de Importação (II)",
+        "ipi": "IPI na importação",
+        "pis_cofins_imp": "PIS/COFINS-Importação",
+        "icms": "ICMS (alíquota estadual)",
+        "icms_st_mva": "ICMS-ST / MVA",
+        "pis_cofins_monofasico": "PIS/COFINS monofásico",
+        "simples_anexo_i": "Simples Nacional — Anexo I",
     },
     "cenario_negocial": {
         "A_desconta": "Cenário A — Sem oposição (desconta 3,33%)",
@@ -282,6 +289,69 @@ ROTULOS: dict[str, dict[str, str]] = {
     },
     "risco_tipo": {"formal": "Formal", "material": "Material"},
     "risco_nivel": {"baixo": "Baixo", "medio": "Médio", "alto": "Alto", "critico": "Crítico"},
+    "origem_mercadoria": {
+        "0": "0 — Nacional",
+        "1": "1 — Estrangeira – importação direta",
+        "2": "2 — Estrangeira – adquirida no mercado interno",
+        "3": "3 — Nacional, conteúdo de importação > 40% e ≤ 70%",
+        "4": "4 — Nacional, processos produtivos básicos",
+        "5": "5 — Nacional, conteúdo de importação ≤ 40%",
+        "6": "6 — Estrangeira – importação direta, sem similar nacional (CAMEX)",
+        "7": "7 — Estrangeira – mercado interno, sem similar nacional (CAMEX)",
+        "8": "8 — Nacional, conteúdo de importação > 70%",
+    },
+    "crt": {
+        "1": "Simples Nacional",
+        "2": "Simples Nacional — excesso de sublimite",
+        "3": "Regime normal",
+        "4": "Simples Nacional — MEI",
+    },
+    "situacao_checklist": {
+        "ok": "Conferido",
+        "pendente": "Pendente",
+        "nao_aplicavel": "Não se aplica",
+    },
+    "tipo_guia": {
+        "DAS": "DAS — Simples Nacional",
+        "DARE_GO_ST": "DARE-GO — ICMS-ST",
+        "DARE_GO_ICMS_IMP": "DARE-GO — ICMS-Importação",
+        "GNRE_DF": "GNRE — ICMS-ST (DF)",
+        "GNRE_MG": "GNRE — ICMS-ST (MG)",
+        "GNRE_ES": "GNRE — ICMS-ST (ES)",
+        "DARF_IPI": "DARF — IPI",
+    },
+    "esfera_fiscal": {
+        "federal": "Federal",
+        "estadual": "Estadual",
+        "municipal": "Municipal",
+        "aduaneira": "Aduaneira",
+    },
+    "periodicidade_fiscal": {
+        "por_operacao": "Por operação",
+        "mensal": "Mensal",
+        "anual": "Anual",
+        "eventual": "Eventual",
+    },
+    "raia_fiscal": {
+        "operacao": "Operação / comercial",
+        "fiscal": "Setor fiscal",
+        "fisco": "Fisco / órgãos públicos",
+    },
+    "campo_anotacao_nfe": {
+        "cabecalho": "Cabeçalho",
+        "natureza": "Natureza",
+        "cfop": "CFOP",
+        "itens": "Itens",
+        "tributos": "Tributos",
+        "totais": "Totais",
+        "informacoes_complementares": "Informações complementares",
+    },
+    "situacao_fechamento": {
+        "pendente": "Pendente",
+        "em_andamento": "Em andamento",
+        "concluida": "Concluída",
+        "com_divergencia": "Com divergência",
+    },
 }
 
 # Status -> classe visual DMA v3 (ok / at / cr / in)
@@ -293,6 +363,12 @@ CLASSE_STATUS = {
     "critico": "cr",
     "alerta": "at",
     "info": "in",
+    "ok": "ok",
+    "pendente": "at",
+    "em_andamento": "in",
+    "concluida": "ok",
+    "com_divergencia": "cr",
+    "nao_aplicavel": "in",
 }
 
 # Modulos da view de quarentena -> estacao (rota) onde sao revisados

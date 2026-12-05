@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Cálculo dos tributos na importação (D3){% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="kicker">Estação F5 · Dossiê 3</div>
+    <h2>Cálculo dos tributos na importação</h2>
+    <div class="subtitle">Memória de cálculo determinística por Declaração de Importação (II, IPI em cascata, PIS/COFINS-Importação e ICMS “por dentro”) com parâmetros legais em quarentena.</div>
+  </div>
+</div>
+{{ m.guia('fiscal_importacao') }}
+
+<section class="card" id="nota-importador-f5">
+  <div class="alerta" role="alert">
+    <span class="badge b-at">Achado documental</span>
+    <div>
+      <strong>Divergência de importador registrada:</strong>
+      <div class="rec">Operação de Goiânia conduzida pela Meia Ponte Pneus e Acessórios (Carta dos Sócios, itens 1–3): as DIs e NF-e de importação são dela; a questão societária e de regime é tratada no D4.</div>
+    </div>
+  </div>
+  {% if parametros_pendentes %}
+    <div class="alerta" role="alert" id="aviso-pendencias-f5" style="margin-top:10px;">
+      <span class="badge b-at">Atenção</span>
+      <div>
+        <strong>Parâmetros em quarentena:</strong>
+        <div class="rec">{{ parametros_pendentes }} parâmetro(s) legal(is) de importação ainda não homologado(s) pela contadora.</div>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+{# ==================== BLOCO 1: MEMORIA POR DI ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 1 · Memória de cálculo por DI</span><h2>1. Conferência das Declarações de Importação ({{ dis|length }})</h2></div>
+
+{% for item in dis %}
+  {%- set di = item.di -%}
+  {%- set res = item.resultado -%}
+  {%- set tot = res.totais -%}
+  {%- set icms = res.icms -%}
+  {%- set guia = item.guia_icms -%}
+  <section class="card" id="di-{{ di.id or loop.index }}">
+    {{ m.titulo_tabela('DI ' ~ loop.index, 'DI ' ~ (di.numero_di or '—') ~ ' — ' ~ (di.data_registro|data_br), 'f5.di_cabecalho', 'erp.di · erp.di_adicao · motor_fiscal.conferir_di') }}
+    <div class="grid-kpi">
+      <div class="kpi">
+        <div class="k-l">Número da DI</div>
+        <div class="val"><span class="mono">{{ di.numero_di or '—' }}</span></div>
+        <small>{{ di.doc_ref or 'Sem referência documental' }}</small>
+      </div>
+      <div class="kpi">
+        <div class="k-l">Data de registro</div>
+        <div class="val"><span class="mono">{{ di.data_registro|data_br }}</span></div>
+        <small>Desembaraço / registro</small>
+      </div>
+      <div class="kpi">
+        <div class="k-l">Importador</div>
+        <div class="val txt">{{ di.importador_nome or '—' }}</div>
+        <small>{% if di.importador_cnpj %}<span class="mono">{{ di.importador_cnpj }}</span>{% else %}Conforme erp.di{% endif %}</small>
+      </div>
+      <div class="kpi">
+        <div class="k-l">Taxa de câmbio ({{ di.moeda or 'USD' }})</div>
+        <div class="val"><span class="mono">{{ di.taxa_texto or '—' }}</span></div>
+        <small>Conversão fiscal da DI</small>
+      </div>
+      <div class="kpi">
+        <div class="k-l">Valor aduaneiro (VA)</div>
+        <div class="val">{{ di.valor_aduaneiro_brl_centavos|brl if di.valor_aduaneiro_brl_centavos is not none else '—' }}</div>
+        <small>Soma das adições: {{ tot.va_centavos|brl }}</small>
+      </div>
+    </div>
+
+    {% if res.ausentes %}
+      <div class="alerta" role="alert" style="margin-top:12px;">
+        <span class="badge b-at">Parâmetros ausentes</span>
+        <div>
+          <strong>Insumos sem alíquota cadastrada no banco:</strong>
+          <div class="rec">{{ res.ausentes|join(', ') }}. Nenhum percentual padrão é fabricado; valores sem base aparecem como “—”.</div>
+        </div>
+      </div>
+    {% endif %}
+
+    <div style="margin-top:14px;">
+      {{ m.titulo_tabela('', 'Adições da DI — Declarado × Recalculado × Diferença (' ~ res.adicoes|length ~ ')', 'f5.tab_adicoes', 'erp.di_adicao · erp.parametro_legal') }}
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr>
+              {{ m.th('Adição', 'f5.col_adicao') }}
+              {{ m.th('NCM', 'f5.col_ncm') }}
+              {{ m.th('Valor aduaneiro', 'f5.col_va', 'num') }}
+              {{ m.th('II (Decl. / Recalc. / Dif.)', 'f5.col_ii', 'num') }}
+              {{ m.th('IPI (Decl. / Recalc. / Dif.)', 'f5.col_ipi', 'num') }}
+              {{ m.th('PIS-Imp. (Decl. / Recalc. / Dif.)', 'f5.col_pis', 'num') }}
+              {{ m.th('COFINS-Imp. (Decl. / Recalc. / Dif.)', 'f5.col_cofins', 'num') }}
+              {{ m.th('Total federais (Decl. / Recalc. / Dif.)', 'f5.col_total_fed', 'num') }}
+            </tr>
+          </thead>
+          <tbody>
+            {% for ad in res.adicoes %}
+              <tr>
+                <td class="mono"><strong>{{ ad.numero_adicao or '—' }}</strong></td>
+                <td class="mono">{{ ad.ncm or '—' }}</td>
+                <td class="num">{{ ad.va_centavos|brl }}</td>
+                {% for trib in ('ii', 'ipi', 'pis', 'cofins', 'total') %}
+                  <td class="num">
+                    <div><small>Decl.:</small> {{ ad.declarado[trib]|brl }}</div>
+                    <div><small>Rec.:</small> {{ ad.recalculado[trib]|brl if ad.recalculado[trib] is not none else '—' }}</div>
+                    <div><small>Dif.:</small> <strong>{{ ad.diferenca[trib]|brl if ad.diferenca[trib] is not none else '—' }}</strong></div>
+                  </td>
+                {% endfor %}
+              </tr>
+            {% else %}
+              <tr><td colspan="8" class="vazio">Nenhuma adição cadastrada para esta DI.</td></tr>
+            {% endfor %}
+            {% if res.adicoes %}
+              <tr class="total">
+                <td colspan="2"><strong>Total da DI</strong></td>
+                <td class="num"><strong>{{ tot.va_centavos|brl }}</strong></td>
+                {% for trib in ('ii', 'ipi', 'pis', 'cofins', 'total') %}
+                  <td class="num">
+                    <div><small>Decl.:</small> {{ tot.declarado[trib]|brl }}</div>
+                    <div><small>Rec.:</small> {{ tot.recalculado[trib]|brl if tot.recalculado[trib] is not none else '—' }}</div>
+                    <div><small>Dif.:</small> <strong>{{ tot.diferenca[trib]|brl if tot.diferenca[trib] is not none else '—' }}</strong></div>
+                  </td>
+                {% endfor %}
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      {{ m.titulo_tabela('', 'ICMS-Importação “por dentro” e confronto com a guia DARE-GO', 'f5.icms_memoria', 'motor_fiscal.base_icms_importacao · erp.guia') }}
+      <div class="grid-kpi">
+        <div class="kpi">
+          <div class="k-l">Alíquota ICMS-Importação</div>
+          <div class="val"><span class="mono">{{ icms.aliquota_micro|pct_micro if icms.aliquota_micro is not none else '—' }}</span></div>
+          <small>Código <span class="mono">GO_IMPORTACAO</span></small>
+        </div>
+        <div class="kpi">
+          <div class="k-l">Base ICMS “por dentro”</div>
+          <div class="val">{{ icms.base_centavos|brl if icms.base_centavos is not none else '—' }}</div>
+          <small>Soma comp.: {{ icms.soma_componentes_centavos|brl if icms.soma_componentes_centavos is not none else '—' }}</small>
+        </div>
+        <div class="kpi">
+          <div class="k-l">ICMS recalculado</div>
+          <div class="val">{{ icms.icms_centavos|brl if icms.icms_centavos is not none else '—' }}</div>
+          <small>Base × alíquota ICMS</small>
+        </div>
+        <div class="kpi">
+          <div class="k-l">Guia DARE-GO</div>
+          <div class="val">{{ icms.guia_centavos|brl if icms.guia_centavos is not none else '—' }}</div>
+          <small>{% if guia %}Venc.: <span class="mono">{{ guia.data_vencimento|data_br }}</span> · {{ guia.doc_ref or guia.competencia or '—' }}{% else %}Sem guia vinculada (—){% endif %}</small>
+        </div>
+        <div class="kpi">
+          <div class="k-l">Diferença ICMS (Recalc. − Guia)</div>
+          <div class="val">{{ icms.diferenca_centavos|brl if icms.diferenca_centavos is not none else '—' }}</div>
+          <small>{{ nota_despesas or 'Siscomex/AFRMM: premissa a registrar' }}</small>
+        </div>
+      </div>
+      <p style="margin:10px 0 0;font-size:13px;">
+        <strong>Memória de cálculo do ICMS:</strong>
+        <span class="mono">{{ icms.memoria or '—' }}</span>
+      </p>
+      <p style="margin:6px 0 0;font-size:12.5px;color:var(--m500);">
+        <strong>Despesas aduaneiras:</strong> {{ nota_despesas or 'Siscomex/AFRMM: premissa a registrar' }}.
+      </p>
+    </div>
+  </section>
+{% else %}
+  <section class="card"><div class="vazio">Nenhuma Declaração de Importação cadastrada em erp.di.</div></section>
+{% endfor %}
+
+{# ==================== BLOCO 2: PARAMETROS DE ALIQUOTAS ==================== #}
+<div class="zona"><span class="mundo mundo-sus">Bloco 2 · Quarentena e Edição</span><h2>2. Parâmetros legais de importação (II, IPI, PIS/COFINS-Imp. e ICMS)</h2></div>
+
+<section class="card" id="parametros-fiscais">
+  {{ m.titulo_tabela('Tabela F5.2', 'Alíquotas globais de importação (' ~ parametros|length ~ ')', 'f5.tab_parametros', 'erp.parametro_legal') }}
+  <div class="progs">{{ m.progresso(parametros|selectattr('status_validacao', 'equalto', 'homologado_contadora')|list|length, parametros|length, 'parâmetros de importação homologados') }}</div>
+  {{ m.filtros('lista-parametros-f5', 'Buscar parâmetro por NCM, categoria, código ou norma…') }}
+  <div class="lista" id="lista-parametros-f5">
+    {% for p in parametros %}
+      <details class="item" id="param-fiscal-{{ p.id }}" data-item data-status="{{ p.status_validacao }}" data-crud-bloco style="--cols: 148px minmax(0,1fr) auto">
+        <summary>
+          <span class="it-cod">{{ p.codigo }}</span>
+          <span class="it-tit">{{ p.descricao }}<span class="it-sub">{{ p.categoria|rotulo('categoria_parametro') }} · Alíquota <span class="mono">{{ p.aliquota_micro|pct_micro if p.aliquota_micro is not none else '—' }}</span> · {{ p.norma_citada or '—' }}</span></span>
+          <span class="it-meta">{{ m.badge(p.status_validacao) }}</span>
+        </summary>
+        <div class="corpo crud-bloco">
+          {{ m.governanca(p) }}
+          {{ m.crud_ctrl() }}
+          <form method="post" action="{{ url_for('post_fiscal_importacao_parametro_salvar', par_id=p.id) }}">
+            {{ m.csrf() }}
+            <fieldset class="crud-fs" disabled>
+            <div class="form-grid">
+              {% call m.field('Alíquota (%)', 'f5.aliquota') %}<input class="num-in" type="text" data-fmt="num" name="aliquota_pct" value="{{ p.aliquota_micro|pct_in if p.aliquota_micro is not none else '' }}">{% endcall %}
+              {% call m.field('Data da consulta', 'f5.data_consulta') %}<input type="date" name="data_consulta" value="{{ p.data_consulta or '' }}">{% endcall %}
+              {% call m.field('Situação na quarentena', 'gov.status') %}{{ m.status_select(p.status_validacao) }}{% endcall %}
+              {% call m.field('Norma citada', 'f5.norma', 'span-all') %}<input type="text" name="norma_citada" value="{{ p.norma_citada or '' }}">{% endcall %}
+              {% call m.field('Link oficial', 'f5.link', 'span-all') %}<input type="url" name="link_oficial" value="{{ p.link_oficial or '' }}">{% endcall %}
+              {% call m.field('Justificativa técnica', 'gov.justificativa', 'span-all') %}<input type="text" name="justificativa_contadora" value="{{ p.justificativa_contadora or '' }}">{% endcall %}
+            </div>
+            <div class="barra-acoes">{{ m.acoes() }}</div>
+            </fieldset>
+          </form>
+        </div>
+      </details>
+    {% else %}
+      <div class="vazio">Nenhum parâmetro global de importação cadastrado em erp.parametro_legal.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
