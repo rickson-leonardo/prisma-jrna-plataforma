@@ -275,7 +275,7 @@ AJUDA: dict[str, str] = {
     "col.verificacao": "Conferência automática: só Adwaita Sans/Mono embutidas e nenhuma página com menos de ¼ ocupado.",
     "tab.secoes": "Textos narrativos dos documentos, editáveis e em quarentena. Fonte: erp.documento_secao.",
     # ---------------- Contexto & Dossiê 2 (Estações 7, 8, 9) ----------------
-    "ctx.dossie": "Alterna toda a plataforma entre o Dossiê 1 (PRISMA JRNA — abertura do escritório) e o Dossiê 2 (Rota Sul Importadora — Onboarding, DP e Auditoria 09/2026).",
+    "ctx.dossie": "Alterna toda a plataforma entre o Dossiê 1 (PRISMA JRNA — abertura do escritório), o Dossiê 2 (Rota Sul Importadora — Onboarding, DP e Auditoria 09/2026) e o Dossiê 3 (Rota Sul — setor fiscal e auditoria da NFS-e).",
     "tab.contratos_servico": "Proposta (Doc. 02), Contrato (Doc. 03), Termo RT (Doc. 04) e Procuração. Fonte: erp.contrato_servico.",
     "tab.diligencia": "Checklist de documentos DOC-01..13, Respostas Q1..Q9 e Pendências PEND-01..08. Fonte: erp.diligencia_item.",
     "cs.codigo": "Identificador do instrumento (Proposta, Contrato, Termo RT ou Procuração).",

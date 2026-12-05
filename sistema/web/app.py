@@ -221,6 +221,10 @@ def create_app() -> Flask:
                 return redirect(url_for("painel"))
             if d == "D1" and prox.startswith(("/onboarding", "/dp", "/folha")):
                 return redirect(url_for("painel"))
+            if d == "D3" and prox.startswith(("/planejamento", "/cadastro", "/instrumentos", "/legalizacao", "/onboarding", "/dp", "/folha")):
+                return redirect(url_for("painel"))
+            if d != "D3" and prox.startswith("/fiscal"):
+                return redirect(url_for("painel"))
             if prox.startswith("/sustentacao"):
                 return redirect(url_for("sustentacao"))
             return redirect(prox)
@@ -447,7 +451,7 @@ def create_app() -> Flask:
     @app.get("/sustentacao")
     def sustentacao():
         cod = repo.dossie_em_foco()
-        validas = repo.MATRIZES_D2 if cod == "D2" else repo.MATRIZES_D1
+        validas = repo.MATRIZES_D3 if cod == "D3" else (repo.MATRIZES_D2 if cod == "D2" else repo.MATRIZES_D1)
         matriz = request.args.get("matriz", validas[0])
         if matriz not in validas:
             matriz = validas[0]
@@ -502,10 +506,15 @@ def create_app() -> Flask:
     # -------------------------------------------------------------------------
     # ESTACAO 6: EMISSAO DOS DOCUMENTOS (D1 e D2) E TEXTOS
     # -------------------------------------------------------------------------
-    from sistema.web import emissor_dossie1, emissor_dossie2
+    from sistema.web import emissor_dossie1, emissor_dossie2, emissor_dossie3
 
     def _emissor_ativo():
-        return emissor_dossie2 if repo.dossie_em_foco() == "D2" else emissor_dossie1
+        cod = repo.dossie_em_foco()
+        if cod == "D3":
+            return emissor_dossie3
+        if cod == "D2":
+            return emissor_dossie2
+        return emissor_dossie1
 
     @app.get("/emissao")
     def emissao():
@@ -549,13 +558,20 @@ def create_app() -> Flask:
         if caminho is None:
             flash("Nenhum arquivo emitido ainda: clique em “Emitir pacote completo”.", "info")
             return redirect(url_for("emissao"))
-        nome_zip = "Dossie2_Rota_Sul_G07.zip" if em is emissor_dossie2 else "Dossie1_PRISMA_JRNA.zip"
+        if em is emissor_dossie3:
+            nome_zip = "Dossie3_Rota_Sul_G07.zip"
+        elif em is emissor_dossie2:
+            nome_zip = "Dossie2_Rota_Sul_G07.zip"
+        else:
+            nome_zip = "Dossie1_PRISMA_JRNA.zip"
         return send_file(caminho, as_attachment=True, download_name=nome_zip)
 
     @app.get("/emissao/previa/<doc>")
     def previa(doc: str):
         em = _emissor_ativo()
-        if doc not in em.DOCUMENTOS and doc in emissor_dossie2.DOCUMENTOS:
+        if doc not in em.DOCUMENTOS and doc in emissor_dossie3.DOCUMENTOS:
+            em = emissor_dossie3
+        elif doc not in em.DOCUMENTOS and doc in emissor_dossie2.DOCUMENTOS:
             em = emissor_dossie2
         elif doc not in em.DOCUMENTOS and doc in emissor_dossie1.DOCUMENTOS:
             em = emissor_dossie1
@@ -565,7 +581,13 @@ def create_app() -> Flask:
 
     @app.get("/emissao/planilha.xlsx")
     def baixar_xlsx_online():
-        if repo.dossie_em_foco() == "D2":
+        cod = repo.dossie_em_foco()
+        if cod == "D3":
+            from sistema.web.planilha_dossie3 import gravar_xlsx_bytes_d3
+
+            raw = gravar_xlsx_bytes_d3(emissor_dossie3.carregar_dados_dossie3())
+            nome = emissor_dossie3.XLSX_NOME
+        elif cod == "D2":
             from sistema.web.planilha_dossie2 import gravar_xlsx_bytes_d2
 
             raw = gravar_xlsx_bytes_d2(emissor_dossie2.carregar_dados_dossie2())
