@@ -57,6 +57,14 @@ DOCUMENTOS: dict[str, dict[str, Any]] = {
         "just": False,
         "dossie_label": "Dossiê 3",
     },
+    "d3_06_vendas": {
+        "arquivo": "06_Tributos_Vendas_Simples_ST.pdf",
+        "nn": "06",
+        "curto": "Tributos nas vendas",
+        "titulo": "Tributos nas vendas: Simples Nacional e ICMS-ST",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
     "d3_08_auditoria_nfse": {
         "arquivo": "08_Auditoria_NFSe_Horizonte.pdf",
         "nn": "08",
@@ -122,6 +130,7 @@ def carregar_dados_dossie3() -> dict[str, Any]:
         "parametrizacao": repo_d3.carregar_parametrizacao_fiscal(),
         "produtos_ti": repo_d3.carregar_produtos_fiscal(),
         "importacao": repo_d3.carregar_importacao(),
+        "vendas": repo_d3.carregar_vendas(),
         "nfse": repo_d3.carregar_auditoria_nfse(),
         "pendencias_total": sum(int(q["pendentes"]) + int(q["inconsistencias"]) for q in quarentena),
     }
@@ -166,6 +175,7 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
     secoes_doc = (d.get("secoes") or {}).get(doc, [])
     quarentena = d.get("quarentena") or []
     importacao = d.get("importacao") or {}
+    vendas = d.get("vendas") or {}
     nfse_aud = d.get("nfse") or {}
     parametrizacao = d.get("parametrizacao") or {}
     estabs_f1 = parametrizacao.get("estabelecimentos") if isinstance(parametrizacao, dict) else None
@@ -228,6 +238,7 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         produtos_f3=produtos_f3,
         regras_f3=regras_f3,
         importacao=importacao,
+        vendas=vendas,
         nfse_aud=nfse_aud,
         fmt_data=_fmt_data,
         md=texto.md_html,

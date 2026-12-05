@@ -90,6 +90,12 @@ ESTACOES: dict[str, dict[str, str]] = {
         "desenviesar": "As alíquotas vêm exclusivamente de erp.parametro_legal (empresa_id nulo) em quarentena. Sem taxa cadastrada, o motor sinaliza o parâmetro ausente sem fabricar valor padrão. Documentos emitidos em nome de Meia Ponte Pneus ficam registrados como divergência documental.",
         "dossie": "Sustenta o Doc. 05 (Cálculo dos tributos na importação — memória por DI) e a aba Importacao da planilha do Dossiê 3.",
     },
+    "fiscal_vendas": {
+        "titulo": "Estação F6 — Vendas: Simples Nacional (Anexo I) e ICMS-ST",
+        "pratica": "Conferir mensalmente o DAS recalculado pela tabela progressiva do Anexo I (LC 123/2006) contra o PGDAS-D declarado e a guia DAS, além de inventariar as guias de ICMS-ST (GO/DF/MG/ES) e DARF de IPI por competência.",
+        "desenviesar": "Os dados operacionais de Goiânia são lidos da Meia Ponte (emp:meia_ponte) sem mesclar cadastros. Esta versão aplica a alíquota efetiva integral sem segregação de ST/monofásico e destaca DARF de IPI e ICMS-ST para outras UFs como premissa a homologar.",
+        "dossie": "Sustenta o Doc. 06 (Tributos nas vendas: Simples Nacional e ICMS-ST) e a aba Vendas_Simples da planilha do Dossiê 3.",
+    },
     "fiscal_nfse": {
         "titulo": "Estação F8 — Auditoria da NFS-e (Horizonte × ente federal)",
         "pratica": "Confrontar os dados e retenções informados na NFS-e com os parâmetros legais federais e premissas normativas cadastrados no banco, mantendo papel de trabalho em 6 linhas e achados de risco.",
@@ -488,6 +494,21 @@ AJUDA: dict[str, str] = {
     "f5.data_consulta": "Data em que a fonte oficial da alíquota (TEC, TIPI, Lei 10.865/2004 ou CTE-GO) foi conferida pela equipe.",
     "f5.norma": "Dispositivo legal, tabela ou decreto oficial citado como fundamento da alíquota.",
     "f5.link": "URL oficial da norma ou tabela consultada para verificação e rastreabilidade.",
+    # ---------------- Dossiê 3 — Estação F6 (Vendas: Simples Nacional e ICMS-ST) ----------------
+    "f6.tab_simples": "Conferência mensal do Simples Nacional (Anexo I — comércio) confrontando o DAS recalculado pelo motor fiscal com o valor declarado no PGDAS-D e a guia DAS emitida.",
+    "f6.col_competencia": "Competência mensal de apuração (MM/AAAA), ordenada cronologicamente.",
+    "f6.col_receita": "Receita bruta mensal (RPA) registrada no PGDAS-D da competência.",
+    "f6.col_rbt12": "Receita bruta acumulada nos 12 meses anteriores (RBT12) usada para determinar a faixa e a alíquota efetiva do Anexo I.",
+    "f6.col_faixa": "Faixa da tabela do Anexo I da LC 123/2006 (1 a 6) correspondente ao RBT12 da competência.",
+    "f6.col_aliq_efetiva": "Alíquota efetiva calculada pela fórmula (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12 (LC 123/2006, art. 18, §1º-A).",
+    "f6.col_das_recalculado": "DAS recalculado pelo motor fiscal (receita × alíquota efetiva, arredondado em centavos; sem segregação de ST/monofásico nesta versão).",
+    "f6.col_das_declarado": "Valor do DAS apurado/declarado no extrato PGDAS-D (erp.apuracao).",
+    "f6.col_das_guia": "Valor total da guia DAS correspondente à competência (erp.guia, tipo DAS); exibe traço quando ausente.",
+    "f6.col_dif_declarado": "Diferença entre o DAS recalculado pelo motor e o DAS declarado no PGDAS-D (Recalculado − Declarado).",
+    "f6.col_dif_guia": "Diferença entre o DAS recalculado pelo motor e a guia DAS da competência (Recalculado − Guia); exibe traço quando a guia não existe.",
+    "f6.tab_guias": "Inventário de guias de ICMS-ST (DARE-GO, GNRE DF/MG/ES) e DARF de IPI agrupadas por tipo de guia e competência (quantidade e valor total).",
+    "f6.col_tipo_guia": "Tipo de guia de recolhimento fora do DAS (ICMS-ST estadual/interestadual ou DARF de IPI).",
+    "f6.col_total_guia": "Quantidade acumulada e soma do valor total das guias em todas as competências.",
 }
 
 

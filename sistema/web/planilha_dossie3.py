@@ -8,6 +8,7 @@ from typing import Any
 
 import openpyxl
 
+from sistema.erp.motor_contabil import FAIXAS_ANEXO_I
 from sistema.web.planilha_dossie2 import (
     FX,
     IN,
@@ -76,6 +77,29 @@ CABECALHO_ICMS_IMPORTACAO = [
     "ICMS Recalc. (R$)",
     "Guia DARE-GO (R$)",
     "Dif. ICMS (R$)",
+]
+
+CABECALHO_ANEXO_I = [
+    "Faixa",
+    "RBT12 De (R$)",
+    "RBT12 Até (R$)",
+    "Alíquota Nominal",
+    "Parcela a Deduzir (R$)",
+]
+
+CABECALHO_VENDAS_SIMPLES = [
+    "Competência",
+    "Receita Bruta (R$)",
+    "RBT12 (R$)",
+    "Faixa",
+    "Alíq. Nominal",
+    "Parcela a Deduzir (R$)",
+    "Alíq. Efetiva",
+    "DAS Recalculado (R$)",
+    "DAS Declarado PGDAS-D (R$)",
+    "Dif. Declarado (R$)",
+    "DAS Guia (R$)",
+    "Dif. Guia (R$)",
 ]
 
 _TRIBUTOS_AUDITORIA_NFSE = ("IRRF", "CSLL", "PIS", "COFINS", "ISS")
@@ -198,6 +222,7 @@ def _montar_workbook_d3(d: dict[str, Any]) -> openpyxl.Workbook:
     ws_nfse.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
 
     _montar_aba_importacao(wb, d, linha_param_cat)
+    _montar_aba_vendas_simples(wb, d)
     return wb
 
 
@@ -369,6 +394,83 @@ def _montar_aba_importacao(
         },
     )
     ws_imp.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
+
+
+def _montar_aba_vendas_simples(wb: openpyxl.Workbook, d: dict[str, Any]) -> None:
+    ws_vs = wb.create_sheet("Vendas_Simples")
+    rv = _estilizar_cab_aba(
+        ws_vs,
+        "VENDAS: SIMPLES NACIONAL (ANEXO I) — MEMÓRIA DE CÁLCULO",
+        "LC 123/2006, Anexo I (Comércio) · alíquota efetiva = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12",
+        len(CABECALHO_VENDAS_SIMPLES),
+    )
+
+    _hdr(ws_vs, rv, CABECALHO_ANEXO_I, freezes=False)
+    rv += 1
+    anexo_ini = rv
+    prev_lim = 0
+    for idx, (lim_c, aliq_nom, pd_c) in enumerate(FAIXAS_ANEXO_I, start=1):
+        de_c = 0 if idx == 1 else prev_lim + 1
+        _cell(ws_vs, rv, 1, idx, TXT, "int", True)
+        _cell(ws_vs, rv, 2, _r(de_c), IN, "brl")
+        _cell(ws_vs, rv, 3, _r(lim_c), IN, "brl")
+        _cell(ws_vs, rv, 4, float(aliq_nom), IN, "pct")
+        _cell(ws_vs, rv, 5, _r(pd_c), IN, "brl")
+        prev_lim = lim_c
+        rv += 1
+    anexo_fim = rv - 1
+
+    rv += 1
+    _hdr(ws_vs, rv, CABECALHO_VENDAS_SIMPLES, freezes=False)
+    rv += 1
+    comp_ini = rv
+
+    vendas = d.get("vendas") or {}
+    competencias = vendas.get("competencias") or []
+    for c in competencias:
+        _cell(ws_vs, rv, 1, str(c.get("competencia") or "—"), TXT, "txt", True)
+        _cell(ws_vs, rv, 2, _r(c.get("receita_centavos")), IN, "brl")
+        _cell(ws_vs, rv, 3, _r(c.get("rbt12_centavos")), IN, "brl")
+        _cell(ws_vs, rv, 4, f"=INDEX($A${anexo_ini}:$A${anexo_fim},MATCH(C{rv},$B${anexo_ini}:$B${anexo_fim},1))", FX, "int")
+        _cell(ws_vs, rv, 5, f"=INDEX($D${anexo_ini}:$D${anexo_fim},MATCH(C{rv},$B${anexo_ini}:$B${anexo_fim},1))", FX, "pct")
+        _cell(ws_vs, rv, 6, f"=INDEX($E${anexo_ini}:$E${anexo_fim},MATCH(C{rv},$B${anexo_ini}:$B${anexo_fim},1))", FX, "brl")
+        _cell(ws_vs, rv, 7, f"=IF(C{rv}<=0,E{rv},(C{rv}*E{rv}-F{rv})/C{rv})", FX, "pct")
+        _cell(ws_vs, rv, 8, f"=ROUND(B{rv}*G{rv},2)", FX, "brl", True)
+
+        decl_c = c.get("das_declarado_centavos")
+        if decl_c is not None:
+            _cell(ws_vs, rv, 9, _r(decl_c), IN, "brl")
+            _cell(ws_vs, rv, 10, f"=H{rv}-I{rv}", FX, "brl")
+        else:
+            _cell(ws_vs, rv, 9, "—", TXT, "txt")
+            _cell(ws_vs, rv, 10, "—", TXT, "txt")
+
+        guia_c = c.get("das_guia_centavos")
+        if guia_c is not None:
+            _cell(ws_vs, rv, 11, _r(guia_c), IN, "brl")
+            _cell(ws_vs, rv, 12, f"=H{rv}-K{rv}", FX, "brl")
+        else:
+            _cell(ws_vs, rv, 11, "—", TXT, "txt")
+            _cell(ws_vs, rv, 12, "—", TXT, "txt")
+        rv += 1
+
+    if rv > comp_ini:
+        comp_fim = rv - 1
+        _cell(ws_vs, rv, 1, "Total", TXT, "txt", True)
+        _cell(ws_vs, rv, 2, f"=SUM(B{comp_ini}:B{comp_fim})", FX, "brl", True)
+        for col_traco in (3, 4, 5, 6, 7):
+            _cell(ws_vs, rv, col_traco, "—", TXT, "txt")
+        for col_idx, col_ltr in ((8, "H"), (9, "I"), (10, "J"), (11, "K"), (12, "L")):
+            _cell(ws_vs, rv, col_idx, f"=SUM({col_ltr}{comp_ini}:{col_ltr}{comp_fim})", FX, "brl", True)
+
+    _ajustar_impressao(
+        ws_vs,
+        {
+            1: 14, 2: 18, 3: 18, 4: 10, 5: 14, 6: 18,
+            7: 14, 8: 18, 9: 20, 10: 16, 11: 16, 12: 16,
+        },
+    )
+    ws_vs.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
 
 
 def gravar_xlsx_d3(d: dict[str, Any], caminho: Path) -> Path:

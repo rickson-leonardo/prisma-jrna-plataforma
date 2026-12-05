@@ -354,6 +354,114 @@
     </tbody>
   </table>
   <p class="fonte">Fonte: erp.parametro_legal (empresa_id IS NULL).</p>
+{% elif doc == 'd3_06_vendas' %}
+  {%- set v_comps = vendas.get('competencias') or [] -%}
+  {%- set v_tot = vendas.get('totais_simples') or {} -%}
+  {%- set v_mat = vendas.get('matriz_guias') or {} -%}
+  {%- set v_mcomps = v_mat.get('competencias') or [] -%}
+  {%- set v_mlinhas = v_mat.get('linhas') or [] -%}
+  {%- set v_mtots = v_mat.get('totais_por_comp') or {} -%}
+
+  <div class="caixa in">
+    <span class="rot">Nota operacional</span>
+    <p>{{ vendas.get('nota_meia_ponte') or 'Operação de Goiânia conduzida pela Meia Ponte (Carta dos Sócios, item 1–3); a questão societária e de regime é tratada no D4.' }}</p>
+  </div>
+
+  <h2>1. Simples Nacional (Anexo I) — Conferência PGDAS-D × Guia DAS</h2>
+  <p class="tt">Tabela 1 — Conferência mensal do Simples Nacional (Anexo I — Comércio)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Competência</th>
+        <th class="num">Receita bruta</th>
+        <th class="num">RBT12</th>
+        <th class="num">Faixa</th>
+        <th class="num">Alíq. efetiva</th>
+        <th class="num">DAS recalculado</th>
+        <th class="num">DAS PGDAS-D</th>
+        <th class="num">DAS guia</th>
+        <th class="num">Dif. declarado</th>
+        <th class="num">Dif. guia</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in v_comps %}
+        <tr>
+          <td class="mono"><strong>{{ c.competencia or '—' }}</strong></td>
+          <td class="num">{{ brl(c.receita_centavos) if c.receita_centavos is not none else '—' }}</td>
+          <td class="num">{{ brl(c.rbt12_centavos) if c.rbt12_centavos is not none else '—' }}</td>
+          <td class="num mono">{{ c.faixa if c.faixa is not none else '—' }}</td>
+          <td class="num mono">{{ pct(c.aliquota_efetiva_micro) if c.aliquota_efetiva_micro is not none else '—' }}</td>
+          <td class="num"><strong>{{ brl(c.das_recalculado_centavos) if c.das_recalculado_centavos is not none else '—' }}</strong></td>
+          <td class="num">{{ brl(c.das_declarado_centavos) if c.das_declarado_centavos is not none else '—' }}</td>
+          <td class="num">{{ brl(c.das_guia_centavos) if c.das_guia_centavos is not none else '—' }}</td>
+          <td class="num">{{ brl(c.dif_declarado) if c.dif_declarado is not none else '—' }}</td>
+          <td class="num">{{ brl(c.dif_guia) if c.dif_guia is not none else '—' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="10">—</td></tr>
+      {% endfor %}
+      {% if v_comps %}
+        <tr class="total">
+          <td>Total</td>
+          <td class="num">{{ brl(v_tot.receita_centavos) if v_tot.receita_centavos is not none else '—' }}</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num">{{ brl(v_tot.das_recalculado_centavos) if v_tot.das_recalculado_centavos is not none else '—' }}</td>
+          <td class="num">{{ brl(v_tot.das_declarado_centavos) if v_tot.das_declarado_centavos is not none else '—' }}</td>
+          <td class="num">{{ brl(v_tot.das_guia_centavos) if v_tot.das_guia_centavos is not none else '—' }}</td>
+          <td class="num">{{ brl(v_tot.dif_declarado) if v_tot.dif_declarado is not none else '—' }}</td>
+          <td class="num">{{ brl(v_tot.dif_guia) if v_tot.dif_guia is not none else '—' }}</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+  <p class="fonte">Memória: alíquota efetiva = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12 (LC 123/2006, art. 18, §1º-A). Fonte: erp.apuracao, erp.guia e motor_fiscal.conferir_das.</p>
+
+  <h2>2. ICMS-ST e Outras Guias (Inventário por Competência)</h2>
+  <p class="tt">Tabela 2 — Matriz guias × competência (DARE-GO ST, GNRE DF/MG/ES e DARF IPI)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Tipo de guia</th>
+        {% for comp in v_mcomps %}
+          <th class="num mono">{{ comp }}</th>
+        {% endfor %}
+        <th class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ln in v_mlinhas %}
+        <tr>
+          <td><strong>{{ rot(ln.tipo_guia, 'tipo_guia') }}</strong><br><span class="mono">{{ ln.tipo_guia }}</span></td>
+          {% for comp in v_mcomps %}
+            {%- set cel = ln.celulas.get(comp) if ln.celulas else none -%}
+            <td class="num">{% if cel %}{{ brl(cel.valor_total_centavos) }}<br><span class="mono">{{ cel.qtd }} guia(s)</span>{% else %}—{% endif %}</td>
+          {% endfor %}
+          <td class="num">{% if ln.total_qtd %}<strong>{{ brl(ln.total_centavos) }}</strong><br><span class="mono">{{ ln.total_qtd }} guia(s)</span>{% else %}—{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="{{ v_mcomps|length + 2 }}">—</td></tr>
+      {% endfor %}
+      {% if v_mlinhas %}
+        <tr class="total">
+          <td>Total geral</td>
+          {% for comp in v_mcomps %}
+            {%- set tc = v_mtots.get(comp) -%}
+            <td class="num">{% if tc and tc.qtd %}{{ brl(tc.valor_total_centavos) }}<br><span class="mono">{{ tc.qtd }} guia(s)</span>{% else %}—{% endif %}</td>
+          {% endfor %}
+          <td class="num">{% if v_mat.get('total_geral_qtd') %}<strong>{{ brl(v_mat.get('total_geral_centavos')) }}</strong><br><span class="mono">{{ v_mat.get('total_geral_qtd') }} guia(s)</span>{% else %}—{% endif %}</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: erp.guia (DARE_GO_ST, GNRE_DF, GNRE_MG, GNRE_ES, DARF_IPI — estabelecimento Meia Ponte).</p>
+
+  <div class="caixa at">
+    <span class="rot">Achado fiscal — premissa a homologar</span>
+    <p>{{ vendas.get('achado_ipi_st') or 'DARF de IPI fora do DAS e ICMS-ST para outras UFs: conferir inscrição de substituto nas UFs de destino e o tratamento do IPI do importador optante (premissa a homologar).' }}</p>
+  </div>
 {% elif doc == 'd3_08_auditoria_nfse' %}
   {%- set nfse_doc = nfse_aud.get('nfse') or {} -%}
   {%- set nfse_res = nfse_aud.get('resultado') or {} -%}

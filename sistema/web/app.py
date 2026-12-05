@@ -800,6 +800,14 @@ def create_app() -> Flask:
         return redirect(url_for("fiscal_importacao") + f"#param-fiscal-{par_id}")
 
     # -------------------------------------------------------------------------
+    # ESTACAO F6: DOSSIE 3 — VENDAS: SIMPLES NACIONAL (ANEXO I) E ICMS-ST
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/vendas")
+    def fiscal_vendas():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_vendas.html", **repo_d3.carregar_vendas())
+
+    # -------------------------------------------------------------------------
     # ESTACAO F8: DOSSIE 3 — AUDITORIA DA NFS-E (HORIZONTE x ENTE FEDERAL)
     # -------------------------------------------------------------------------
     @app.get("/fiscal/nfse")

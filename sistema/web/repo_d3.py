@@ -11,6 +11,7 @@ from sistema.web import repo
 
 EMPRESA_HORIZONTE_CHAVE = "emp:horizonte"
 EMPRESA_ROTA_SUL_D4_CHAVE = "emp:rota_sul_d4"
+EMPRESA_MEIA_PONTE_CHAVE = "emp:meia_ponte"
 DOC_NFSE_CHAVE = "nrm:df:d3:nfse_2026_000184"
 TIPOS_AUDITORIA_NFSE = ("papel_trabalho_nfse", "achado_nfse")
 SITUACOES_AUDITORIA_NFSE = ("aberto_cliente", "conforme")
@@ -864,3 +865,202 @@ def carregar_importacao() -> dict[str, Any]:
             guias = cur.fetchall()
 
     return _montar_importacao(emp_d3, dis_rows, adicoes_rows, parametros, guias)
+
+
+# -------------------------------------------------------------------------
+# ESTACAO F6: VENDAS — SIMPLES NACIONAL (ANEXO I) E ICMS-ST (MEIA PONTE)
+# -------------------------------------------------------------------------
+TIPOS_GUIA_VENDAS: tuple[str, ...] = (
+    "DARE_GO_ST",
+    "GNRE_DF",
+    "GNRE_MG",
+    "GNRE_ES",
+    "DARF_IPI",
+)
+NOTA_MEIA_PONTE = (
+    "Operação de Goiânia conduzida pela Meia Ponte (Carta dos Sócios, item 1–3); "
+    "a questão societária e de regime é tratada no D4."
+)
+ACHADO_IPI_ST_VENDAS = (
+    "DARF de IPI fora do DAS e ICMS-ST para outras UFs: conferir inscrição de substituto "
+    "nas UFs de destino e o tratamento do IPI do importador optante (premissa a homologar)."
+)
+
+
+def _meia_ponte_id(cur: Any) -> int:
+    cur.execute("SELECT id FROM erp.empresa WHERE chave = %s", (EMPRESA_MEIA_PONTE_CHAVE,))
+    row = cur.fetchone()
+    if not row:
+        raise RuntimeError(f"Empresa {EMPRESA_MEIA_PONTE_CHAVE} não encontrada.")
+    return int(row["id"])
+
+
+def _chave_competencia(comp: Any) -> tuple[int, int, str]:
+    txt = str(comp or "").strip()
+    if len(txt) == 7 and txt[2] == "/" and txt[:2].isdigit() and txt[3:7].isdigit():
+        return (int(txt[3:7]), int(txt[:2]), txt)
+    if len(txt) == 7 and txt[4] == "-" and txt[:4].isdigit() and txt[5:7].isdigit():
+        return (int(txt[:4]), int(txt[5:7]), txt)
+    return (9999, 99, txt)
+
+
+def _montar_vendas(
+    emp_d3: Mapping[str, Any],
+    apuracoes_rows: Sequence[Mapping[str, Any]],
+    guias_das_rows: Sequence[Mapping[str, Any]],
+    guias_outras_rows: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Monta a Estacao F6 (conferencia PGDAS-D x DAS + matriz ICMS-ST/IPI) sem acesso ao banco."""
+    das_por_comp: dict[str, int] = {}
+    for g in guias_das_rows or []:
+        comp = str(g.get("competencia") or "").strip()
+        if not comp:
+            continue
+        raw_v = g.get("valor_total_centavos")
+        if raw_v is None:
+            raw_v = g.get("valor_principal_centavos")
+        if raw_v is not None:
+            das_por_comp[comp] = das_por_comp.get(comp, 0) + int(raw_v)
+
+    apuracoes_ord = sorted(
+        (dict(r) for r in (apuracoes_rows or [])),
+        key=lambda r: _chave_competencia(r.get("competencia")),
+    )
+    entradas_das: list[dict[str, Any]] = []
+    for ap in apuracoes_ord:
+        comp = str(ap.get("competencia") or "").strip()
+        entradas_das.append({
+            "competencia": comp,
+            "receita_centavos": int(ap.get("receita_bruta_centavos") or 0),
+            "rbt12_centavos": int(ap.get("rbt12_centavos") or 0),
+            "das_declarado_centavos": (
+                int(ap["tributo_apurado_centavos"])
+                if ap.get("tributo_apurado_centavos") is not None
+                else None
+            ),
+            "das_guia_centavos": das_por_comp.get(comp),
+            "doc_ref": ap.get("doc_ref") or "",
+        })
+
+    competencias = motor_fiscal.conferir_das(entradas_das)
+    com_decl = [c for c in competencias if c["das_declarado_centavos"] is not None]
+    com_guia = [c for c in competencias if c["das_guia_centavos"] is not None]
+    totais_simples = {
+        "receita_centavos": sum(c["receita_centavos"] for c in competencias),
+        "das_recalculado_centavos": sum(c["das_recalculado_centavos"] for c in competencias),
+        "das_declarado_centavos": sum(int(c["das_declarado_centavos"]) for c in com_decl) if com_decl else None,
+        "dif_declarado": sum(int(c["dif_declarado"]) for c in com_decl) if com_decl else None,
+        "das_guia_centavos": sum(int(c["das_guia_centavos"]) for c in com_guia) if com_guia else None,
+        "dif_guia": sum(int(c["dif_guia"]) for c in com_guia) if com_guia else None,
+    }
+
+    agreg: dict[tuple[str, str], dict[str, int]] = {}
+    comps_set: set[str] = {c["competencia"] for c in competencias if c["competencia"]}
+    for g in guias_outras_rows or []:
+        tipo = str(g.get("tipo_guia") or "").strip()
+        comp = str(g.get("competencia") or "").strip()
+        if tipo not in TIPOS_GUIA_VENDAS or not comp:
+            continue
+        comps_set.add(comp)
+        qtd = int(g.get("qtd") if g.get("qtd") is not None else 1)
+        val = int(g.get("valor_total_centavos") or 0)
+        slot = agreg.setdefault((tipo, comp), {"qtd": 0, "valor_total_centavos": 0})
+        slot["qtd"] += qtd
+        slot["valor_total_centavos"] += val
+
+    comps_matriz = sorted(comps_set, key=_chave_competencia)
+    linhas_matriz: list[dict[str, Any]] = []
+    totais_por_comp: dict[str, dict[str, int]] = {
+        comp: {"qtd": 0, "valor_total_centavos": 0} for comp in comps_matriz
+    }
+    total_geral_qtd = 0
+    total_geral_centavos = 0
+
+    for tipo in TIPOS_GUIA_VENDAS:
+        celulas: dict[str, dict[str, int] | None] = {}
+        row_qtd = 0
+        row_val = 0
+        for comp in comps_matriz:
+            slot = agreg.get((tipo, comp))
+            if slot and slot["qtd"] > 0:
+                celulas[comp] = {"qtd": slot["qtd"], "valor_total_centavos": slot["valor_total_centavos"]}
+                row_qtd += slot["qtd"]
+                row_val += slot["valor_total_centavos"]
+                totais_por_comp[comp]["qtd"] += slot["qtd"]
+                totais_por_comp[comp]["valor_total_centavos"] += slot["valor_total_centavos"]
+            else:
+                celulas[comp] = None
+        total_geral_qtd += row_qtd
+        total_geral_centavos += row_val
+        linhas_matriz.append({
+            "tipo_guia": tipo,
+            "celulas": celulas,
+            "total_qtd": row_qtd,
+            "total_centavos": row_val,
+        })
+
+    return {
+        "empresa": dict(emp_d3),
+        "competencias": competencias,
+        "totais_simples": totais_simples,
+        "matriz_guias": {
+            "competencias": comps_matriz,
+            "linhas": linhas_matriz,
+            "totais_por_comp": totais_por_comp,
+            "total_geral_qtd": total_geral_qtd,
+            "total_geral_centavos": total_geral_centavos,
+        },
+        "nota_meia_ponte": NOTA_MEIA_PONTE,
+        "achado_ipi_st": ACHADO_IPI_ST_VENDAS,
+    }
+
+
+def carregar_vendas() -> dict[str, Any]:
+    """Carrega apuracoes PGDAS-D, guias DAS e guias ST/IPI da Meia Ponte para a Estacao F6."""
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        with conn.cursor() as cur:
+            meia_ponte_id = _meia_ponte_id(cur)
+
+            cur.execute(
+                """
+                SELECT id, chave, competencia, receita_bruta_centavos, rbt12_centavos,
+                       tributo_apurado_centavos, doc_ref
+                FROM erp.apuracao
+                WHERE empresa_id = %s AND tipo_apuracao = 'PGDAS_D'
+                ORDER BY id
+                """,
+                (meia_ponte_id,),
+            )
+            apuracoes_rows = cur.fetchall()
+
+            cur.execute(
+                """
+                SELECT g.id, g.chave, g.tipo_guia, g.competencia, g.data_vencimento,
+                       g.valor_principal_centavos, g.valor_total_centavos, g.uf, g.doc_ref
+                FROM erp.guia g
+                JOIN erp.estabelecimento es ON es.id = g.estabelecimento_id
+                WHERE es.empresa_id = %s AND g.tipo_guia = 'DAS'
+                ORDER BY g.data_vencimento, g.id
+                """,
+                (meia_ponte_id,),
+            )
+            guias_das_rows = cur.fetchall()
+
+            cur.execute(
+                """
+                SELECT g.tipo_guia, g.competencia,
+                       COUNT(*) AS qtd,
+                       COALESCE(SUM(g.valor_total_centavos), 0) AS valor_total_centavos
+                FROM erp.guia g
+                JOIN erp.estabelecimento es ON es.id = g.estabelecimento_id
+                WHERE es.empresa_id = %s
+                  AND g.tipo_guia IN ('DARE_GO_ST', 'GNRE_DF', 'GNRE_MG', 'GNRE_ES', 'DARF_IPI')
+                GROUP BY g.tipo_guia, g.competencia
+                ORDER BY g.tipo_guia, g.competencia
+                """,
+                (meia_ponte_id,),
+            )
+            guias_outras_rows = cur.fetchall()
+
+    return _montar_vendas(emp_d3, apuracoes_rows, guias_das_rows, guias_outras_rows)

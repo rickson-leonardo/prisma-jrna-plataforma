@@ -23,6 +23,15 @@ from psycopg2.extras import execute_values
 from sistema.pg.db import conectar_pg
 
 # Tabelas oficiais Simples Nacional (LC 123/2006) — (limite_superior_centavos, aliquota_nominal, parcela_deduzir_centavos)
+FAIXAS_ANEXO_I: tuple[tuple[int, Decimal, int], ...] = (
+    (18_000_000, Decimal("0.040"), 0),
+    (36_000_000, Decimal("0.073"), 594_000),
+    (72_000_000, Decimal("0.095"), 1_386_000),
+    (180_000_000, Decimal("0.107"), 2_250_000),
+    (360_000_000, Decimal("0.143"), 8_730_000),
+    (480_000_000, Decimal("0.190"), 37_800_000),
+)
+
 FAIXAS_ANEXO_III: tuple[tuple[int, Decimal, int], ...] = (
     (18_000_000, Decimal("0.060"), 0),
     (36_000_000, Decimal("0.112"), 936_000),
@@ -74,7 +83,12 @@ def _r_micro(val: Decimal) -> int:
 
 def aliquota_efetiva_simples(rbt12_centavos: int, anexo: str) -> Decimal:
     """Calcula a aliquota efetiva progressiva da LC 123/2006 para RBT12 em centavos."""
-    tabela = FAIXAS_ANEXO_III if anexo == "Anexo_III" else FAIXAS_ANEXO_V
+    if anexo == "Anexo_I":
+        tabela = FAIXAS_ANEXO_I
+    elif anexo == "Anexo_III":
+        tabela = FAIXAS_ANEXO_III
+    else:
+        tabela = FAIXAS_ANEXO_V
     rbt = max(0, int(rbt12_centavos))
     if rbt <= tabela[0][0]:
         return tabela[0][1]

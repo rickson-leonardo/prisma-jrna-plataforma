@@ -10,6 +10,8 @@ from __future__ import annotations
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Mapping, Sequence
 
+from sistema.erp.motor_contabil import FAIXAS_ANEXO_I, aliquota_efetiva_simples
+
 _UM = Decimal("1")
 _ESCALA_MICRO = Decimal("1000000")
 
@@ -401,3 +403,50 @@ def conferir_di(
         },
         "ausentes": ausentes,
     }
+
+
+def _faixa_anexo_i(rbt12_centavos: int) -> int:
+    rbt = max(0, int(rbt12_centavos))
+    for idx, (limite, _, _) in enumerate(FAIXAS_ANEXO_I, start=1):
+        if rbt <= limite:
+            return idx
+    return len(FAIXAS_ANEXO_I)
+
+
+def conferir_das(competencias: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Recalcula o DAS pelo Anexo I (LC 123/2006) e confronta com PGDAS-D e guia DAS.
+
+    # ponytail: segregação de ST/monofásico entra como premissa em versão futura;
+    # esta versão aplica a alíquota efetiva integral do Anexo I sobre a receita da competência.
+    """
+    resultado: list[dict[str, Any]] = []
+    for item in competencias or []:
+        receita = int(item.get("receita_centavos") or 0)
+        rbt12 = int(item.get("rbt12_centavos") or 0)
+        das_decl_raw = item.get("das_declarado_centavos")
+        das_decl = int(das_decl_raw) if das_decl_raw is not None else None
+        das_guia_raw = item.get("das_guia_centavos")
+        das_guia = int(das_guia_raw) if das_guia_raw is not None else None
+
+        faixa = _faixa_anexo_i(rbt12)
+        aliq_dec = aliquota_efetiva_simples(rbt12, "Anexo_I")
+        aliq_micro = int((aliq_dec * _ESCALA_MICRO).quantize(_UM, rounding=ROUND_HALF_UP))
+        das_recalc = int((Decimal(receita) * aliq_dec).quantize(_UM, rounding=ROUND_HALF_UP))
+        dif_decl = (das_recalc - das_decl) if das_decl is not None else None
+        dif_guia = (das_recalc - das_guia) if das_guia is not None else None
+
+        linha = dict(item)
+        linha.update({
+            "competencia": str(item.get("competencia") or ""),
+            "receita_centavos": receita,
+            "rbt12_centavos": rbt12,
+            "das_declarado_centavos": das_decl,
+            "das_guia_centavos": das_guia,
+            "faixa": faixa,
+            "aliquota_efetiva_micro": aliq_micro,
+            "das_recalculado_centavos": das_recalc,
+            "dif_declarado": dif_decl,
+            "dif_guia": dif_guia,
+        })
+        resultado.append(linha)
+    return resultado

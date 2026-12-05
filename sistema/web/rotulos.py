@@ -32,7 +32,7 @@ ROTULOS: dict[str, dict[str, str]] = {
         "Lucro_Presumido": "Lucro Presumido",
         "Lucro_Real": "Lucro Real",
     },
-    "anexo": {"Anexo_III": "Anexo III", "Anexo_V": "Anexo V"},
+    "anexo": {"Anexo_I": "Anexo I", "Anexo_III": "Anexo III", "Anexo_V": "Anexo V"},
     "raia": {
         "socias": "Sócias / requerentes",
         "escritorio_contabil": "Escritório / contadora RT",
@@ -307,6 +307,15 @@ ROTULOS: dict[str, dict[str, str]] = {
         "ok": "Conferido",
         "pendente": "Pendente",
         "nao_aplicavel": "Não se aplica",
+    },
+    "tipo_guia": {
+        "DAS": "DAS — Simples Nacional",
+        "DARE_GO_ST": "DARE-GO — ICMS-ST",
+        "DARE_GO_ICMS_IMP": "DARE-GO — ICMS-Importação",
+        "GNRE_DF": "GNRE — ICMS-ST (DF)",
+        "GNRE_MG": "GNRE — ICMS-ST (MG)",
+        "GNRE_ES": "GNRE — ICMS-ST (ES)",
+        "DARF_IPI": "DARF — IPI",
     },
 }
 
