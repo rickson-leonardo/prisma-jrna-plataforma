@@ -43,6 +43,84 @@
     </table>
     <p class="fonte">Fonte: auditoria.vw_pendencias_quarentena (dossie = 'D3').</p>
   {% endif %}
+{% elif doc == 'd3_03_produtos_ti' %}
+  {%- set prods_ativos = produtos_f3|rejectattr('status_validacao', 'equalto', 'acervo_referencia')|list -%}
+
+  <h2>1. Ficha do Produto (Dados Fixos)</h2>
+  {% for p in prods_ativos %}
+    <p class="tt">Ficha {{ loop.index }} — {{ p.codigo_interno or '—' }}: {{ p.descricao or '—' }} {{ m.badge(p.status_validacao) if p.status_validacao }}</p>
+    <table class="ficha keep">
+      <tbody>
+        <tr><td>Código interno</td><td class="mono">{{ p.codigo_interno or '—' }}</td></tr>
+        <tr><td>Descrição comercial</td><td>{{ p.descricao or '—' }}</td></tr>
+        <tr><td>Descrição técnica</td><td>{{ p.descricao_tecnica or '—' }}</td></tr>
+        <tr><td>NCM</td><td class="mono">{{ p.ncm or '—' }}</td></tr>
+        <tr><td>CEST</td><td class="mono">{{ p.cest or '—' }}</td></tr>
+        <tr><td>Unidade</td><td class="mono">{{ p.unidade or '—' }}</td></tr>
+        <tr><td>GTIN / EAN</td><td class="mono">{{ p.gtin or '—' }}</td></tr>
+        <tr><td>Origem da mercadoria</td><td>{{ rot(p.origem_mercadoria, 'origem_mercadoria') if p.origem_mercadoria is not none else '—' }}</td></tr>
+        <tr><td>Fonte normativa</td><td>{{ p.fonte_normativa or '—' }}</td></tr>
+        <tr><td>Vigente desde</td><td class="mono">{{ fmt_data(p.vigente_de) }}</td></tr>
+        <tr><td>Responsável / Aprovador</td><td>{{ p.responsavel_cadastro or '—' }} / {{ p.aprovador_cadastro or '—' }}</td></tr>
+        {% if p.apontamento_auditoria %}
+          <tr><td>Apontamento de auditoria</td><td>{{ p.apontamento_auditoria }}</td></tr>
+        {% endif %}
+        {% if p.justificativa_contadora %}
+          <tr><td>Justificativa técnica</td><td>{{ p.justificativa_contadora }}</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>—</p>
+  {% endfor %}
+  <p class="fonte">Fonte: erp.produto (produtos em revisão fiscal; demais itens mantidos em acervo de referência).</p>
+
+  <h2>2. Chamado de TI — Códigos Fiscais por Operação</h2>
+  <p><strong>Legenda:</strong> Fixo = ficha do produto · Varia por operação = quadro abaixo · Em pesquisa = pendente de revisão.</p>
+  {% for pid, grupo in regras_f3|groupby('produto_id') %}
+    {%- set prod = (produtos_f3|selectattr('id', 'equalto', pid)|list|first) -%}
+    <p class="tt">Tabela {{ loop.index }} — Operações de {{ prod.codigo_interno if prod else grupo[0].codigo_interno }} ({{ prod.descricao if prod else '—' }})</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Operação</th>
+          <th>UF orig→dest</th>
+          <th>CFOP</th>
+          <th>CSOSN</th>
+          <th>CST PIS/Cofins</th>
+          <th>CST IPI</th>
+          <th>ST</th>
+          <th>cBenef</th>
+          <th>Observação ao TI</th>
+          <th>Fonte / Consulta</th>
+          <th>Situação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in grupo %}
+          <tr>
+            <td><span class="mono"><strong>{{ r.codigo_operacao or '—' }}</strong></span><br>{{ r.nome_operacao or '—' }}</td>
+            <td class="mono">{{ r.uf_origem or '—' }} → {{ r.uf_destino or '—' }}</td>
+            <td class="mono"><strong>{{ r.cfop or '—' }}</strong></td>
+            <td class="mono">{{ r.csosn or '—' }}</td>
+            <td class="mono">{{ r.cst_pis_cofins or '—' }}</td>
+            <td class="mono">{{ r.cst_ipi or '—' }}</td>
+            <td>{{ 'Sim' if r.sujeito_st else 'Não' }}</td>
+            <td class="mono">{{ r.cbenef or '—' }}</td>
+            <td>{{ r.observacao_ti or '—' }}</td>
+            <td>{{ r.fonte_normativa or '—' }}{% if r.link_oficial %}<br><span class="mono url">{{ r.link_oficial }}</span>{% endif %}{% if r.data_consulta %}<br><span class="mono">{{ fmt_data(r.data_consulta) }}</span>{% endif %}</td>
+            <td>{% if r.status_validacao %}{{ m.badge(r.status_validacao) }}{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <table>
+      <thead><tr><th>Operação</th><th>CFOP</th><th>Situação</th></tr></thead>
+      <tbody><tr><td colspan="3">—</td></tr></tbody>
+    </table>
+  {% endfor %}
+  <p class="fonte">Fonte: erp.regra_operacao (alíquotas centralizadas em erp.parametro_legal).</p>
 {% elif doc == 'd3_08_auditoria_nfse' %}
   {%- set nfse_doc = nfse_aud.get('nfse') or {} -%}
   {%- set nfse_res = nfse_aud.get('resultado') or {} -%}

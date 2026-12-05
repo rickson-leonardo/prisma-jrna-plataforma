@@ -33,6 +33,14 @@ DOCUMENTOS: dict[str, dict[str, Any]] = {
         "just": False,
         "dossie_label": "Dossiê 3",
     },
+    "d3_03_produtos_ti": {
+        "arquivo": "03_Ficha_Produto_Chamado_TI.pdf",
+        "nn": "03",
+        "curto": "Produtos e chamado de TI",
+        "titulo": "Ficha do produto e resposta ao chamado de TI",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
     "d3_08_auditoria_nfse": {
         "arquivo": "08_Auditoria_NFSe_Horizonte.pdf",
         "nn": "08",
@@ -95,6 +103,7 @@ def carregar_dados_dossie3() -> dict[str, Any]:
         "secoes": secoes,
         "quarentena": quarentena,
         "parametros_fiscais": parametros_fiscais,
+        "produtos_ti": repo_d3.carregar_produtos_fiscal(),
         "nfse": repo_d3.carregar_auditoria_nfse(),
         "pendencias_total": sum(int(q["pendentes"]) + int(q["inconsistencias"]) for q in quarentena),
     }
@@ -139,6 +148,13 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
     secoes_doc = (d.get("secoes") or {}).get(doc, [])
     quarentena = d.get("quarentena") or []
     nfse_aud = d.get("nfse") or {}
+    produtos_ti = d.get("produtos_ti") or {}
+    produtos_f3 = produtos_ti.get("produtos") if isinstance(produtos_ti, dict) else None
+    if produtos_f3 is None:
+        produtos_f3 = d.get("produtos") or []
+    regras_f3 = produtos_ti.get("regras") if isinstance(produtos_ti, dict) else None
+    if regras_f3 is None:
+        regras_f3 = d.get("regras") or []
     pendencias_total = d.get("pendencias_total")
     if pendencias_total is None:
         pendencias_total = sum(int(q.get("pendentes") or 0) + int(q.get("inconsistencias") or 0) for q in quarentena)
@@ -146,7 +162,10 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         pend_doc = pendencias_total
     else:
         regs_doc = list(secoes_doc)
-        if doc == "d3_08_auditoria_nfse":
+        if doc == "d3_03_produtos_ti":
+            regs_doc.extend(p for p in produtos_f3 if p.get("status_validacao") != "acervo_referencia")
+            regs_doc.extend(regras_f3)
+        elif doc == "d3_08_auditoria_nfse":
             for chave in ("parametros", "papel_trabalho", "achados", "premissas"):
                 regs_doc.extend(nfse_aud.get(chave) or [])
         pend_doc = sum(
@@ -170,6 +189,8 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         secoes=secoes_doc,
         documentos_d3=[{"doc": k, **v} for k, v in DOCUMENTOS.items()],
         quarentena=quarentena,
+        produtos_f3=produtos_f3,
+        regras_f3=regras_f3,
         nfse_aud=nfse_aud,
         fmt_data=_fmt_data,
         md=texto.md_html,

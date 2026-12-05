@@ -727,6 +727,45 @@ def create_app() -> Flask:
         return redirect(url_for("folha") + f"#aud-{aud_id}")
 
     # -------------------------------------------------------------------------
+    # ESTACAO F3: DOSSIE 3 — PRODUTOS (DADOS FIXOS) E CHAMADO DE TI
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/produtos")
+    def fiscal_produtos():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_produtos.html", **repo_d3.carregar_produtos_fiscal())
+
+    @app.post("/fiscal/produtos/<int:produto_id>/salvar")
+    def post_fiscal_produto_salvar(produto_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_produto_fiscal(produto_id, f)
+        flash(_msg("Dados fiscais do produto atualizados.", f), "ok")
+        return redirect(url_for("fiscal_produtos") + f"#produto-{produto_id}")
+
+    @app.post("/fiscal/produtos/regra/nova")
+    def post_fiscal_regra_nova():
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        rid = repo_d3.salvar_regra_operacao(None, f)
+        flash(_msg("Regra de operação incluída no chamado de TI.", f), "ok")
+        return redirect(url_for("fiscal_produtos") + f"#regra-{rid}")
+
+    @app.post("/fiscal/produtos/regra/<int:regra_id>/salvar")
+    def post_fiscal_regra_salvar(regra_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_regra_operacao(regra_id, f)
+        flash(_msg("Regra de operação atualizada.", f), "ok")
+        return redirect(url_for("fiscal_produtos") + f"#regra-{regra_id}")
+
+    @app.post("/fiscal/produtos/regra/<int:regra_id>/excluir")
+    def post_fiscal_regra_excluir(regra_id: int):
+        session["dossie_ativo"] = "D3"
+        repo_d3.excluir_regra_operacao(regra_id)
+        flash("Regra de operação removida.", "info")
+        return redirect(url_for("fiscal_produtos") + "#chamado-ti")
+
+    # -------------------------------------------------------------------------
     # ESTACAO F8: DOSSIE 3 — AUDITORIA DA NFS-E (HORIZONTE x ENTE FEDERAL)
     # -------------------------------------------------------------------------
     @app.get("/fiscal/nfse")

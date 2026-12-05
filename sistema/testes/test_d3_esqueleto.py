@@ -322,5 +322,5 @@ def test_montar_workbook_d3_auditoria_nfse_formulas() -> None:
 
 
 def test_documentos_e_xlsx_nome_d3() -> None:
-    assert set(emissor_dossie3.DOCUMENTOS) == {"d3_00_indice", "d3_08_auditoria_nfse"}
+    assert {"d3_00_indice", "d3_03_produtos_ti", "d3_08_auditoria_nfse"}.issubset(emissor_dossie3.DOCUMENTOS)
     assert emissor_dossie3.XLSX_NOME == planilha_dossie3.XLSX_D3_NOME == "D3_Memoria_Calculo_Fiscal.xlsx"

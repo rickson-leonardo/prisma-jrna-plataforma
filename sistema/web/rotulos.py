@@ -282,6 +282,17 @@ ROTULOS: dict[str, dict[str, str]] = {
     },
     "risco_tipo": {"formal": "Formal", "material": "Material"},
     "risco_nivel": {"baixo": "Baixo", "medio": "Médio", "alto": "Alto", "critico": "Crítico"},
+    "origem_mercadoria": {
+        "0": "0 — Nacional",
+        "1": "1 — Estrangeira – importação direta",
+        "2": "2 — Estrangeira – adquirida no mercado interno",
+        "3": "3 — Nacional, conteúdo de importação > 40% e ≤ 70%",
+        "4": "4 — Nacional, processos produtivos básicos",
+        "5": "5 — Nacional, conteúdo de importação ≤ 40%",
+        "6": "6 — Estrangeira – importação direta, sem similar nacional (CAMEX)",
+        "7": "7 — Estrangeira – mercado interno, sem similar nacional (CAMEX)",
+        "8": "8 — Nacional, conteúdo de importação > 70%",
+    },
 }
 
 # Status -> classe visual DMA v3 (ok / at / cr / in)

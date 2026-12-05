@@ -1,4 +1,4 @@
-"""Repositorio PostgreSQL da Estacao F8 do Dossie 3 (Auditoria da NFS-e)."""
+"""Repositorio PostgreSQL das Estacoes do Dossie 3 (Setor Fiscal — Rota Sul / Horizonte)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,14 @@ DOC_NFSE_CHAVE = "nrm:df:d3:nfse_2026_000184"
 TIPOS_AUDITORIA_NFSE = ("papel_trabalho_nfse", "achado_nfse")
 SITUACOES_AUDITORIA_NFSE = ("aberto_cliente", "conforme")
 _STATUS_VALIDACAO = ("pendente_revisao", "alerta_inconsistencia", "homologado_contadora")
+_STATUS_VALIDACAO_PRODUTO = ("acervo_referencia", *_STATUS_VALIDACAO)
+ORIGENS_MERCADORIA = ("0", "1", "2", "3", "4", "5", "6", "7", "8")
 _TRIBUTOS_FEDERAIS = ("IRRF", "CSLL", "PIS", "COFINS")
+
+
+def _validar_homologacao(status_validacao: str, justificativa: str | None) -> None:
+    if status_validacao == "homologado_contadora" and not (justificativa or "").strip():
+        raise ValueError("Para homologar, registre a justificativa técnica da contadora (campo obrigatório).")
 
 
 def _horizonte_id(cur: Any) -> int:
@@ -293,4 +300,219 @@ def salvar_parametro_fiscal(par_id: int, form: Mapping[str, Any]) -> None:
             )
             if cur.rowcount == 0:
                 raise ValueError("Parâmetro fiscal global não encontrado.")
+        conn.commit()
+
+
+# -------------------------------------------------------------------------
+# ESTACAO F3: PRODUTOS (DADOS FIXOS) E CHAMADO DE TI (REGRAS POR OPERACAO)
+# -------------------------------------------------------------------------
+def carregar_produtos_fiscal() -> dict[str, Any]:
+    """Carrega produtos (em revisao primeiro) e regras de operacao da empresa D3."""
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        emp_d3_id = int(emp_d3["id"])
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT * FROM erp.produto
+                ORDER BY (status_validacao = 'acervo_referencia'), id
+                """
+            )
+            produtos = cur.fetchall()
+
+            cur.execute(
+                """
+                SELECT ro.*, p.codigo_interno
+                FROM erp.regra_operacao ro
+                JOIN erp.produto p ON p.id = ro.produto_id
+                WHERE ro.empresa_id = %s
+                ORDER BY ro.produto_id, ro.ordem, ro.id
+                """,
+                (emp_d3_id,),
+            )
+            regras = cur.fetchall()
+
+    return {
+        "empresa": emp_d3,
+        "produtos": produtos,
+        "regras": regras,
+    }
+
+
+def salvar_produto_fiscal(produto_id: int, form: Mapping[str, Any]) -> None:
+    """Atualiza dados fiscais fixos e governanca em erp.produto (sem alterar origem_registro/chave)."""
+    orig_raw = (form.get("origem_mercadoria") or "").strip()
+    origem_mercadoria = orig_raw or None
+    if origem_mercadoria is not None and origem_mercadoria not in ORIGENS_MERCADORIA:
+        raise ValueError("Origem da mercadoria inválida (informe um código de 0 a 8 ou deixe vazio).")
+
+    status_validacao = (form.get("status_validacao") or "pendente_revisao").strip()
+    if status_validacao not in _STATUS_VALIDACAO_PRODUTO:
+        raise ValueError("Situação na quarentena inválida.")
+
+    justificativa = (form.get("justificativa_contadora") or "").strip() or None
+    _validar_homologacao(status_validacao, justificativa)
+
+    descricao_tecnica = (form.get("descricao_tecnica") or "").strip() or None
+    ncm = (form.get("ncm") or "").strip() or None
+    cest = (form.get("cest") or "").strip() or None
+    unidade = (form.get("unidade") or "").strip() or None
+    gtin = (form.get("gtin") or "").strip() or None
+    fonte_normativa = (form.get("fonte_normativa") or "").strip() or None
+    vigente_de = (form.get("vigente_de") or "").strip() or None
+    responsavel = (form.get("responsavel_cadastro") or "").strip() or None
+    aprovador = (form.get("aprovador_cadastro") or "").strip() or None
+
+    with conectar_pg() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE erp.produto
+                SET descricao_tecnica = %s, ncm = %s, cest = %s, unidade = %s, gtin = %s,
+                    origem_mercadoria = %s, fonte_normativa = %s, vigente_de = %s,
+                    responsavel_cadastro = %s, aprovador_cadastro = %s,
+                    status_validacao = %s, justificativa_contadora = %s
+                WHERE id = %s
+                """,
+                (
+                    descricao_tecnica, ncm, cest, unidade, gtin,
+                    origem_mercadoria, fonte_normativa, vigente_de,
+                    responsavel, aprovador,
+                    status_validacao, justificativa,
+                    produto_id,
+                ),
+            )
+            if cur.rowcount == 0:
+                raise ValueError("Produto não encontrado.")
+        conn.commit()
+
+
+def salvar_regra_operacao(regra_id: int | None, form: Mapping[str, Any]) -> int:
+    """Inclui ou atualiza regra fiscal de operacao (apenas codigos; aliquotas ficam em erp.parametro_legal)."""
+    # ponytail: regra_operacao liga produto x operacao aos codigos (CFOP/CSOSN/CST/cBenef/sujeito_st); percentuais vem sempre de erp.parametro_legal.
+    # ponytail: modelo exclusivo para Simples Nacional (CSOSN); se a empresa migrar para Lucro Presumido/Real no D4, adicionar coluna cst_icms nullable.
+    produto_id = repo.parse_int_br(form.get("produto_id"), 0)
+    if produto_id <= 0:
+        raise ValueError("Selecione o produto da regra de operação.")
+
+    codigo_operacao = (form.get("codigo_operacao") or "").strip().upper()
+    if not codigo_operacao:
+        raise ValueError("Informe o código da operação.")
+
+    nome_operacao = (form.get("nome_operacao") or "").strip()
+    if not nome_operacao:
+        raise ValueError("Informe o nome da operação.")
+
+    uf_origem = (form.get("uf_origem") or "").strip().upper()
+    if not uf_origem:
+        raise ValueError("Informe a UF de origem.")
+
+    uf_destino = (form.get("uf_destino") or "").strip().upper()
+    if not uf_destino:
+        raise ValueError("Informe a UF de destino.")
+
+    cfop = (form.get("cfop") or "").strip()
+    if not cfop:
+        raise ValueError("Informe o CFOP da operação.")
+
+    ordem_raw = (form.get("ordem") or "").strip()
+    ordem_val: int | None = None
+    if ordem_raw:
+        ordem_val = repo.parse_int_br(ordem_raw, 0)
+        if ordem_val < 1:
+            raise ValueError("A ordem da regra deve ser maior ou igual a 1.")
+
+    status_validacao = (form.get("status_validacao") or "pendente_revisao").strip()
+    if status_validacao not in _STATUS_VALIDACAO:
+        raise ValueError("Situação na quarentena inválida.")
+
+    justificativa = (form.get("justificativa_contadora") or "").strip() or None
+    _validar_homologacao(status_validacao, justificativa)
+
+    csosn = (form.get("csosn") or "").strip() or None
+    cst_pis_cofins = (form.get("cst_pis_cofins") or "").strip() or None
+    cst_ipi = (form.get("cst_ipi") or "").strip() or None
+    raw_st = form.get("sujeito_st")
+    sujeito_st = raw_st is True or str(raw_st or "").strip().lower() in ("on", "1", "true", "sim")
+    cbenef = (form.get("cbenef") or "").strip() or None
+    observacao_ti = (form.get("observacao_ti") or "").strip()
+    fonte_normativa = (form.get("fonte_normativa") or "").strip()
+    link_oficial = (form.get("link_oficial") or "").strip() or None
+    data_consulta = (form.get("data_consulta") or "").strip() or None
+
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        emp_d3_id = int(emp_d3["id"])
+        with conn.cursor() as cur:
+            if regra_id is None:
+                if ordem_val is None:
+                    cur.execute(
+                        """
+                        SELECT COALESCE(MAX(ordem), 0) + 1 AS prox
+                        FROM erp.regra_operacao
+                        WHERE empresa_id = %s AND produto_id = %s
+                        """,
+                        (emp_d3_id, produto_id),
+                    )
+                    ordem_val = int(cur.fetchone()["prox"])
+                chave = f"regra:d3:p{produto_id}:{repo._slug(codigo_operacao)}"
+                cur.execute(
+                    """
+                    INSERT INTO erp.regra_operacao
+                        (chave, empresa_id, produto_id, ordem, codigo_operacao, nome_operacao,
+                         uf_origem, uf_destino, cfop, csosn, cst_pis_cofins, cst_ipi,
+                         sujeito_st, cbenef, observacao_ti, fonte_normativa, link_oficial, data_consulta,
+                         origem_registro, status_validacao, justificativa_contadora)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'usuario', %s, %s)
+                    RETURNING id
+                    """,
+                    (
+                        chave, emp_d3_id, produto_id, ordem_val, codigo_operacao, nome_operacao,
+                        uf_origem, uf_destino, cfop, csosn, cst_pis_cofins, cst_ipi,
+                        sujeito_st, cbenef, observacao_ti, fonte_normativa, link_oficial, data_consulta,
+                        status_validacao, justificativa,
+                    ),
+                )
+                novo_id = int(cur.fetchone()["id"])
+            else:
+                if ordem_val is None:
+                    ordem_val = 1
+                cur.execute(
+                    """
+                    UPDATE erp.regra_operacao
+                    SET produto_id = %s, ordem = %s, codigo_operacao = %s, nome_operacao = %s,
+                        uf_origem = %s, uf_destino = %s, cfop = %s, csosn = %s,
+                        cst_pis_cofins = %s, cst_ipi = %s, sujeito_st = %s, cbenef = %s,
+                        observacao_ti = %s, fonte_normativa = %s, link_oficial = %s, data_consulta = %s,
+                        status_validacao = %s, justificativa_contadora = %s
+                    WHERE id = %s AND empresa_id = %s
+                    """,
+                    (
+                        produto_id, ordem_val, codigo_operacao, nome_operacao,
+                        uf_origem, uf_destino, cfop, csosn,
+                        cst_pis_cofins, cst_ipi, sujeito_st, cbenef,
+                        observacao_ti, fonte_normativa, link_oficial, data_consulta,
+                        status_validacao, justificativa,
+                        regra_id, emp_d3_id,
+                    ),
+                )
+                if cur.rowcount == 0:
+                    raise ValueError("Regra de operação não encontrada.")
+                novo_id = regra_id
+        conn.commit()
+    return novo_id
+
+
+def excluir_regra_operacao(regra_id: int) -> None:
+    """Remove regra de operacao pertencente a empresa D3."""
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        emp_d3_id = int(emp_d3["id"])
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM erp.regra_operacao WHERE id = %s AND empresa_id = %s",
+                (regra_id, emp_d3_id),
+            )
+            if cur.rowcount == 0:
+                raise ValueError("Regra de operação não encontrada.")
         conn.commit()
