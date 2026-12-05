@@ -364,7 +364,7 @@ def test_render_fiscal_importacao_rotas_ajuda_e_doc05() -> None:
     }
     pdf_html = emissor_dossie3.html_documento("d3_05_importacao", para_web=True, dados=dados_doc)
     assert "Cálculo dos tributos na importação — memória por DI" in pdf_html
-    assert "Meia Ponte Pneus e Acessórios (Goiânia)" in pdf_html
+    assert "Carta dos Sócios, itens 1–3" in pdf_html
     assert "Siscomex/AFRMM: premissa a registrar" in pdf_html
     assert "99/0000100-1" in pdf_html
     assert "9901.10.00" in pdf_html
