@@ -1,0 +1,256 @@
+"""Emissao dos documentos + planilha aberta do Dossie 3 (Rota Sul) no padrao DMA-PRISMA-2026-v3."""
+
+from __future__ import annotations
+
+import json
+import zipfile
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup
+
+from sistema.config import PLATAFORMA_DIR
+from sistema.pg.db import conectar_pg
+from sistema.web import repo, repo_d2, rotulos, texto
+from sistema.web.emissor_dossie1 import BRAND_DIR, CSS, JS_ORIENTACAO, WEB_DIR, verificar_pdf
+from sistema.web.fontes_pdf import garantir_fontes_estaticas
+from sistema.web.planilha_dossie3 import XLSX_D3_NOME, gravar_xlsx_d3
+
+EXPORT_D3_DIR = PLATAFORMA_DIR / "exportacoes" / "dossie3"
+XLSX_NOME = XLSX_D3_NOME
+MANIFESTO = "_manifesto.json"
+
+DOCUMENTOS: dict[str, dict[str, Any]] = {
+    "d3_00_indice": {
+        "arquivo": "00_Indice_Geral_Dossie3_Rota_Sul.pdf",
+        "nn": "00",
+        "curto": "Índice Geral do Dossiê 3",
+        "titulo": "Índice geral do Dossiê 3 — Escrituração e fechamento fiscal (Rota Sul)",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
+}
+
+_env: Environment | None = None
+
+
+def carregar_dados_dossie3() -> dict[str, Any]:
+    with conectar_pg() as conn:
+        emp = dict(repo.empresa_em_foco(conn, "D3"))
+        if not emp.get("razao_social"):
+            emp["razao_social"] = emp.get("razao_social_pessoa") or "—"
+        emp_id = int(emp["id"])
+
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM erp.estabelecimento WHERE empresa_id = %s ORDER BY id", (emp_id,))
+            estabelecimentos = cur.fetchall()
+
+            cur.execute(
+                "SELECT * FROM erp.documento_secao WHERE empresa_id = %s AND dossie = 'D3' ORDER BY documento, ordem, id",
+                (emp_id,),
+            )
+            secoes: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for s in cur.fetchall():
+                secoes[s["documento"]].append(s)
+
+            cur.execute(
+                """
+                SELECT modulo, COUNT(*) AS total,
+                       COUNT(*) FILTER (WHERE status_validacao = 'homologado_contadora') AS homologados,
+                       COUNT(*) FILTER (WHERE status_validacao = 'alerta_inconsistencia') AS inconsistencias,
+                       COUNT(*) FILTER (WHERE status_validacao = 'pendente_revisao') AS pendentes
+                FROM auditoria.vw_pendencias_quarentena
+                WHERE dossie = 'D3' AND status_validacao <> 'acervo_referencia'
+                GROUP BY modulo ORDER BY modulo
+                """
+            )
+            quarentena = cur.fetchall()
+
+            cur.execute("SELECT * FROM erp.parametro_legal WHERE empresa_id IS NULL ORDER BY categoria, ordem, id")
+            parametros_fiscais = cur.fetchall()
+
+            escritorio = repo_d2.obter_dados_escritorio_d1(cur)
+
+    rt_nome = (escritorio or {}).get("rt_nome") or "—"
+    rt_crc = (escritorio or {}).get("rt_crc") or "—"
+
+    return {
+        "emitido_em": datetime.now(),
+        "empresa": emp,
+        "estabelecimentos": estabelecimentos,
+        "escritorio": escritorio,
+        "rt": {"nome": rt_nome, "crc": rt_crc},
+        "secoes": secoes,
+        "quarentena": quarentena,
+        "parametros_fiscais": parametros_fiscais,
+        "pendencias_total": sum(int(q["pendentes"]) + int(q["inconsistencias"]) for q in quarentena),
+    }
+
+
+def _jinja() -> Environment:
+    global _env
+    if _env is None:
+        _env = Environment(
+            loader=FileSystemLoader(str(WEB_DIR / "templates" / "pdf")),
+            autoescape=select_autoescape(["html"]),
+        )
+        _env.filters.update(md_inline=texto.md_inline, rotulo=rotulos.rotulo)
+    return _env
+
+
+def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | None = None) -> str:
+    d = dados if dados is not None else carregar_dados_dossie3()
+    info = DOCUMENTOS[doc]
+    brand = "/static/brand" if para_web else BRAND_DIR.as_uri()
+
+    emp_raw = d.get("empresa") or {}
+    empresa = dict(emp_raw)
+    empresa["razao_social"] = emp_raw.get("razao_social") or emp_raw.get("razao_social_pessoa") or "—"
+    empresa["nome_curto"] = emp_raw.get("nome_curto") or "—"
+
+    rt_raw = d.get("rt") or {}
+    rt = {"nome": rt_raw.get("nome") or "—", "crc": rt_raw.get("crc") or "—"}
+
+    rodape = f"{empresa['razao_social']}  ·  PRISMA JRNA (RT {rt['nome']}, {rt['crc']})"
+    hdr = f"DOC. {info['nn']}  ·  {info['curto']}\\A DMA-PRISMA-2026-v3"
+    faces = "".join(
+        f'@font-face{{font-family:"Adwaita Sans";src:url("{brand}/fonts/estaticas/{arq.name}");font-weight:{peso};font-style:{estilo}}}'
+        for arq, peso, estilo in garantir_fontes_estaticas()
+    )
+    css = CSS % {"B": brand, "SANS": faces, "HDR": hdr.replace('"', "'"), "RODAPE": rodape.replace('"', "'")}
+
+    sede = (d.get("estabelecimentos") or [{}])[0] or {}
+    sede_txt = f"{sede.get('endereco') or '—'} — {sede.get('municipio') or '—'}/{sede.get('uf') or '—'}"
+    cnpj_info = {"valor": sede["cnpj"], "eh_ficticio": True} if sede.get("cnpj") else None
+
+    secoes_doc = (d.get("secoes") or {}).get(doc, [])
+    quarentena = d.get("quarentena") or []
+    pendencias_total = d.get("pendencias_total")
+    if pendencias_total is None:
+        pendencias_total = sum(int(q.get("pendentes") or 0) + int(q.get("inconsistencias") or 0) for q in quarentena)
+    pend_doc = (
+        pendencias_total
+        if doc == "d3_00_indice"
+        else sum(1 for r in secoes_doc if r.get("status_validacao") not in ("homologado_contadora", "acervo_referencia"))
+    )
+
+    return _jinja().get_template("d3_doc.html").render(
+        doc=doc,
+        info=info,
+        css=Markup(css),
+        brand=brand,
+        para_web=para_web,
+        js_orientacao=Markup(JS_ORIENTACAO),
+        empresa=empresa,
+        rt=rt,
+        cnpj=cnpj_info,
+        pend_doc=pend_doc,
+        pendencias_total=pendencias_total,
+        emitido_em=d.get("emitido_em") or datetime.now(),
+        sede_txt=sede_txt,
+        secoes=secoes_doc,
+        documentos_d3=[{"doc": k, **v} for k, v in DOCUMENTOS.items()],
+        quarentena=quarentena,
+        md=texto.md_html,
+        rot=rotulos.rotulo,
+        brl=texto.brl,
+        brl_tab=texto.brl_tab,
+        pct=texto.pct_micro,
+        num=texto.num_br,
+    )
+
+
+def emitir_pacote(somente: list[str] | None = None, destino: Path = EXPORT_D3_DIR) -> dict[str, Any]:
+    from playwright.sync_api import sync_playwright
+
+    destino.mkdir(parents=True, exist_ok=True)
+    tmp = destino / "_html"
+    tmp.mkdir(exist_ok=True)
+    d = carregar_dados_dossie3()
+    docs = [k for k in DOCUMENTOS if not somente or k in somente]
+    arquivos: list[str] = []
+    verificacoes: list[dict[str, Any]] = []
+    if not somente or "xlsx" in somente:
+        arquivos.append(str(gravar_xlsx_d3(d, destino / XLSX_NOME)))
+    with sync_playwright() as pw:
+        navegador = pw.chromium.launch(channel="msedge")
+        pagina = navegador.new_page()
+        for doc in docs:
+            html = html_documento(doc, dados=d)
+            hp = tmp / f"{doc}.html"
+            hp.write_text(html, encoding="utf-8")
+            pagina.goto(hp.as_uri(), wait_until="networkidle")
+            pagina.evaluate("document.fonts.ready")
+            pagina.evaluate(JS_ORIENTACAO)
+            saida = destino / DOCUMENTOS[doc]["arquivo"]
+            pagina.pdf(path=str(saida), prefer_css_page_size=True, print_background=True)
+            arquivos.append(str(saida))
+            verificacoes.append(verificar_pdf(saida))
+        navegador.close()
+
+    man_path = destino / MANIFESTO
+    manifesto = json.loads(man_path.read_text(encoding="utf-8")) if man_path.exists() else {}
+    agora = datetime.now().isoformat(timespec="seconds")
+    for v in verificacoes:
+        manifesto[v["arquivo"]] = dict(v, emitido_em=agora, pendencias=d["pendencias_total"])
+    if any(Path(a).name == XLSX_NOME for a in arquivos):
+        manifesto[XLSX_NOME] = {"arquivo": XLSX_NOME, "emitido_em": agora, "ok": True, "pendencias": d["pendencias_total"]}
+    man_path.write_text(json.dumps(manifesto, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {
+        "diretorio": str(destino),
+        "arquivos": arquivos,
+        "verificacoes": verificacoes,
+        "pendencias_quarentena": d["pendencias_total"],
+    }
+
+
+def _nomes_permitidos() -> list[str]:
+    return [v["arquivo"] for v in DOCUMENTOS.values()] + [XLSX_NOME]
+
+
+def situacao_pacote(destino: Path = EXPORT_D3_DIR) -> list[dict[str, Any]]:
+    man_path = destino / MANIFESTO
+    manifesto = json.loads(man_path.read_text(encoding="utf-8")) if man_path.exists() else {}
+    out = []
+    itens = list(DOCUMENTOS.items()) + [
+        ("xlsx", {"arquivo": XLSX_NOME, "curto": "Planilha de Memória de Cálculo Fiscal (XLSX)", "nn": "—"})
+    ]
+    for doc, info in itens:
+        p = destino / info["arquivo"]
+        m = manifesto.get(info["arquivo"], {})
+        out.append({
+            "doc": doc,
+            "arquivo": info["arquivo"],
+            "curto": info["curto"],
+            "nn": info["nn"],
+            "existe": p.exists(),
+            "emitido_em": m.get("emitido_em"),
+            "paginas": m.get("paginas"),
+            "orientacao": m.get("orientacao"),
+            "ok": m.get("ok"),
+            "fontes": m.get("fontes"),
+            "esparsas": m.get("paginas_esparsas"),
+            "pendencias": m.get("pendencias"),
+        })
+    return out
+
+
+def caminho_arquivo(nome: str, destino: Path = EXPORT_D3_DIR) -> Path | None:
+    if nome not in _nomes_permitidos():
+        return None
+    p = destino / nome
+    return p if p.exists() else None
+
+
+def compactar_pacote(destino: Path = EXPORT_D3_DIR) -> Path | None:
+    existentes = [destino / n for n in _nomes_permitidos() if (destino / n).exists()]
+    if not existentes:
+        return None
+    zp = destino / "_Dossie3_Rota_Sul_G07.zip"
+    with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
+        for p in existentes:
+            z.write(p, p.name)
+    return zp

@@ -1,0 +1,52 @@
+{% extends "_base.html" %}
+{% import "_m.html" as m with context %}
+{% block corpo %}
+{% if doc == 'd3_00_indice' %}
+  <h2>Documentos do Dossiê 3</h2>
+  <p class="tt">Tabela 1 — Relação de documentos do Dossiê 3</p>
+  <table>
+    <thead><tr><th>Doc.</th><th>Título</th></tr></thead>
+    <tbody>
+      {% for item in documentos_d3 %}
+        <tr>
+          <td class="mono">{{ item.nn }}</td>
+          <td>{{ item.titulo }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: catálogo de documentos do Dossiê 3.</p>
+
+  {% if quarentena %}
+    <h2>Situação da Quarentena por Módulo</h2>
+    <p class="tt">Tabela 2 — Quarentena de revisão e homologação (Dossiê 3)</p>
+    <table>
+      <thead><tr><th>Módulo</th><th class="num">Total</th><th class="num">Homologados</th><th class="num">Inconsistências</th><th class="num">Pendentes</th></tr></thead>
+      <tbody>
+        {% for q in quarentena %}
+          <tr>
+            <td>{{ rot(q.modulo, 'modulo') }}</td>
+            <td class="num">{{ q.total }}</td>
+            <td class="num">{{ q.homologados }}</td>
+            <td class="num">{{ q.inconsistencias }}</td>
+            <td class="num">{{ q.pendentes }}</td>
+          </tr>
+        {% endfor %}
+        <tr class="total">
+          <td>Total</td>
+          <td class="num">{{ quarentena|sum(attribute='total') }}</td>
+          <td class="num">{{ quarentena|sum(attribute='homologados') }}</td>
+          <td class="num">{{ quarentena|sum(attribute='inconsistencias') }}</td>
+          <td class="num">{{ quarentena|sum(attribute='pendentes') }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: auditoria.vw_pendencias_quarentena (dossie = 'D3').</p>
+  {% endif %}
+{% endif %}
+
+{% for s in secoes %}
+  <h2>{{ s.titulo|md_inline }}</h2>
+  {{ md(s.conteudo_md) }}
+{% endfor %}
+{% endblock %}
