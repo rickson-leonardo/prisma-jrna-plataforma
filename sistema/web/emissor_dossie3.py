@@ -33,6 +33,14 @@ DOCUMENTOS: dict[str, dict[str, Any]] = {
         "just": False,
         "dossie_label": "Dossiê 3",
     },
+    "d3_01_fluxo_obrigacoes": {
+        "arquivo": "01_Fluxo_Obrigacoes_Fiscais.pdf",
+        "nn": "01",
+        "curto": "Fluxo e obrigações",
+        "titulo": "Fluxo do setor fiscal e inventário de obrigações",
+        "just": False,
+        "dossie_label": "Dossiê 3",
+    },
     "d3_02_parametrizacao": {
         "arquivo": "02_Parametrizacao_Fiscal.pdf",
         "nn": "02",
@@ -127,6 +135,7 @@ def carregar_dados_dossie3() -> dict[str, Any]:
         "secoes": secoes,
         "quarentena": quarentena,
         "parametros_fiscais": parametros_fiscais,
+        "obrigacoes_fiscais": repo_d3.carregar_obrigacoes_fiscais(),
         "parametrizacao": repo_d3.carregar_parametrizacao_fiscal(),
         "produtos_ti": repo_d3.carregar_produtos_fiscal(),
         "importacao": repo_d3.carregar_importacao(),
@@ -174,6 +183,19 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
 
     secoes_doc = (d.get("secoes") or {}).get(doc, [])
     quarentena = d.get("quarentena") or []
+    obrigacoes_ctx = d.get("obrigacoes_fiscais")
+    if isinstance(obrigacoes_ctx, dict):
+        obrigacoes_f2 = obrigacoes_ctx.get("obrigacoes") or []
+        etapas_f2 = obrigacoes_ctx.get("etapas")
+        svg_f2 = obrigacoes_ctx.get("svg")
+    else:
+        obrigacoes_f2 = d.get("obrigacoes") or []
+        etapas_f2 = None
+        svg_f2 = None
+    if doc == "d3_01_fluxo_obrigacoes" and not svg_f2:
+        montado_f2 = repo_d3._montar_obrigacoes_fiscais(empresa, obrigacoes_f2)
+        etapas_f2 = etapas_f2 or montado_f2["etapas"]
+        svg_f2 = montado_f2["svg"]
     importacao = d.get("importacao") or {}
     vendas = d.get("vendas") or {}
     nfse_aud = d.get("nfse") or {}
@@ -199,7 +221,9 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         pend_doc = pendencias_total
     else:
         regs_doc = list(secoes_doc)
-        if doc == "d3_02_parametrizacao":
+        if doc == "d3_01_fluxo_obrigacoes":
+            regs_doc.extend(obrigacoes_f2)
+        elif doc == "d3_02_parametrizacao":
             for est in estabs_f1:
                 st = est.get("ef_status") if "ef_status" in est else est.get("status_validacao")
                 regs_doc.append({"status_validacao": st or "pendente_revisao"})
@@ -232,6 +256,9 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         secoes=secoes_doc,
         documentos_d3=[{"doc": k, **v} for k, v in DOCUMENTOS.items()],
         quarentena=quarentena,
+        obrigacoes_f2=obrigacoes_f2,
+        etapas_f2=etapas_f2 or [],
+        svg_f2=Markup(svg_f2 or ""),
         estabs_f1=estabs_f1,
         enq_f1=enq_f1,
         div_f1=div_f1,

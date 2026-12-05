@@ -7,7 +7,7 @@ from typing import Any, Mapping, Sequence
 
 from sistema.erp import motor_fiscal
 from sistema.pg.db import conectar_pg
-from sistema.web import repo
+from sistema.web import fluxo_fiscal, repo
 
 EMPRESA_HORIZONTE_CHAVE = "emp:horizonte"
 EMPRESA_ROTA_SUL_D4_CHAVE = "emp:rota_sul_d4"
@@ -20,6 +20,9 @@ _STATUS_VALIDACAO_PRODUTO = ("acervo_referencia", *_STATUS_VALIDACAO)
 ORIGENS_MERCADORIA = ("0", "1", "2", "3", "4", "5", "6", "7", "8")
 CRTS_VALIDOS = ("", "1", "2", "3", "4")
 SITUACOES_CHECKLIST_FISCAL = ("ok", "pendente", "nao_aplicavel")
+ESFERAS_FISCAIS = ("federal", "estadual", "municipal", "aduaneira")
+PERIODICIDADES_FISCAIS = ("por_operacao", "mensal", "anual", "eventual")
+RAIAS_FISCAIS = ("operacao", "fiscal", "fisco")
 _TRIBUTOS_FEDERAIS = ("IRRF", "CSLL", "PIS", "COFINS")
 
 
@@ -1064,3 +1067,225 @@ def carregar_vendas() -> dict[str, Any]:
             guias_outras_rows = cur.fetchall()
 
     return _montar_vendas(emp_d3, apuracoes_rows, guias_das_rows, guias_outras_rows)
+
+
+# -------------------------------------------------------------------------
+# ESTACAO F2: FLUXO DO SETOR FISCAL (7 ETAPAS) E INVENTARIO DE OBRIGACOES
+# -------------------------------------------------------------------------
+def _montar_obrigacoes_fiscais(
+    emp_d3: Mapping[str, Any],
+    obrigacoes_rows: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Monta etapas com contagem e SVG vetorial do fluxo fiscal sem acesso ao banco."""
+    obrigacoes = [dict(r) for r in (obrigacoes_rows or [])]
+    contagem: dict[int, int] = {int(e["etapa"]): 0 for e in fluxo_fiscal.ETAPAS_FLUXO_FISCAL}
+    for ob in obrigacoes:
+        et = ob.get("etapa_fluxo")
+        if et is not None and int(et) in contagem:
+            contagem[int(et)] += 1
+
+    etapas = [
+        {**e, "qtd": contagem[int(e["etapa"])]}
+        for e in fluxo_fiscal.ETAPAS_FLUXO_FISCAL
+    ]
+    svg = fluxo_fiscal.fluxo_fiscal_svg(etapas)
+    return {
+        "empresa": dict(emp_d3),
+        "obrigacoes": obrigacoes,
+        "etapas": etapas,
+        "contagem_por_etapa": contagem,
+        "svg": svg,
+    }
+
+
+def carregar_obrigacoes_fiscais() -> dict[str, Any]:
+    """Carrega obrigacoes fiscais da empresa D3, contagem por etapa e diagrama SVG."""
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        emp_d3_id = int(emp_d3["id"])
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT * FROM erp.obrigacao_fiscal
+                WHERE empresa_id = %s
+                ORDER BY etapa_fluxo, ordem, id
+                """,
+                (emp_d3_id,),
+            )
+            rows = cur.fetchall()
+    return _montar_obrigacoes_fiscais(emp_d3, rows)
+
+
+def _validar_obrigacao_fiscal(form: Mapping[str, Any]) -> dict[str, Any]:
+    codigo = (form.get("codigo") or "").strip().upper()
+    if not codigo:
+        raise ValueError("Informe o código da obrigação fiscal.")
+
+    nome = (form.get("nome") or "").strip()
+    if not nome:
+        raise ValueError("Informe o nome da obrigação fiscal.")
+
+    orgao = (form.get("orgao") or "").strip()
+    if not orgao:
+        raise ValueError("Informe o órgão da obrigação fiscal.")
+
+    esfera = (form.get("esfera") or "").strip()
+    if esfera not in ESFERAS_FISCAIS:
+        raise ValueError(
+            "Esfera inválida (permitido: federal, estadual, municipal ou aduaneira)."
+        )
+
+    periodicidade = (form.get("periodicidade") or "").strip()
+    if periodicidade not in PERIODICIDADES_FISCAIS:
+        raise ValueError(
+            "Periodicidade inválida (permitido: por_operacao, mensal, anual ou eventual)."
+        )
+
+    raia_fluxo = (form.get("raia_fluxo") or "fiscal").strip()
+    if raia_fluxo not in RAIAS_FISCAIS:
+        raise ValueError(
+            "Raia do fluxo inválida (permitido: operacao, fiscal ou fisco)."
+        )
+
+    etapa_raw = str(form.get("etapa_fluxo") if form.get("etapa_fluxo") is not None else "").strip()
+    try:
+        etapa_fluxo = int(etapa_raw)
+    except ValueError as exc:
+        raise ValueError("Etapa do fluxo inválida (informe um número de 1 a 7).") from exc
+    if not (1 <= etapa_fluxo <= 7):
+        raise ValueError("Etapa do fluxo inválida (informe um número de 1 a 7).")
+
+    ordem_raw = (form.get("ordem") or "").strip()
+    ordem_val: int | None = None
+    if ordem_raw:
+        ordem_val = repo.parse_int_br(ordem_raw, 0)
+        if ordem_val < 1:
+            raise ValueError("A ordem da obrigação deve ser maior ou igual a 1.")
+
+    status_validacao = (form.get("status_validacao") or "pendente_revisao").strip()
+    if status_validacao not in _STATUS_VALIDACAO:
+        raise ValueError("Situação na quarentena inválida.")
+
+    justificativa = (form.get("justificativa_contadora") or "").strip() or None
+    _validar_homologacao(status_validacao, justificativa)
+
+    raw_aplica = form.get("aplica_rota_sul")
+    aplica_rota_sul = raw_aplica is True or str(raw_aplica or "").strip().lower() in (
+        "on",
+        "1",
+        "true",
+        "sim",
+    )
+
+    return {
+        "ordem": ordem_val,
+        "codigo": codigo,
+        "nome": nome,
+        "orgao": orgao,
+        "esfera": esfera,
+        "periodicidade": periodicidade,
+        "prazo_texto": (form.get("prazo_texto") or "").strip(),
+        "condicao_obrigatoriedade": (form.get("condicao_obrigatoriedade") or "").strip(),
+        "aplica_rota_sul": aplica_rota_sul,
+        "justificativa_aplicabilidade": (form.get("justificativa_aplicabilidade") or "").strip(),
+        "raia_fluxo": raia_fluxo,
+        "etapa_fluxo": etapa_fluxo,
+        "fonte_normativa": (form.get("fonte_normativa") or "").strip(),
+        "link_oficial": (form.get("link_oficial") or "").strip() or None,
+        "data_consulta": (form.get("data_consulta") or "").strip() or None,
+        "status_validacao": status_validacao,
+        "justificativa_contadora": justificativa,
+    }
+
+
+def incluir_obrigacao_fiscal(form: Mapping[str, Any]) -> int:
+    """Inclui nova obrigacao fiscal (origem_registro='usuario') para a empresa D3."""
+    d = _validar_obrigacao_fiscal(form)
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        emp_d3_id = int(emp_d3["id"])
+        with conn.cursor() as cur:
+            ordem_val = d["ordem"]
+            if ordem_val is None:
+                cur.execute(
+                    """
+                    SELECT COALESCE(MAX(ordem), 0) + 1 AS prox
+                    FROM erp.obrigacao_fiscal
+                    WHERE empresa_id = %s AND etapa_fluxo = %s
+                    """,
+                    (emp_d3_id, d["etapa_fluxo"]),
+                )
+                ordem_val = int(cur.fetchone()["prox"])
+            chave = f"obr:d3:{repo._slug(d['codigo'])}"
+            cur.execute(
+                """
+                INSERT INTO erp.obrigacao_fiscal
+                    (chave, empresa_id, ordem, codigo, nome, orgao, esfera, periodicidade,
+                     prazo_texto, condicao_obrigatoriedade, aplica_rota_sul,
+                     justificativa_aplicabilidade, raia_fluxo, etapa_fluxo,
+                     fonte_normativa, link_oficial, data_consulta,
+                     origem_registro, status_validacao, justificativa_contadora)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'usuario', %s, %s)
+                RETURNING id
+                """,
+                (
+                    chave, emp_d3_id, ordem_val, d["codigo"], d["nome"], d["orgao"],
+                    d["esfera"], d["periodicidade"], d["prazo_texto"],
+                    d["condicao_obrigatoriedade"], d["aplica_rota_sul"],
+                    d["justificativa_aplicabilidade"], d["raia_fluxo"], d["etapa_fluxo"],
+                    d["fonte_normativa"], d["link_oficial"], d["data_consulta"],
+                    d["status_validacao"], d["justificativa_contadora"],
+                ),
+            )
+            novo_id = int(cur.fetchone()["id"])
+        conn.commit()
+    return novo_id
+
+
+def salvar_obrigacao_fiscal(ob_id: int, form: Mapping[str, Any]) -> None:
+    """Atualiza obrigacao fiscal da empresa D3 sem alterar origem_registro, chave ou empresa_id."""
+    d = _validar_obrigacao_fiscal(form)
+    ordem_val = d["ordem"] if d["ordem"] is not None else 1
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        emp_d3_id = int(emp_d3["id"])
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE erp.obrigacao_fiscal
+                SET ordem = %s, codigo = %s, nome = %s, orgao = %s, esfera = %s,
+                    periodicidade = %s, prazo_texto = %s, condicao_obrigatoriedade = %s,
+                    aplica_rota_sul = %s, justificativa_aplicabilidade = %s,
+                    raia_fluxo = %s, etapa_fluxo = %s, fonte_normativa = %s,
+                    link_oficial = %s, data_consulta = %s,
+                    status_validacao = %s, justificativa_contadora = %s
+                WHERE id = %s AND empresa_id = %s
+                """,
+                (
+                    ordem_val, d["codigo"], d["nome"], d["orgao"], d["esfera"],
+                    d["periodicidade"], d["prazo_texto"], d["condicao_obrigatoriedade"],
+                    d["aplica_rota_sul"], d["justificativa_aplicabilidade"],
+                    d["raia_fluxo"], d["etapa_fluxo"], d["fonte_normativa"],
+                    d["link_oficial"], d["data_consulta"],
+                    d["status_validacao"], d["justificativa_contadora"],
+                    ob_id, emp_d3_id,
+                ),
+            )
+            if cur.rowcount == 0:
+                raise ValueError("Obrigação fiscal não encontrada.")
+        conn.commit()
+
+
+def excluir_obrigacao_fiscal(ob_id: int) -> None:
+    """Remove obrigacao fiscal pertencente a empresa D3."""
+    with conectar_pg() as conn:
+        emp_d3 = repo.empresa_em_foco(conn, "D3")
+        emp_d3_id = int(emp_d3["id"])
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM erp.obrigacao_fiscal WHERE id = %s AND empresa_id = %s",
+                (ob_id, emp_d3_id),
+            )
+            if cur.rowcount == 0:
+                raise ValueError("Obrigação fiscal não encontrada.")
+        conn.commit()

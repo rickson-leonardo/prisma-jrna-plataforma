@@ -43,6 +43,55 @@
     </table>
     <p class="fonte">Fonte: auditoria.vw_pendencias_quarentena (dossie = 'D3').</p>
   {% endif %}
+{% elif doc == 'd3_01_fluxo_obrigacoes' %}
+  {%- set _etapa_map = {} -%}
+  {%- for et in etapas_f2 -%}
+    {%- set _ = _etapa_map.update({et.etapa: et.titulo}) -%}
+  {%- endfor -%}
+
+  <section class="figura">
+    <h2>1. Fluxo do Setor Fiscal — Do Documento à Obrigação</h2>
+    {{ svg_f2 }}
+    <p class="legenda">Fluxo em 7 etapas (Aula 17, slide 26), com o controle principal de cada etapa e a contagem de obrigações vinculadas em erp.obrigacao_fiscal.</p>
+  </section>
+
+  <h2>2. Inventário de Obrigações Fiscais e Acessórias</h2>
+  <p class="tt">Tabela 1 — Inventário de obrigações fiscais ({{ obrigacoes_f2|length }})</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Nome</th>
+        <th>Órgão</th>
+        <th>Esfera</th>
+        <th>Periodicidade</th>
+        <th>Prazo</th>
+        <th>Aplica-se?</th>
+        <th>Etapa</th>
+        <th>Fonte normativa</th>
+        <th>Situação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ob in obrigacoes_f2 %}
+        <tr>
+          <td class="mono"><strong>{{ ob.codigo or '—' }}</strong></td>
+          <td>{{ ob.nome or '—' }}{% if ob.condicao_obrigatoriedade %}<br><small>{{ ob.condicao_obrigatoriedade }}</small>{% endif %}</td>
+          <td>{{ ob.orgao or '—' }}</td>
+          <td>{{ rot(ob.esfera, 'esfera_fiscal') if ob.esfera else '—' }}</td>
+          <td>{{ rot(ob.periodicidade, 'periodicidade_fiscal') if ob.periodicidade else '—' }}</td>
+          <td>{{ ob.prazo_texto or '—' }}</td>
+          <td>{{ 'Sim' if ob.aplica_rota_sul else 'Não' }}{% if ob.justificativa_aplicabilidade %}<br><small>{{ ob.justificativa_aplicabilidade }}</small>{% endif %}</td>
+          <td>{% if ob.etapa_fluxo is not none %}<span class="mono">{{ ob.etapa_fluxo }}</span>{% if _etapa_map.get(ob.etapa_fluxo) %} · {{ _etapa_map.get(ob.etapa_fluxo) }}{% endif %}{% if ob.raia_fluxo %}<br><small>{{ rot(ob.raia_fluxo, 'raia_fiscal') }}</small>{% endif %}{% else %}—{% endif %}</td>
+          <td>{{ ob.fonte_normativa or '—' }}{% if ob.link_oficial %}<br><span class="mono url">{{ ob.link_oficial }}</span>{% endif %}{% if ob.data_consulta %}<br><span class="mono">{{ fmt_data(ob.data_consulta) }}</span>{% endif %}</td>
+          <td>{% if ob.status_validacao %}{{ m.badge(ob.status_validacao) }}{% else %}—{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="10">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: erp.obrigacao_fiscal (ordenado por etapa do fluxo, ordem e identificador).</p>
 {% elif doc == 'd3_02_parametrizacao' %}
   <h2>1. Enquadramento Tributário Vigente (Somente Leitura)</h2>
   <table class="ficha keep">

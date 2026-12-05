@@ -317,6 +317,23 @@ ROTULOS: dict[str, dict[str, str]] = {
         "GNRE_ES": "GNRE — ICMS-ST (ES)",
         "DARF_IPI": "DARF — IPI",
     },
+    "esfera_fiscal": {
+        "federal": "Federal",
+        "estadual": "Estadual",
+        "municipal": "Municipal",
+        "aduaneira": "Aduaneira",
+    },
+    "periodicidade_fiscal": {
+        "por_operacao": "Por operação",
+        "mensal": "Mensal",
+        "anual": "Anual",
+        "eventual": "Eventual",
+    },
+    "raia_fiscal": {
+        "operacao": "Operação / comercial",
+        "fiscal": "Setor fiscal",
+        "fisco": "Fisco / órgãos públicos",
+    },
 }
 
 # Status -> classe visual DMA v3 (ok / at / cr / in)

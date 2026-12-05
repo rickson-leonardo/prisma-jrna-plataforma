@@ -745,6 +745,37 @@ def create_app() -> Flask:
         return redirect(url_for("fiscal_parametrizacao") + f"#estab-fiscal-{estab_id}")
 
     # -------------------------------------------------------------------------
+    # ESTACAO F2: DOSSIE 3 — FLUXO DO SETOR FISCAL E OBRIGACOES
+    # -------------------------------------------------------------------------
+    @app.get("/fiscal/obrigacoes")
+    def fiscal_obrigacoes():
+        session["dossie_ativo"] = "D3"
+        return render_template("fiscal_obrigacoes.html", **repo_d3.carregar_obrigacoes_fiscais())
+
+    @app.post("/fiscal/obrigacoes/nova")
+    def post_fiscal_obrigacao_nova():
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        oid = repo_d3.incluir_obrigacao_fiscal(f)
+        flash(_msg("Obrigação fiscal incluída.", f), "ok")
+        return redirect(url_for("fiscal_obrigacoes") + f"#obrigacao-{oid}")
+
+    @app.post("/fiscal/obrigacoes/<int:ob_id>/salvar")
+    def post_fiscal_obrigacao_salvar(ob_id: int):
+        session["dossie_ativo"] = "D3"
+        f = form_governanca(request.form)
+        repo_d3.salvar_obrigacao_fiscal(ob_id, f)
+        flash(_msg("Obrigação fiscal atualizada.", f), "ok")
+        return redirect(url_for("fiscal_obrigacoes") + f"#obrigacao-{ob_id}")
+
+    @app.post("/fiscal/obrigacoes/<int:ob_id>/excluir")
+    def post_fiscal_obrigacao_excluir(ob_id: int):
+        session["dossie_ativo"] = "D3"
+        repo_d3.excluir_obrigacao_fiscal(ob_id)
+        flash("Obrigação fiscal removida.", "info")
+        return redirect(url_for("fiscal_obrigacoes") + "#obrigacoes-fiscais")
+
+    # -------------------------------------------------------------------------
     # ESTACAO F3: DOSSIE 3 — PRODUTOS (DADOS FIXOS) E CHAMADO DE TI
     # -------------------------------------------------------------------------
     @app.get("/fiscal/produtos")
