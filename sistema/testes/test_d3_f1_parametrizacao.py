@@ -289,6 +289,6 @@ def test_doc02_html_contem_estabelecimentos_checklist_divergencia_e_secoes() -> 
     assert "Confirmar inscricao estadual junto ao cliente" in html
     assert "Não informado pelo cliente" in html
     assert "99.999.999/0001-99" in html
-    assert "emp:rota_sul_d4" in html
+    assert "(Dossiê 4)" in html and "emp:rota_sul_d4" not in html
     assert "Texto narrativo sintetico da estacao F1." in html
     assert "—" in html

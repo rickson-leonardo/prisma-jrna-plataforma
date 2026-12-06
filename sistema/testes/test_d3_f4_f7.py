@@ -303,7 +303,7 @@ def test_repo_f7_pilares_diferencas_e_validacoes() -> None:
     pil = ctx["pilares"]
     assert pil["faturamento"] == {
         "titulo": "Faturamento (PGDAS-D)",
-        "fonte": "erp.apuracao (PGDAS_D)",
+        "fonte": "PGDAS-D da competência",
         "valor_centavos": 20_000_000,
         "disponivel": True,
     }

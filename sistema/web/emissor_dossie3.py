@@ -296,6 +296,21 @@ def _jinja() -> Environment:
     return _env
 
 
+# Só o D3: o CSS comum (emissor_dossie1.CSS) fica intacto para o D1 e o D2.
+# Texto em retrato justificado (DMA-PRISMA, seção 3); letra das notas dentro das tabelas no mínimo de 7,8 pt (DMA, seção 3).
+CSS_D3 = """
+.texto-d3 p,.texto-d3 li{text-align:justify;hyphens:auto}
+.texto-d3 table{break-inside:auto}
+td small{font-size:7.8pt;color:#374151}
+"""
+
+
+def _secao_no_fim(s: dict[str, Any]) -> bool:
+    """Análise e conclusão vão depois das tabelas; o resto (objetivo, contexto, método) abre o documento."""
+    cod = str(s.get("codigo_secao") or "")
+    return cod.startswith(("conclusao", "analise", "encaminhamento")) or cod == "leitura" or int(s.get("ordem") or 0) >= 50
+
+
 def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | None = None) -> str:
     d = dados if dados is not None else carregar_dados_dossie3()
     info = DOCUMENTOS[doc]
@@ -315,7 +330,7 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         f'@font-face{{font-family:"Adwaita Sans";src:url("{brand}/fonts/estaticas/{arq.name}");font-weight:{peso};font-style:{estilo}}}'
         for arq, peso, estilo in garantir_fontes_estaticas()
     )
-    css = CSS % {"B": brand, "SANS": faces, "HDR": hdr.replace('"', "'"), "RODAPE": rodape.replace('"', "'")}
+    css = CSS % {"B": brand, "SANS": faces, "HDR": hdr.replace('"', "'"), "RODAPE": rodape.replace('"', "'")} + CSS_D3
 
     sede = (d.get("estabelecimentos") or [{}])[0] or {}
     sede_txt = f"{sede.get('endereco') or '—'} — {sede.get('municipio') or '—'}/{sede.get('uf') or '—'}"
@@ -411,6 +426,8 @@ def html_documento(doc: str, para_web: bool = False, dados: dict[str, Any] | Non
         emitido_em=d.get("emitido_em") or datetime.now(),
         sede_txt=sede_txt,
         secoes=secoes_doc,
+        secoes_abertura=[s for s in secoes_doc if not _secao_no_fim(s)],
+        secoes_fecho=[s for s in secoes_doc if _secao_no_fim(s)],
         documentos_d3=[{"doc": k, **v} for k, v in DOCUMENTOS.items()],
         quarentena=quarentena,
         obrigacoes_f2=obrigacoes_f2,

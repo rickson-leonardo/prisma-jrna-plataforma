@@ -30,6 +30,12 @@
   </table>
 {%- endmacro %}
 {% block corpo %}
+{% for s in secoes_abertura %}
+<div class="texto-d3">
+  <h2>{{ s.titulo|md_inline }}</h2>
+  {{ md(s.conteudo_md) }}
+</div>
+{% endfor %}
 {% if doc == 'd3_00_indice' %}
   <h2>Documentos do Dossiê 3</h2>
   <p class="tt">Tabela 1 — Relação de documentos do Dossiê 3</p>
@@ -70,7 +76,7 @@
         </tr>
       </tbody>
     </table>
-    <p class="fonte">Fonte: auditoria.vw_pendencias_quarentena (dossie = 'D3').</p>
+    <p class="fonte">Fonte: quadro de homologação da plataforma (Dossiê 3).</p>
   {% endif %}
 
   <h2>Matriz de produtos P1–P10</h2>
@@ -101,7 +107,7 @@
       {% endfor %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: auditoria.criterio_conformidade × auditoria.avaliacao_conformidade (dossie = 'D3').</p>
+  <p class="fonte">Fonte: régua de conformidade P1–P10 do Dossiê 3 (autoavaliação do Grupo G07).</p>
 {% elif doc == 'd3_01_fluxo_obrigacoes' %}
   {%- set _etapa_map = {} -%}
   {%- for et in etapas_f2 -%}
@@ -111,7 +117,7 @@
   <section class="figura">
     <h2>1. Fluxo do Setor Fiscal — Do Documento à Obrigação</h2>
     {{ svg_f2 }}
-    <p class="legenda">Fluxo em 7 etapas (Aula 17, slide 26), com o controle principal de cada etapa e a contagem de obrigações vinculadas em erp.obrigacao_fiscal.</p>
+    <p class="legenda">Fluxo em 7 etapas (Aula 17, slide 26), com o controle principal de cada etapa e a contagem de obrigações vinculadas (Tabela 1).</p>
   </section>
 
   <h2>2. Inventário de Obrigações Fiscais e Acessórias</h2>
@@ -119,8 +125,7 @@
   <table>
     <thead>
       <tr>
-        <th>Código</th>
-        <th>Nome</th>
+        <th>Obrigação</th>
         <th>Órgão</th>
         <th>Esfera</th>
         <th>Periodicidade</th>
@@ -134,8 +139,7 @@
     <tbody>
       {% for ob in obrigacoes_f2 %}
         <tr>
-          <td class="mono"><strong>{{ ob.codigo or '—' }}</strong></td>
-          <td>{{ ob.nome or '—' }}{% if ob.condicao_obrigatoriedade %}<br><small>{{ ob.condicao_obrigatoriedade }}</small>{% endif %}</td>
+          <td><strong><span class="mono">{{ ob.codigo or '—' }}</span> — {{ ob.nome or '—' }}</strong>{% if ob.condicao_obrigatoriedade %}<br><small>{{ ob.condicao_obrigatoriedade }}</small>{% endif %}</td>
           <td>{{ ob.orgao or '—' }}</td>
           <td>{{ rot(ob.esfera, 'esfera_fiscal') if ob.esfera else '—' }}</td>
           <td>{{ rot(ob.periodicidade, 'periodicidade_fiscal') if ob.periodicidade else '—' }}</td>
@@ -146,11 +150,11 @@
           <td>{% if ob.status_validacao %}{{ m.badge(ob.status_validacao) }}{% else %}—{% endif %}</td>
         </tr>
       {% else %}
-        <tr><td colspan="10">—</td></tr>
+        <tr><td colspan="9">—</td></tr>
       {% endfor %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.obrigacao_fiscal (ordenado por etapa do fluxo, ordem e identificador).</p>
+  <p class="fonte">Fonte: inventário de obrigações do Grupo G07, com a norma e a data de consulta de cada linha.</p>
 {% elif doc == 'd3_02_parametrizacao' %}
   <h2>1. Enquadramento Tributário Vigente (Somente Leitura)</h2>
   <table class="ficha keep">
@@ -161,7 +165,7 @@
       <tr><td>Vigência</td><td class="mono">{{ fmt_data(enq_f1.vigente_de) if enq_f1 else '—' }}{% if enq_f1 and enq_f1.vigente_ate %} a {{ fmt_data(enq_f1.vigente_ate) }}{% endif %}</td></tr>
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.enquadramento_historico (somente leitura).</p>
+  <p class="fonte">Fonte: enquadramento homologado no Dossiê 2 (somente leitura).</p>
 
   <h2>2. Parametrização Fiscal por Estabelecimento</h2>
   {% for e in estabs_f1 %}
@@ -211,12 +215,12 @@
   {% else %}
     <p>—</p>
   {% endfor %}
-  <p class="fonte">Fonte: erp.estabelecimento (leitura) e erp.estabelecimento_fiscal (atributos fiscais 1:1 e checklist JSONB).</p>
+  <p class="fonte">Fonte: cadastro dos estabelecimentos (Dossiê 2) e parametrização fiscal do Dossiê 3.</p>
 
   <h2>3. Divergência Cadastral do Caso: Duas 'Rota Sul'</h2>
   <div class="caixa at">
     <span class="rot">Nota de achado cadastral (somente leitura)</span>
-    <p>O quadro abaixo confronta os estabelecimentos do Dossiê 3 com os cadastrados em <span class="mono">emp:rota_sul_d4</span>. Os cadastros permanecem separados sem fusão nem alteração em <span class="mono">erp.estabelecimento</span>.</p>
+    <p>O quadro abaixo confronta os estabelecimentos do Dossiê 3 com os do cadastro da Rota Sul usado no Dossiê 4. Os dois cadastros ficam separados, sem fusão.</p>
   </div>
   <table>
     <thead>
@@ -231,7 +235,7 @@
     <tbody>
       {% for e in estabs_f1 %}
         <tr>
-          <td>{{ empresa.nome_curto or 'Rota Sul' }} ({{ empresa.chave or 'emp:rota_sul_d2' }})</td>
+          <td>{{ empresa.nome_curto or 'Rota Sul' }} (Dossiês 2 e 3)</td>
           <td>{{ rot(e.tipo, 'tipo_estab') if e.tipo else '—' }}</td>
           <td class="mono">{{ e.cnpj or '—' }}</td>
           <td>{{ e.municipio or '—' }}</td>
@@ -240,7 +244,7 @@
       {% endfor %}
       {% for d in div_f1 %}
         <tr>
-          <td>{{ d.empresa_nome or 'Rota Sul (D4)' }} ({{ d.empresa_chave or 'emp:rota_sul_d4' }})</td>
+          <td>{{ d.empresa_nome or 'Rota Sul' }} (Dossiê 4)</td>
           <td>{{ rot(d.tipo, 'tipo_estab') if d.tipo else '—' }}</td>
           <td class="mono">{{ d.cnpj or '—' }}</td>
           <td>{{ d.municipio or '—' }}</td>
@@ -252,7 +256,7 @@
       {% endif %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.estabelecimento (empresas emp:rota_sul_d2 e emp:rota_sul_d4).</p>
+  <p class="fonte">Fonte: cadastros da Rota Sul nos Dossiês 2, 3 e 4.</p>
 {% elif doc == 'd3_03_produtos_ti' %}
   {%- set prods_ativos = produtos_f3|rejectattr('status_validacao', 'equalto', 'acervo_referencia')|list -%}
 
@@ -283,7 +287,7 @@
   {% else %}
     <p>—</p>
   {% endfor %}
-  <p class="fonte">Fonte: erp.produto (produtos em revisão fiscal; demais itens mantidos em acervo de referência).</p>
+  <p class="fonte">Fonte: cadastro de produtos (itens em revisão fiscal; os demais ficam como referência do acervo).</p>
 
   <h2>2. Chamado de TI — Códigos Fiscais por Operação</h2>
   <p><strong>Legenda:</strong> Fixo = ficha do produto · Varia por operação = quadro abaixo · Em pesquisa = pendente de revisão.</p>
@@ -330,7 +334,7 @@
       <tbody><tr><td colspan="3">—</td></tr></tbody>
     </table>
   {% endfor %}
-  <p class="fonte">Fonte: erp.regra_operacao (alíquotas centralizadas em erp.parametro_legal).</p>
+  <p class="fonte">Fonte: regras fiscais por operação do Grupo G07; alíquotas na tabela de parâmetros legais (Doc 09).</p>
 {% elif doc == 'd3_04_nfe_importacao' %}
   {%- set nfe_doc = nfe_importacao.get('documento') or {} -%}
   {%- set nfe_itens = nfe_importacao.get('itens') or [] -%}
@@ -355,12 +359,12 @@
       <tr><td>Referência documental</td><td class="mono">{{ nfe_doc.doc_ref or nfe_doc.chave or '—' }}</td></tr>
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.documento_fiscal (primeira NF-e de entrada de importação por data de emissão).</p>
+  <p class="fonte">Fonte: NF-e de entrada de importação do acervo (a primeira por data de emissão).</p>
 
   {% if nfe_importacao.get('tem_cfop_ausente') %}
     <div class="caixa at">
       <span class="rot">Achado de extração</span>
-      <p>Um ou mais itens desta NF-e constam sem CFOP extraído no PostgreSQL e exibem “não extraído — ver PDF” para conferência direta no documento original.</p>
+      <p>Um ou mais itens desta NF-e constam sem CFOP lido do documento e exibem “não extraído — ver PDF” para conferência direta no documento original.</p>
     </div>
   {% endif %}
 
@@ -402,7 +406,7 @@
       {% endfor %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.documento_fiscal_item e erp.item_tributo.</p>
+  <p class="fonte">Fonte: itens e tributos da NF-e do acervo.</p>
 
   {% if nfe_tribs_doc %}
     <p class="tt">Tabela 2 — Tributos em nível de documento</p>
@@ -445,7 +449,7 @@
       {% endfor %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: auditoria.anotacao (alvo_tabela = 'documento_fiscal', dossie = 'D3').</p>
+  <p class="fonte">Fonte: anotações do Grupo G07 sobre a NF-e.</p>
 {% elif doc == 'd3_05_importacao' %}
   {%- set imp_dis = importacao.get('dis') or [] -%}
   {%- set imp_pars = importacao.get('parametros') or [] -%}
@@ -544,7 +548,7 @@
   {% else %}
     <p>—</p>
   {% endfor %}
-  <p class="fonte">Fonte: erp.di, erp.di_adicao, erp.guia (DARE_GO_ICMS_IMP) e sistema.erp.motor_fiscal.conferir_di.</p>
+  <p class="fonte">Fonte: extrato e débito de cada DI, guia DARE-GO e recálculo da plataforma.</p>
 
   <h2>2. Parâmetros Legais de Importação</h2>
   <p class="tt">Tabela de alíquotas globais cadastradas (II, IPI, PIS/COFINS-Imp. e ICMS)</p>
@@ -576,7 +580,7 @@
       {% endfor %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.parametro_legal (empresa_id IS NULL).</p>
+  <p class="fonte">Fonte: parâmetros legais (TEC, TIPI, Lei 10.865/2004 e legislação de GO), homologados pela RT.</p>
 {% elif doc == 'd3_06_vendas' %}
   {%- set v_comps = vendas.get('competencias') or [] -%}
   {%- set v_tot = vendas.get('totais_simples') or {} -%}
@@ -640,7 +644,7 @@
       {% endif %}
     </tbody>
   </table>
-  <p class="fonte">Memória: alíquota efetiva = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12 (LC 123/2006, art. 18, §1º-A). Fonte: erp.apuracao, erp.guia e motor_fiscal.conferir_das.</p>
+  <p class="fonte">Memória: alíquota efetiva = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12 (LC 123/2006, art. 18, §1º-A). Fonte: PGDAS-D, guias DAS e recálculo da plataforma.</p>
 
   <h2>2. ICMS-ST e Outras Guias (Inventário por Competência)</h2>
   <p class="tt">Tabela 2 — Matriz guias × competência (DARE-GO ST, GNRE DF/MG/ES e DARF IPI)</p>
@@ -657,7 +661,7 @@
     <tbody>
       {% for ln in v_mlinhas %}
         <tr>
-          <td><strong>{{ rot(ln.tipo_guia, 'tipo_guia') }}</strong><br><span class="mono">{{ ln.tipo_guia }}</span></td>
+          <td><strong>{{ rot(ln.tipo_guia, 'tipo_guia') }}</strong></td>
           {% for comp in v_mcomps %}
             {%- set cel = ln.celulas.get(comp) if ln.celulas else none -%}
             <td class="num">{% if cel %}{{ brl(cel.valor_total_centavos) }}<br><span class="mono">{{ cel.qtd }} guia(s)</span>{% else %}—{% endif %}</td>
@@ -679,7 +683,7 @@
       {% endif %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.guia (DARE_GO_ST, GNRE_DF, GNRE_MG, GNRE_ES, DARF_IPI — estabelecimento Meia Ponte).</p>
+  <p class="fonte">Fonte: guias pagas pela Meia Ponte (DARE-GO de ST, GNRE DF/MG/ES e DARF de IPI).</p>
 
   {%- set v_st = vendas.get('st') -%}
   {%- set v_ipi = vendas.get('ipi') -%}
@@ -706,10 +710,10 @@
         <td class="num">{{ brl(v_seg.dif_segregado) }}</td></tr>
     </tbody>
   </table>
-  <p class="fonte">Importados = itens cujo NCM aparece nas DIs da empresa (importador equiparado a industrial: LC 123/2006, art. 18, § 4º, II; Res. CGSN 140/2018, art. 25, § 1º, II). Fonte: erp.documento_fiscal_item, erp.di_adicao e motor_fiscal.conferir_das.</p>
+  <p class="fonte">Importados = itens cujo NCM aparece nas DIs da empresa (importador equiparado a industrial: LC 123/2006, art. 18, § 4º, II; Res. CGSN 140/2018, art. 25, § 1º, II). Fonte: itens das NF-e de venda, adições das DIs e recálculo da plataforma.</p>
 
   <p class="tt">Tabela 4 — ICMS-ST destacado × devido pela MVA original, por competência e UF</p>
-  <p class="fonte">Memória: BC-ST = (item + IPI) × (1 + MVA original); ST = BC-ST × alíquota interna do destino − item × alíquota do ICMS próprio (4% interestadual de importado; interna em GO). Conv. ICMS 142/2018, cl. 11ª, § 1º, e 13ª, § 1º. Fonte: erp.item_tributo, erp.parametro_legal e motor_fiscal.conferir_st_vendas.</p>
+  <p class="fonte">Memória: BC-ST = (item + IPI) × (1 + MVA original); ST = BC-ST × alíquota interna do destino − item × alíquota do ICMS próprio (4% interestadual de importado; interna em GO). Conv. ICMS 142/2018, cl. 11ª, § 1º, e 13ª, § 1º. Fonte: itens das NF-e de venda, parâmetros legais e recálculo da plataforma.</p>
   {% if v_st.ausentes %}<p class="fonte"><strong>Parâmetro ausente:</strong> {{ v_st.ausentes|join(', ') }}</p>{% endif %}
   <table>
     <thead><tr><th>Competência</th><th>UF</th><th class="num">Itens</th><th class="num">ST destacado</th><th class="num">ST devido</th><th class="num">Dif. notas com ST</th><th class="num">ST não retida</th></tr></thead>
@@ -743,7 +747,7 @@
   </table>
   {% set sem_dest = v_ipi.linhas | selectattr('darf_sem_destaque_centavos') | list %}
   {% if sem_dest %}<p class="fonte">DARF sem IPI destacado nas NF-e do acervo em {% for l in sem_dest %}{{ l.competencia }} ({{ brl(l.darf_sem_destaque_centavos) }}){{ ', ' if not loop.last }}{% endfor %}: as notas dessa competência não estão no acervo, então não há crédito a calcular.</p>{% endif %}
-  <p class="fonte">No Simples não há crédito de IPI (LC 123/2006, art. 23); crédito usado = destacado − DARF, nunca negativo. Fonte: erp.item_tributo, erp.di_adicao, erp.guia (DARF_IPI) e motor_fiscal.conferir_ipi_vendas.</p>
+  <p class="fonte">No Simples não há crédito de IPI (LC 123/2006, art. 23); crédito usado = destacado − DARF, nunca negativo. Fonte: NF-e de venda, DIs e DARF de IPI do acervo.</p>
   {% endif %}
 
   <div class="caixa at">
@@ -792,7 +796,7 @@
       {% endif %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.apuracao (PGDAS_D) e erp.guia (DAS, DARE_GO_ICMS_IMP, DARE_GO_ST, GNRE_*) — Meia Ponte.</p>
+  <p class="fonte">Fonte: PGDAS-D e guias da competência (Meia Ponte).</p>
 
   {%- set f7_conc = fechamento.get('conciliacao') or [] -%}
   {% if f7_conc %}
@@ -811,7 +815,7 @@
       {% endfor %}
     </tbody>
   </table>
-  <p class="fonte">Positivo = recolhido a menor; negativo = recolhido a maior. Devido calculado pelas estações F5 (motor_fiscal.conferir_di) e F6 (conferir_das, conferir_st_vendas, conferir_ipi_vendas).</p>
+  <p class="fonte">Positivo = recolhido a menor; negativo = recolhido a maior. O devido vem dos recálculos dos Docs 05 e 06.</p>
   {% endif %}
 
   <h2>2. Roteiro de Fechamento Fiscal (7 Passos)</h2>
@@ -819,22 +823,20 @@
   <table>
     <thead>
       <tr>
-        <th>Passo</th>
-        <th>Etapa / Roteiro</th>
+        <th>Passo — Etapa</th>
         <th>Situação</th>
         <th>Divergência</th>
         <th>Causa</th>
         <th>Impacto</th>
         <th>Responsável / Prazo</th>
         <th>Evidência</th>
-        <th>Quarentena</th>
+        <th>Homologação</th>
       </tr>
     </thead>
     <tbody>
       {% for e in f7_etapas %}
         <tr>
-          <td class="mono"><strong>{{ e.passo if e.passo is not none else '—' }}</strong></td>
-          <td><strong>{{ e.titulo or '—' }}</strong>{% if e.descricao_roteiro %}<br><small>{{ e.descricao_roteiro }}</small>{% endif %}</td>
+          <td><strong><span class="mono">{{ e.passo if e.passo is not none else '—' }}</span> — {{ e.titulo or '—' }}</strong>{% if e.descricao_roteiro %}<br><small>{{ e.descricao_roteiro }}</small>{% endif %}</td>
           <td>{{ rot(e.situacao, 'situacao_fechamento') if e.situacao else '—' }}</td>
           <td>{{ e.divergencia_texto or '—' }}</td>
           <td>{{ e.causa or '—' }}</td>
@@ -844,11 +846,11 @@
           <td>{% if e.status_validacao %}{{ m.badge(e.status_validacao) }}{% else %}—{% endif %}</td>
         </tr>
       {% else %}
-        <tr><td colspan="9">—</td></tr>
+        <tr><td colspan="8">—</td></tr>
       {% endfor %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.fechamento_fiscal_etapa (ordenado por passo).</p>
+  <p class="fonte">Fonte: roteiro de fechamento revisto pelo Grupo G07 e homologado pela RT.</p>
 {% elif doc == 'd3_08_auditoria_nfse' %}
   {%- set nfse_doc = nfse_aud.get('nfse') or {} -%}
   {%- set nfse_res = nfse_aud.get('resultado') or {} -%}
@@ -891,11 +893,11 @@
         {% endfor %}
       </tbody>
     </table>
-    <p class="fonte">Fonte: erp.vw_auditoria_retencoes_d3 e erp.documento_fiscal.</p>
+    <p class="fonte">Fonte: espelho da NFS-e do enunciado.</p>
   {% endif %}
 
   <h2>2. Papel de Trabalho da Auditoria (6 Linhas)</h2>
-  <p class="tt">Tabela 2 — Confronto das retenções e itens qualitativos (motor fiscal)</p>
+  <p class="tt">Tabela 2 — Confronto das retenções e itens qualitativos (recálculo da plataforma)</p>
   <table>
     <thead>
       <tr>
@@ -922,15 +924,14 @@
       {% endfor %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: sistema.erp.motor_fiscal.auditar_retencoes (parâmetros e papéis de trabalho no PostgreSQL).</p>
+  <p class="fonte">Fonte: recálculo da plataforma pela IN RFB 1.234/2012, Anexo I.</p>
 
   <h2>3. Achados de Auditoria</h2>
   <p class="tt">Tabela 3 — Quadro consolidado de achados da NFS-e</p>
   <table>
     <thead>
       <tr>
-        <th>Código</th>
-        <th>Título</th>
+        <th>Achado</th>
         <th>Evidência</th>
         <th>Risco</th>
         <th>Providência</th>
@@ -942,8 +943,7 @@
     <tbody>
       {% for a in nfse_ach %}
         <tr>
-          <td class="mono">{{ a.codigo or '—' }}</td>
-          <td>{{ a.titulo or '—' }}</td>
+          <td><strong><span class="mono">{{ a.codigo or '—' }}</span> — {{ a.titulo or '—' }}</strong></td>
           <td>{{ a.objetivo_ou_evidencia or '—' }}{% if a.norma_referencia %}<br><span class="mono">{{ a.norma_referencia }}</span>{% endif %}</td>
           <td>{{ a.procedimento_ou_risco or '—' }}</td>
           <td>{{ a.conclusao_ou_correcao or '—' }}</td>
@@ -952,11 +952,11 @@
           <td>{{ rot(a.situacao_achado, 'situacao_achado') if a.situacao_achado else '—' }}{% if a.status_validacao %}<br>{{ m.badge(a.status_validacao) }}{% endif %}</td>
         </tr>
       {% else %}
-        <tr><td colspan="8">—</td></tr>
+        <tr><td colspan="7">—</td></tr>
       {% endfor %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.auditoria_folha (tipo_registro = 'achado_nfse').</p>
+  <p class="fonte">Fonte: achados da auditoria registrados pelo Grupo G07.</p>
 
   <h2>4. Fontes e Dispositivos Legais</h2>
   <p class="tt">Tabela 4 — Fontes oficiais, parâmetros federais e premissas normativas</p>
@@ -997,7 +997,7 @@
       {% endif %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.parametro_legal e erp.consulta_normativa (decisao_impactada = 'F8').</p>
+  <p class="fonte">Fonte: parâmetros legais e premissas da auditoria da NFS-e.</p>
 
   <h2>5. Conclusão da Auditoria</h2>
   <table class="ficha keep">
@@ -1012,15 +1012,15 @@
 {% elif doc == 'd3_09_premissas' %}
   <h2>1. Situações de risco</h2>
   {{ _tab_consultas_d3(riscos_d3, 'Tabela 1 — Situações de risco identificadas') }}
-  <p class="fonte">Fonte: erp.consulta_normativa (dossie = 'D3', enunciado iniciado por “Risco”).</p>
+  <p class="fonte">Fonte: registro de riscos do Grupo G07.</p>
 
   <h2>2. Dúvidas para validação coletiva</h2>
   {{ _tab_consultas_d3(duvidas_d3, 'Tabela 2 — Dúvidas para validação coletiva') }}
-  <p class="fonte">Fonte: erp.consulta_normativa (dossie = 'D3', enunciado iniciado por “Dúvida”).</p>
+  <p class="fonte">Fonte: registro de dúvidas do Grupo G07.</p>
 
   <h2>3. Premissas e consultas</h2>
   {{ _tab_consultas_d3(premissas_d3, 'Tabela 3 — Premissas e consultas normativas') }}
-  <p class="fonte">Fonte: erp.consulta_normativa (dossie = 'D3', demais registros).</p>
+  <p class="fonte">Fonte: registro de premissas do Grupo G07.</p>
 
   <h2>4. Fontes oficiais dos parâmetros</h2>
   <p class="tt">Tabela 4 — Fontes oficiais dos parâmetros fiscais ({{ fontes_d3|length }})</p>
@@ -1050,7 +1050,7 @@
       {% endfor %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: erp.parametro_legal (empresa_id IS NULL).</p>
+  <p class="fonte">Fonte: parâmetros legais homologados pela RT.</p>
 {% elif doc == 'd3_10_ia' %}
   <div class="caixa in">
     <span class="rot">Regra de governança — uso de inteligência artificial</span>
@@ -1087,11 +1087,13 @@
       {% endfor %}
     </tbody>
   </table>
-  <p class="fonte">Fonte: auditoria.diario_ia (dossie = 'D3').</p>
+  <p class="fonte">Fonte: diário de uso de IA do Grupo G07.</p>
 {% endif %}
 
-{% for s in secoes %}
+{% for s in secoes_fecho %}
+<div class="texto-d3">
   <h2>{{ s.titulo|md_inline }}</h2>
   {{ md(s.conteudo_md) }}
+</div>
 {% endfor %}
 {% endblock %}

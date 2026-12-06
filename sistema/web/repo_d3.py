@@ -1688,18 +1688,18 @@ def _conciliar_fechamento(
             dev_fed = None if dev_fed is None or any(v is None for v in vals) else dev_fed + sum(vals)
             dec_fed += sum(int(dec.get(t) or 0) for t in ("ii", "ipi", "pis", "cofins"))
         # Tributos federais da DI sao debitados no registro: o declarado na DI e o pago.
-        _linha("II, IPI, PIS e Cofins na importação", "F5 · motor_fiscal.conferir_di", dev_fed, dec_fed, dec_fed)
+        _linha("II, IPI, PIS e Cofins na importação", "Doc 05 · recálculo por DI", dev_fed, dec_fed, dec_fed)
         icms = [(d.get("resultado") or {}).get("icms") or {} for d in dis_mes]
         dev_icms = None if any(i.get("icms_centavos") is None for i in icms) else sum(int(i["icms_centavos"]) for i in icms)
         pagos = [i.get("guia_centavos") for i in icms if i.get("guia_centavos") is not None]
-        _linha("ICMS-importação (DARE-GO)", "F5 · motor_fiscal.conferir_di", dev_icms, None, sum(pagos) if pagos else None)
+        _linha("ICMS-importação (DARE-GO)", "Doc 05 · recálculo por DI", dev_icms, None, sum(pagos) if pagos else None)
 
     vendas = vendas or {}
     comp_das = next((c for c in vendas.get("competencias") or [] if c.get("competencia") == comp_mm_aaaa), None)
     if comp_das:
         seg = comp_das.get("das_segregado_centavos")
         dev = seg if seg is not None else comp_das.get("das_recalculado_centavos")
-        fonte = "F6 · conferir_das (Anexo II segregado)" if seg is not None else "F6 · conferir_das (Anexo I)"
+        fonte = "Doc 06 · DAS com o Anexo II" if seg is not None else "Doc 06 · DAS pelo Anexo I"
         _linha("DAS (Simples Nacional)", fonte, dev, comp_das.get("das_declarado_centavos"), comp_das.get("das_guia_centavos"))
 
     mat = vendas.get("matriz_guias") or {}
@@ -1718,14 +1718,14 @@ def _conciliar_fechamento(
     st = vendas.get("st")
     if st and st.get("totais") is not None:
         lst = [l for l in st.get("linhas") or [] if l.get("competencia") == comp_mm_aaaa]
-        _linha("ICMS-ST (DARE-GO e GNRE)", "F6 · conferir_st_vendas",
+        _linha("ICMS-ST (DARE-GO e GNRE)", "Doc 06 · ST item a item",
                sum(l["devido_centavos"] for l in lst), sum(l["destacado_centavos"] for l in lst),
                pago_st if tem_guia_st else None)
     elif tem_guia_st:
-        _linha("ICMS-ST (DARE-GO e GNRE)", "erp.guia (sem itens de NF-e para recalcular)", None, None, pago_st)
+        _linha("ICMS-ST (DARE-GO e GNRE)", "Guias pagas (sem NF-e para recalcular)", None, None, pago_st)
     if darf_ipi is not None:
         # Optante: IPI da revenda esta no DAS; nada e devido por DARF (LC 123/2006, art. 13).
-        _linha("IPI por DARF (fora do DAS)", "F6 · conferir_ipi_vendas", 0, None, darf_ipi)
+        _linha("IPI por DARF (fora do DAS)", "Doc 06 · IPI do optante", 0, None, darf_ipi)
     return linhas
 
 
@@ -1781,14 +1781,14 @@ def _montar_fechamento_fiscal(
         return {"titulo": titulo, "fonte": fonte, "valor_centavos": None, "disponivel": False}
 
     pilares: dict[str, dict[str, Any]] = {
-        "faturamento": _pilar("Faturamento (PGDAS-D)", "erp.apuracao (PGDAS_D)", fat_vals),
-        "das_declarado": _pilar("DAS declarado (PGDAS-D)", "erp.apuracao (PGDAS_D)", das_decl_vals),
-        "das_pago": _pilar("DAS pago (Guia DAS)", "erp.guia (DAS)", das_pago_vals),
-        "icms_importacao": _pilar("ICMS-Importação (DARE-GO)", "erp.guia (DARE_GO_ICMS_IMP)", icms_imp_vals),
-        "icms_st": _pilar("ICMS-ST (DARE-GO + GNRE)", "erp.guia (DARE_GO_ST + GNRE_*)", icms_st_vals),
+        "faturamento": _pilar("Faturamento (PGDAS-D)", "PGDAS-D da competência", fat_vals),
+        "das_declarado": _pilar("DAS declarado (PGDAS-D)", "PGDAS-D da competência", das_decl_vals),
+        "das_pago": _pilar("DAS pago (Guia DAS)", "Guia DAS e comprovante", das_pago_vals),
+        "icms_importacao": _pilar("ICMS-Importação (DARE-GO)", "DARE-GO de ICMS-importação", icms_imp_vals),
+        "icms_st": _pilar("ICMS-ST (DARE-GO + GNRE)", "DARE-GO de ST e GNRE", icms_st_vals),
         "contabilidade": {
             "titulo": "Contabilidade (Razão / Diário)",
-            "fonte": "erp.lancamento (sem escrituração para Meia Ponte)",
+            "fonte": "Escrituração contábil (sem dados no D3; fica para o D4)",
             "valor_centavos": None,
             "disponivel": False,
         },
