@@ -1,0 +1,99 @@
+{
+  "cwd": "C:/Users/Asa Branca/Github/UnB-Laboratorio-Contabil/plataforma",
+  "max_parallel": 2,
+  "max_parallel_gates": 1,
+  "defaults": {
+    "executor": [
+      "agy-run",
+      "-y",
+      "-m",
+      "gemini-4-neon-high",
+      "-f",
+      "gemini-4-neon-medium",
+      "-t",
+      "1800"
+    ],
+    "validator": [
+      "agy-run",
+      "-r",
+      "-m",
+      "gemini-4-carbon-medium",
+      "-f",
+      "gemini-4-neon-medium",
+      "-t",
+      "600"
+    ],
+    "attempts": 3,
+    "timeout": 1800,
+    "commit": true,
+    "worktree": true,
+    "auto_context": true,
+    "resume_session": true
+  },
+  "batch": "d4-tecnico-a",
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "feat(d4): extrator do snapshot",
+      "spec_file": "specs/T01.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md",
+        "sistema/pg/db.py"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_extrair.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-medium",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ]
+    },
+    {
+      "id": "T05",
+      "title": "feat(d4): motor Modelos A e B",
+      "spec_file": "specs/T05.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_motor_reforma.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ]
+    }
+  ]
+}

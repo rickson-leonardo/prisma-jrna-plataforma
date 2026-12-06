@@ -1,0 +1,292 @@
+{
+  "cwd": "C:/Users/Asa Branca/Github/UnB-Laboratorio-Contabil/plataforma",
+  "max_parallel": 3,
+  "max_parallel_gates": 1,
+  "defaults": {
+    "executor": [
+      "agy-run",
+      "-y",
+      "-m",
+      "gemini-4-neon-high",
+      "-f",
+      "gemini-4-neon-medium",
+      "-t",
+      "1800"
+    ],
+    "validator": [
+      "agy-run",
+      "-r",
+      "-m",
+      "gemini-4-carbon-medium",
+      "-f",
+      "gemini-4-neon-medium",
+      "-t",
+      "600"
+    ],
+    "attempts": 3,
+    "timeout": 1800,
+    "commit": true,
+    "worktree": true,
+    "auto_context": true,
+    "resume_session": true
+  },
+  "batch": "d4-tecnico-b",
+  "tasks": [
+    {
+      "id": "T02",
+      "title": "feat(d4): diagnostico de cobertura",
+      "spec_file": "specs/T02.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_diagnostico.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-hydrogen-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": null
+    },
+    {
+      "id": "T03",
+      "title": "feat(d4): classificador do extrato",
+      "spec_file": "specs/T03.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_classificar_banco.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ]
+    },
+    {
+      "id": "T06",
+      "title": "feat(d4): conferencia contabil",
+      "spec_file": "specs/T06.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_conferencia_contabil.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-medium",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ]
+    },
+    {
+      "id": "T04",
+      "title": "feat(d4): indicadores da Parte II",
+      "spec_file": "specs/T04.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md",
+        "sistema/d4/classificar_banco.py",
+        "sistema/d4/motor_reforma.py"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_indicadores.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ],
+      "depends_on": [
+        "T03"
+      ]
+    },
+    {
+      "id": "T07",
+      "title": "feat(d4): conciliacao e sinais de grupo",
+      "spec_file": "specs/T07.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md",
+        "sistema/d4/classificar_banco.py"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_conciliacao.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ],
+      "depends_on": [
+        "T03"
+      ]
+    },
+    {
+      "id": "T08",
+      "title": "feat(d4): matriz de evidencias",
+      "spec_file": "specs/T08.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md",
+        "sistema/d4/indicadores.py"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_evidencias.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-medium",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-medium",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ],
+      "depends_on": [
+        "T04"
+      ]
+    },
+    {
+      "id": "T09",
+      "title": "feat(d4): planilha com formulas",
+      "spec_file": "specs/T09.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md",
+        "sistema/d4/motor_reforma.py",
+        "sistema/web/planilha_dossie3.py"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_planilha.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-medium",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ],
+      "depends_on": [
+        "T04",
+        "T06",
+        "T07",
+        "T08"
+      ]
+    },
+    {
+      "id": "T10",
+      "title": "feat(d4): rodar tudo e relatorio",
+      "spec_file": "specs/T10.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_rodar_tudo.py",
+        "python -m pytest -q sistema/testes -k d4"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-hydrogen-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": null,
+      "depends_on": [
+        "T09",
+        "T02"
+      ]
+    }
+  ]
+}
