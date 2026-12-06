@@ -1,4 +1,5 @@
 {
+  "batch": "d4-tecnico",
   "cwd": "C:/Users/Asa Branca/Github/UnB-Laboratorio-Contabil/plataforma",
   "max_parallel": 3,
   "max_parallel_gates": 1,
@@ -30,8 +31,70 @@
     "auto_context": true,
     "resume_session": true
   },
-  "batch": "d4-tecnico-b",
   "tasks": [
+    {
+      "id": "T01",
+      "title": "feat(d4): leitura da caixa de areia",
+      "spec_file": "specs/T01.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md",
+        "sistema/d4/conexao.py"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_base.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-medium",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ]
+    },
+    {
+      "id": "T05",
+      "title": "feat(d4): motor Modelos A e B",
+      "spec_file": "specs/T05.md",
+      "context_files": [
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_motor_reforma.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ]
+    },
     {
       "id": "T02",
       "title": "feat(d4): diagnostico de cobertura",
@@ -52,14 +115,18 @@
         "-t",
         "1800"
       ],
-      "validator": null
+      "validator": null,
+      "depends_on": [
+        "T01"
+      ]
     },
     {
       "id": "T03",
       "title": "feat(d4): classificador do extrato",
       "spec_file": "specs/T03.md",
       "context_files": [
-        "docs/planos_d4/00_PLANO_D4_TECNICO.md"
+        "docs/planos_d4/00_PLANO_D4_TECNICO.md",
+        "sistema/d4/conexao.py"
       ],
       "gates": [
         "python -m pytest -q sistema/testes/test_d4_classificar_banco.py"
@@ -83,6 +150,9 @@
         "gemini-4-neon-medium",
         "-t",
         "600"
+      ],
+      "depends_on": [
+        "T01"
       ]
     },
     {
@@ -114,6 +184,9 @@
         "gemini-4-neon-medium",
         "-t",
         "600"
+      ],
+      "depends_on": [
+        "T01"
       ]
     },
     {
@@ -149,7 +222,8 @@
         "600"
       ],
       "depends_on": [
-        "T03"
+        "T03",
+        "T05"
       ]
     },
     {
@@ -284,8 +358,8 @@
       ],
       "validator": null,
       "depends_on": [
-        "T09",
-        "T02"
+        "T02",
+        "T09"
       ]
     }
   ]

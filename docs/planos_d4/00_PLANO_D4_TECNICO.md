@@ -1,169 +1,194 @@
 # Dossiê 4: plano da parte técnica (números, scripts, planilha)
 
-> **Executor:** Antigravity com o orquestrador Gemini (`gemini-pro-orchestrator-argon`) como `self`, seguindo a skill `agent-routing`.
-> **Autor do plano:** Claude (06/12/2026). Claude não executa; só revisa o resultado final.
-> **Prazo do D4:** 14/12/2026, 23h59. A parte técnica deve terminar até **10/12/2026**, para sobrar tempo para os textos.
+> **Executor:** Antigravity, com o orquestrador Gemini (`gemini-pro-orchestrator-argon`) como `self`, seguindo a skill `agent-routing`.
+> **Autor do plano:** Claude (06/12/2026). Claude não executa; revisa o resultado final.
+> **Modo de execução: de 0 a 100, sem paradas.** A usuária quer o trabalho completo e depois corrige. O orquestrador não pede confirmação no meio. Dúvida ou bloqueio vira registro em `docs/planos_d4/saida/LOG_ORQUESTRADOR.md`, e ele segue com o que for possível.
+> **Prazo do D4:** 14/12/2026, 23h59. A parte técnica deve terminar até **10/12/2026**.
 
 ## 1. Objetivo
 
-Gerar, **só por script**, todos os números de que o D4 precisa:
-- Parte II do Doc 1 (21 perguntas sobre os documentos);
+Gerar, por script, todos os números de que o D4 precisa:
+- Parte II do Doc 1 (perguntas respondíveis por número);
 - simulação dos Modelos A e B (seção 5 da atividade);
 - matriz de evidências;
 - conciliação bancária e conferência contábil;
-- planilha `.xlsx` com fórmulas.
+- planilha `.xlsx` com fórmulas;
+- as mudanças de banco que a plataforma precisa para guardar e homologar esses resultados.
 
-**Fora do escopo deste plano** (Claude faz depois): Parte I (legislação), parecer, resposta à carta dos sócios, ética e textos dos PDFs.
+**Fora do escopo** (Claude faz depois): Parte I (legislação), parecer, resposta à carta dos sócios, ética e textos dos PDFs.
 
-## 2. Fontes de verdade
+## 2. Referências: leia antes de começar
 
-1. **Banco de produção (Supabase).** É a fonte primária. O `localhost` está desatualizado e **não deve ser usado**.
-2. **Arquivos em `../D4/`.** Só para conferência e para nomear evidências: extratos `.xlsx`, balancetes `.xlsx`, ficha de estoque `.xlsx` e nomes dos PDFs.
-3. **Enunciado:** `../D4/Atividade_Dossie4_Doc1_SN_Reforma_Tributaria_ALUNOS.docx`, seções 4, 5, 7 e 8.
-4. **Carta dos sócios:** `../D4/Carta_dos_socios_ao_contador_Goiania.pdf`.
-5. **Proibido:** `Arquivado_antigo`, rascunhos, contas feitas na conversa.
+| O quê | Onde | Para quê |
+|---|---|---|
+| Enunciado do D4, Doc 1 | `../D4/Atividade_Dossie4_Doc1_SN_Reforma_Tributaria_ALUNOS.docx` (seções 4, 5, 7, 8) | Premissas, fórmulas, perguntas |
+| Carta dos sócios | `../D4/Carta_dos_socios_ao_contador_Goiania.pdf` | Fatos alegados (R$ 2,4 mi; R$ 250–330 mil/mês; teto; PIX dos sócios) |
+| Acervo do D4 | `../D4/` (livros, balancetes, extratos, ~2.200 PDFs M##/F##/Goiania) | Nomes de arquivo para as evidências |
+| Material dos dossiês anteriores | `../D1/`, `../D2/`, `../D3/` | Como o professor pede as coisas; aulas citadas |
+| Devolutivas e resultados | `../Resultado/` | O que o professor já corrigiu (não repetir erros) |
+| Como o D3 foi feito | `docs/PLANO_D3_FISCAL.md`, `docs/planos_d3/00_REVISAO_CLAUDE.md`, `docs/D3_REGISTRO_REVISAO.md` | Regras de isolamento, padrão de SQL, lições |
+| Padrões de código | `sistema/web/repo_d3.py` (funções `_montar_*` puras + `carregar_*`), `sistema/web/planilha_dossie3.py` (estilo da planilha), `sistema/pg/migrations/011–013` (padrão de migração) | Copiar o estilo; **não alterar** |
+| SQL com trava | `docs/revisao_d3_sql/26_homologa_textos.sql` | Modelo de SQL de dado |
+| Dicionário e modelo de dados | `docs/dicionario.md`, `docs/er.md`, `docs/decisoes.md` | Significado das tabelas |
 
-## 3. Mapa dos dados (conferido por Claude no Supabase em 06/12/2026)
+## 3. O banco: caixa de areia
 
-| Empresa | `empresa_id` | Estabelecimentos (`id`) | O que existe no banco |
+- **Supabase** é a produção e a fonte de verdade. **Ninguém do D4 conecta nele.**
+- **Caixa de areia:** `lab_d4_caixa`, no Postgres local. É uma cópia completa dos esquemas `erp`, `auditoria` e `acervo` do Supabase, criada por `docs/planos_d4/caixa_areia/criar_caixa.ps1`. A data e as impressões digitais da cópia ficam em `caixa_areia/ultima_criacao.txt`.
+- **Toda conexão passa por `sistema/d4/conexao.py` (`conectar_caixa()`).** Ela recusa qualquer banco que não seja `localhost/lab_d4_caixa` (testado em `test_d4_conexao.py`). Não use `sistema/pg/db.py` no D4: o `lab_contabil` local está desatualizado.
+- Na caixa, o Gemini **pode** ler, criar tabela, criar coluna e gravar resultado, mas **só aplicando arquivos SQL** (§9). Nada de comando solto: o que não está em arquivo não chega à produção.
+
+### Mapa dos dados (conferido no Supabase em 06/12/2026)
+
+| Empresa | `empresa_id` | Estabelecimentos (`id`) | O que existe |
 |---|---|---|---|
 | Rota Sul Importadora Ltda (D4, SC) | **2** | 3 matriz Joinville/SC; 4 filial Itajaí/SC | 1.873 lançamentos (2025: 1.134; 2026: 739), 37 contas, contas bancárias 1 (553 mov.) e 2 (141 mov.), CT-e, NFS-e, faturas. **Nenhuma NF-e de saída** |
-| Meia Ponte Pneus (D4, GO) | **3** | 5 único Goiânia/GO | NF-e de saída 2026: 183; NF-e de compra 8; NF-e de importação 4; CT-e 12; NFS-e 16; conta bancária 3 (428 mov., jan–ago/2026); 8 PGDAS em `erp.apuracao`. **Nenhum lançamento contábil** |
-| Rota Sul do D2/D3 (GO) | 1 | 1, 2 | **Congelada. Não ler para o D4, não alterar** |
+| Meia Ponte Pneus (D4, GO) | **3** | 5 Goiânia/GO | NF-e de saída 2026: 183; compra: 8; importação: 4; CT-e 12; NFS-e 16; conta bancária 3 (428 mov., jan–ago/2026); 8 PGDAS em `erp.apuracao`. **Nenhum lançamento contábil** |
+| Rota Sul do D2/D3 (GO) | 1 | 1, 2 | **Congelada: não ler para o D4, não alterar** |
 | Horizonte, CFDT, PRISMA | 4, 5, 6 | — | Fora do D4 |
 
-Tabelas úteis (esquema `erp`):
+Tabelas úteis (`erp`):
 - `lancamento`, `partida` (`lancamento_id`, `conta_id`, `dc`, `valor_centavos`), `conta_contabil`, `saldo`;
 - `conta_bancaria`, `movimento_bancario` (`tipo_dc`, `valor_centavos`, `saldo_apos_centavos`, `historico`, `doc_ref`);
-- `documento_fiscal` (`tipo_documento`, `uf_destino`, `ind_ie_destinatario`, `destinatario_pessoa_id`, `valor_total_centavos`, `doc_ref`), `item_tributo`, `pessoa`;
-- `guia`, `apuracao`, `estoque_movimento`;
-- view `vw_d4_faturamento_grupo_economico` (`ano_mes`, `empresa_chave`, `qtd_nfes`, `faturamento_centavos`).
+- `documento_fiscal` (`tipo_documento`, `uf_destino`, `ind_ie_destinatario`, `destinatario_pessoa_id`, `valor_total_centavos`, `doc_ref`), `documento_fiscal_item`, `item_tributo`;
+- `pessoa`, `pessoa_identificador`;
+- `guia`, `guia_composicao`, `apuracao`, `estoque_movimento`, `cambio`, `comprovante`, `recibo`, `liquidacao_cartao`, `fechamento_caixa`, `contrato_credito`, `parcela`;
+- view `vw_d4_faturamento_grupo_economico`.
 
-Os nomes da tabela de itens da NF-e e da tabela de arquivos **não** foram conferidos: o T01 deve descobri-los no `information_schema`.
+O esquema `acervo` traz o que foi extraído dos arquivos: `ext_extrato_linha` (1.122), `ext_balancete_linha` (1.310), `ext_diario_lancamento`, `ext_razao_linha`, `ext_estoque_linha` (ficha de abertura), `ext_documento` e `bru_arquivo` (nomes dos arquivos). **Use esses dados antes de abrir os `.xlsx`.**
 
-**Fato que muda o método.** A Rota Sul (empresa 2) não tem NF-e de saída no banco. O enunciado diz que a receita B2C dela vem de "depósitos de numerário e créditos de cartão nos extratos". Por isso a receita da Rota Sul é medida por **duas fontes**: as contas de receita da contabilidade e a classificação do extrato. As duas são comparadas, e as diferenças são registradas. Nenhuma das duas é ajustada para "bater".
+**Fato que muda o método.** A Rota Sul (empresa 2) não tem NF-e de saída no banco. O enunciado diz que a receita B2C dela vem dos "depósitos de numerário e créditos de cartão nos extratos". Por isso a receita da Rota Sul é medida por duas fontes, as contas de receita da contabilidade e o extrato classificado, e as duas são comparadas.
 
 ## 4. Regras invioláveis (valem para todo worker)
 
-1. **D1, D2 e D3 congelados.** Não alterar nenhum arquivo fora de `sistema/d4/`, `sistema/testes/test_d4_*.py` e `docs/planos_d4/`. Em especial, não tocar em `sistema/web/*`, `emissor_*`, `planilha_dossie*`, `repo_d2.py`, `repo_d3.py`, `banco/`, `sistema/video/`.
-2. **O Gemini propõe, a usuária aplica.** Nenhum worker executa escrita no Supabase. Toda mudança de banco (tabela, coluna, view, correção de dado, gravação de resultado) segue o canal de ida e volta do **§9**. O código nunca fica travado esperando o banco: enquanto a proposta não for aplicada, o cálculo roda sobre o snapshot e marca o resultado como `provisorio_ate: "PB-T03-1"`.
-3. **Testes nunca usam o banco.** Testes usam fixtures pequenas em memória. Valores de fixture não são "o gabarito do caso".
-4. **Nenhum número digitado.** Todo número de saída vem de função. As premissas do enunciado (seção 4) entram **uma vez**, num dicionário `PREMISSAS_ENUNCIADO`, com a fonte "Atividade D4 Doc 1, seção 4". Assim as médias recalculadas podem ser comparadas com elas.
-5. **Dinheiro em centavos inteiros** (`int`). Percentuais com `Decimal`. Arredondamento só na apresentação (`ROUND_HALF_UP`, 2 casas).
-6. **Divergência não se corrige: se registra.** Toda diferença entre fontes vai para a lista `divergencias` (fonte A, fonte B, valor A, valor B, diferença, evidência).
-7. **Sem credenciais em arquivo.** `DATABASE_URL` só na variável de ambiente da sessão da usuária.
-8. **Sem dados pessoais reais.** O acervo é fictício. Mesmo assim, não enviar nada para serviços externos.
-9. Código enxuto (ponytail): funções puras `montar_*` testáveis e uma função `carregar_*` fina que lê o snapshot.
+1. **D1, D2 e D3 congelados.** Não alterar arquivo fora de `sistema/d4/`, `sistema/testes/test_d4_*.py`, `docs/planos_d4/` e `sistema/pg/migrations/014_d4_*.sql`. Em especial, não tocar em `sistema/web/*`, `emissor_*`, `planilha_dossie*`, `repo_d2.py`, `repo_d3.py`, `sistema/pg/db.py`, `sistema/d4/conexao.py`, `banco/`, `sistema/video/`.
+2. **Produção intocável.** Só `conectar_caixa()`. A produção recebe SQL **apenas** pelas mãos da usuária, no fim (§9.4).
+3. **Testes nunca usam banco.** Fixtures pequenas em memória. Valor de fixture não é "gabarito do caso".
+4. **Nenhum número digitado.** Todo número de saída vem de função. As premissas do enunciado entram uma vez em `PREMISSAS_ENUNCIADO` (T05), com a fonte.
+5. **Dinheiro em centavos inteiros** (`int`). Percentuais com `Decimal`. Arredondamento `ROUND_HALF_UP` só na apresentação.
+6. **Divergência se registra, não se corrige.** Diferença entre fontes vai para `divergencias` (fonte A, fonte B, valor A, valor B, diferença, evidência).
+7. **Sem credenciais em arquivo versionado.** `.env.d4` é ignorado pelo git; não copie o conteúdo dele para lugar nenhum.
+8. **Sem envio de dados para serviços externos.**
+9. Código enxuto (ponytail): funções puras `montar_*` e uma `carregar_*` fina.
 
 ## 5. Arquitetura
 
 ```
-Supabase ──(T01 extrator, rodado UMA vez pela usuária)──► docs/planos_d4/dados/base_d4.json
-../D4/*.xlsx ─────────────────────────────────────────────┘
-                     │
+Supabase ──(criar_caixa.ps1, só leitura)──► lab_d4_caixa (local)
+                                               │ conectar_caixa()
+                       T01 sistema/d4/base.py: carregar_base(conn) → dict
+                                               │
    T02 diagnóstico · T03 banco · T04 indicadores · T05 motor A/B · T06 contábil · T07 conciliação · T08 evidências
-                     │  (funções puras em sistema/d4/, leem o snapshot)
-                     ▼
-   T09 planilha D4_Memoria_Calculo.xlsx  ·  T10 rodar_tudo → docs/planos_d4/saida/*.md + RELATORIO_TECNICO.md
+                         (funções puras sobre o dict; testes com fixture)
+                                               ▼
+   T09 planilha  ·  T10 rodar_tudo → docs/planos_d4/saida/*  ·  §9 propostas SQL aplicadas na caixa → teste de fogo
 ```
 
-**Por que snapshot:** os workers rodam em worktrees isolados, sem credencial. O snapshot é um JSON versionado (dados fictícios), e todos os scripts ficam reprodutíveis e testáveis.
+## 6. Tarefas e roteamento (um lote só: `batch_d4.json`)
 
-## 6. Tarefas e roteamento
+| ID | Tarefa | Depende de | Executor | Validador |
+|---|---|---|---|---|
+| T01 | Camada de leitura `base.py` | — | `gemini-4-neon-high` | `gemini-4-carbon-medium` |
+| T05 | Motor dos Modelos A e B | — | `gemini-4-neon-high` | `gemini-4-carbon-high` |
+| T02 | Diagnóstico de cobertura | T01 | `gemini-4-hydrogen-high` | — (gate) |
+| T03 | Classificador do extrato | T01 | `gemini-4-neon-high` | `gemini-4-carbon-high` |
+| T06 | Conferência contábil | T01 | `gemini-4-neon-high` | `gemini-4-carbon-medium` |
+| T04 | Indicadores da Parte II | T03, T05 | `gemini-4-neon-high` | `gemini-4-carbon-high` |
+| T07 | Conciliação e sinais de grupo econômico | T03 | `gemini-4-neon-high` | `gemini-4-carbon-high` |
+| T08 | Matriz de evidências | T04 | `gemini-4-neon-medium` | `gemini-4-carbon-medium` |
+| T09 | Planilha com fórmulas | T04, T05, T06, T07, T08 | `gemini-4-neon-high` | `gemini-4-carbon-medium` |
+| T10 | Rodar tudo e relatório | T02, T09 | `gemini-4-hydrogen-high` | — (gate) |
 
-| ID | Tarefa | Arquivos novos | Depende de | Executor | Validador |
-|---|---|---|---|---|---|
-| T01 | Extrator do snapshot | `sistema/d4/__init__.py`, `sistema/d4/extrair_base.py`, `test_d4_extrair.py` | — | `gemini-4-neon-high` | `gemini-4-carbon-medium` |
-| T05 | Motor Modelos A e B | `sistema/d4/motor_reforma.py`, `test_d4_motor_reforma.py` | — | `gemini-4-neon-high` | `gemini-4-carbon-high` |
-| **M1** | **Passo manual:** rodar T01 no Supabase e commitar o snapshot | `docs/planos_d4/dados/base_d4.json` | T01 | usuária + orquestrador | orquestrador confere contagens (§3) |
-| T02 | Diagnóstico de cobertura | `sistema/d4/diagnostico.py`, teste | M1 | `gemini-4-hydrogen-high` | null (gate basta) |
-| T03 | Classificador do extrato | `sistema/d4/classificar_banco.py`, teste | M1 | `gemini-4-neon-high` | `gemini-4-carbon-high` |
-| T06 | Conferência contábil | `sistema/d4/conferencia_contabil.py`, teste | M1 | `gemini-4-neon-high` | `gemini-4-carbon-medium` |
-| T04 | Indicadores da Parte II | `sistema/d4/indicadores.py`, teste | T03 | `gemini-4-neon-high` | `gemini-4-carbon-high` |
-| T07 | Conciliação e sinais de grupo econômico | `sistema/d4/conciliacao.py`, teste | T03 | `gemini-4-neon-high` | `gemini-4-carbon-high` |
-| T08 | Matriz de evidências | `sistema/d4/evidencias.py`, teste | T04 | `gemini-4-neon-medium` | `gemini-4-carbon-medium` |
-| T09 | Planilha com fórmulas | `sistema/d4/planilha_d4.py`, teste | T04, T05, T06, T07, T08 | `gemini-4-neon-high` | `gemini-4-carbon-medium` |
-| T10 | Rodar tudo e relatório | `sistema/d4/rodar_tudo.py`, `docs/planos_d4/saida/` | T09 | `gemini-4-hydrogen-high` | null |
-
-- Fallback de cota em todos: `-f gemini-4-neon-medium`. **Nunca** `claude-*` como fallback: a cota do Claude está em 76%.
-- Os IDs seguem a lista do `agy models` de 05/12/2026. Se algum ID não existir, o orquestrador troca pelo mais próximo e anota em `docs/planos_d4/saida/LOG_ORQUESTRADOR.md`.
 - Specs: `docs/planos_d4/specs/T01.md` … `T10.md`.
-- Lotes:
-  - `batch_d4_a.json`: T01 e T05, em paralelo;
-  - passo M1;
-  - `batch_d4_b.json`: T02 a T10.
+- Fallback de cota: `-f gemini-4-neon-medium`. **Nunca** `claude-*` (cota do Claude em 76%).
+- IDs conforme o `agy models` de 05/12/2026. Se um ID não existir, troque pelo mais próximo e anote no LOG.
 
-## 7. Sequência para o orquestrador
+## 7. Sequência do orquestrador (sem paradas)
 
-0. Ler o **§9** (canal de banco) antes de tudo.
-1. `cd plataforma`, `git status`. Os arquivos sujos que já existem (`banco/trabalho.db`, `sistema/video/*`, `.mcp.json`, `docs/revisao_d3_sql/validacao/*`) **não são do D4**: não adicionar, não apagar, não commitar.
-2. Conferir que está no ramo `d4-tecnico` (Claude já criou, com este plano commitado). **Não fazer merge nem push em `master`** (é o deploy de produção no Vercel). A usuária decide.
-3. Rodar `batch_d4_a.json` (PowerShell):
+0. Leia este plano inteiro, o §9 e as referências do §2.
+1. `cd plataforma`, `git status`, confira o ramo `d4-tecnico`.
+   - Os arquivos sujos que já existem (`banco/trabalho.db`, `sistema/video/*`, `.mcp.json`, `docs/revisao_d3_sql/validacao/*`) não são do D4: não adicionar, não apagar, não commitar.
+   - **Não fazer merge nem push** (`master` é deploy de produção).
+2. Confira a caixa e faça o dump de segurança (§9.5):
    ```powershell
-   $env:DISPATCH_HOST="antigravity"; & "C:\Users\Asa Branca\Github\agent-dispatch\dispatch-queue.cmd" run docs\planos_d4\batch_d4_a.json
+   python -c "from sistema.d4.conexao import conectar_caixa; c=conectar_caixa(); cur=c.cursor(); cur.execute('select count(*) n from erp.lancamento'); print(cur.fetchone())"
    ```
-4. **M1.** Pedir à usuária que, na sessão PowerShell dela, defina `DATABASE_URL` para o Supabase (de preferência um usuário só de leitura) e rode:
+   O resultado deve ser 1877. Se a caixa não existir, registre no LOG e **siga** com o que não depende dela (T05). No relatório final, deixe claro que falta rodar `criar_caixa.ps1`.
+3. Exporte a URL da caixa para os workers (eles rodam em worktrees) e rode o lote:
    ```powershell
-   python -m sistema.d4.extrair_base --saida docs/planos_d4/dados/base_d4.json
+   $env:D4_CAIXA_URL = ((Get-Content .env.d4) -replace '^D4_CAIXA_URL=','')
+   $env:DISPATCH_HOST="antigravity"; & "C:\Users\Asa Branca\Github\agent-dispatch\dispatch-queue.cmd" run docs\planos_d4\batch_d4.json
    ```
-   Conferir no JSON as contagens do §3: lançamentos da empresa 2 = 1.873; movimentos das contas 1, 2 e 3 = 553, 141 e 428; NF-e de saída da Meia Ponte em 2026 = 183. Se não baterem, **parar** e registrar no LOG. Commitar o snapshot.
-5. Rodar `batch_d4_b.json`.
-6. Pós-lote (skill agent-routing, "After a batch"):
+4. Ao fim do lote:
    - `git show --stat` de cada commit;
-   - rodar `python -m sistema.d4.rodar_tudo`;
-   - ler `docs/planos_d4/saida/RELATORIO_TECNICO.md`;
-   - rodar a regressão do D3: `python -m pytest -q sistema/testes -k d3 --deselect sistema/testes/test_web_dossie1_ux_pdf.py` (deve seguir com 69 testes passando, sem falha nova).
-7. Revisão ponytail do diff combinado com um worker barato e só leitura (`agy-run -r -m gemini-4-hydrogen-medium`).
-8. **Rodada de banco (§9.4).** Se `PROPOSTAS_BANCO.md` tiver propostas, consolidar, pedir revisão, entregar à usuária e, depois que ela aplicar, fazer o M2.
-9. Entregar à usuária o resumo do §8. Escalada: se uma tarefa escalar duas vezes com o mesmo feedback, parar e registrar no LOG para Claude revisar. Não insistir com o mesmo modelo.
+   - tarefa escalada: leia `lastFeedback`, corrija a spec e faça `retry` **uma** vez;
+   - se escalar de novo, faça você mesmo (`self`) ou registre no LOG e siga.
+5. **Rodada de banco na caixa (§9.4)**, inclusive o teste de fogo.
+6. `python -m sistema.d4.rodar_tudo`. Leia `docs/planos_d4/saida/RELATORIO_TECNICO.md` e confira os critérios do §8 você mesmo.
+7. Regressão: `python -m pytest -q sistema/testes -k "d3 or d4" --deselect sistema/testes/test_web_dossie1_ux_pdf.py`, sem falha nova no D3.
+8. Revisão ponytail do diff combinado (`agy-run -r -m gemini-4-hydrogen-medium`) e correção do que ela apontar.
+9. Commit final no ramo e mensagem à usuária com:
+   - o §8 marcado;
+   - a lista de SQL para a produção (§9.4);
+   - as pendências do LOG.
 
 ## 8. Critérios de aceite (o que Claude vai conferir)
 
-- [ ] `RELATORIO_TECNICO.md` responde, com número e fonte, às perguntas 1–7, 10, 13–18 e 20 da Parte II (as demais são julgamento e ficam com Claude).
-- [ ] Tabela "premissa do enunciado × valor recalculado" para cada linha da seção 4, com diferença em R$ e %.
-- [ ] Simulação A e B para Rota Sul, Meia Ponte e conjunto, em dois cenários: (a) premissas do enunciado; (b) valores apurados (sensibilidade).
-- [ ] Faturamento em 12 meses e em 2026 por empresa e do conjunto, comparado com o teto de R$ 4,8 mi e com os valores da carta (R$ 2,4 mi; R$ 250–330 mil por mês).
-- [ ] Lista de divergências entre carta e documentos, com evidência.
+- [ ] `RELATORIO_TECNICO.md` responde, com número e fonte, às perguntas 1–7, 10, 13–18 e 20 da Parte II.
+- [ ] Tabela "premissa do enunciado × apurado" para cada linha da seção 4, com diferença em R$ e %.
+- [ ] Simulação A e B para Rota Sul, Meia Ponte e conjunto, nos cenários (a) premissas do enunciado e (b) valores apurados.
+- [ ] Faturamento em 12 meses e em 2026 por empresa e do conjunto, comparado com o teto de R$ 4,8 mi e com a carta (R$ 2,4 mi; R$ 250–330 mil/mês).
+- [ ] Divergências entre carta e documentos, com evidência.
 - [ ] Matriz de evidências com 12 documentos ou mais, sendo 4 ou mais por empresa, e todo arquivo citado existente em `../D4/`.
-- [ ] Planilha abre no Excel, com fórmulas (não só valores) nas abas de simulação.
-- [ ] Nenhum arquivo fora do escopo do §4.1 alterado (`git diff --stat master...d4-tecnico`).
-- [ ] Todos os testes `test_d4_*` passam, e a regressão do D3 não piora.
-- [ ] `PROPOSTAS_BANCO.md` sem proposta em `proposta` ou `aprovada`: tudo `aplicada` ou `recusada`, e nenhum resultado `provisorio_ate` sobrando no relatório.
+- [ ] Planilha abre no Excel, com fórmulas nas abas de simulação.
+- [ ] Nada alterado fora do §4.1 (`git diff --stat master...d4-tecnico`).
+- [ ] Testes `test_d4_*` passam; regressão do D3 sem falha nova.
+- [ ] Teste de fogo passou: caixa recriada + só os arquivos SQL = mesmos números.
+- [ ] `PROPOSTAS_BANCO.md` completo, com os SQL para a produção na ordem de execução.
 
-## 9. Canal de ida e volta com o banco
+## 9. Mudanças no banco: propor, aplicar na caixa, levar à produção
 
-O Gemini é quem constrói os cálculos, então é quem melhor enxerga o que falta no banco. Ele **propõe**. A usuária **aplica** no Supabase. O ciclo fecha com uma nova extração.
+O Gemini constrói os cálculos e é quem melhor vê o que falta no banco. Na caixa ele aplica e testa. A produção só recebe os mesmos arquivos, pelas mãos da usuária.
 
-### 9.1 Quando propor
-- Falta uma tabela ou coluna para guardar um dado de entrada do acervo. Exemplo: a categoria de cada movimento bancário, o CFOP de um item, o regime de um cliente.
-- Um resultado precisa ficar na plataforma para a emissão dos documentos do D4 e para a homologação pela RT (a plataforma é a fonte de verdade). Exemplo: a classificação do extrato, as premissas apuradas, a matriz de evidências.
-- Um dado do banco está errado ou faltando quando comparado ao documento original. Isso é **correção de dado**, não de esquema.
+### 9.1 Quando mudar o banco
+- Falta tabela ou coluna para um **dado de entrada** do acervo (categoria do movimento bancário, CFOP do item, regime do cliente).
+- Um **resultado precisa ficar na plataforma** para a emissão e a homologação pela RT (classificação do extrato, premissas apuradas, matriz de evidências).
+- Um dado está errado ou faltando quando comparado ao documento original (correção de dado).
 
-Não propor quando o número pode ser recalculado do snapshot a cada execução (indicadores, somas, médias, simulação). Cálculo não vira tabela.
+Não crie tabela para o que se recalcula a cada execução (somas, médias, simulação).
 
-### 9.2 Como propor (qualquer worker, em qualquer tarefa)
-1. Crie dois arquivos com o ID `PB-<tarefa>-<n>` (ex.: `PB-T03-1`). O ID leva a tarefa para que workers em paralelo nunca colidam:
-   - `docs/planos_d4/propostas_sql/PB-T03-1.md`: ficha com tipo (`esquema` ou `dado`), o que muda, por quê, quais funções usam e impacto no D1/D2/D3;
-   - `docs/planos_d4/propostas_sql/PB-T03-1.sql`: o SQL.
-   **Não edite** `PROPOSTAS_BANCO.md` nem crie arquivos em `docs/revisao_d4_sql/`: isso é do orquestrador (§9.4).
-2. A mesma tarefa pode ter várias propostas (`-1`, `-2`…).
-3. Siga as regras do SQL:
-   - Começa com `BEGIN;` e uma **trava** que para com "já aplicado, não rode de novo" se a mudança já existir. Modelos: `sistema/pg/migrations/013_nfe_destino.sql` e `docs/revisao_d3_sql/26_homologa_textos.sql`.
-   - **Só acrescenta:** `CREATE TABLE`, `ADD COLUMN` que aceita nulo, `CREATE VIEW` nova, `INSERT`. **Proibido:** `DROP`, `ALTER COLUMN`, `RENAME`, mudar `CHECK` existente, `UPDATE` ou `DELETE` em linhas de `empresa_id` 1, 4, 5 ou 6, e mudar views usadas pelo D2/D3 (`auditoria.vw_pendencias_quarentena` só pode ganhar um bloco `UNION ALL` com `dossie = 'D4'`).
-   - Objeto novo leva `d4` no nome (`erp.d4_classificacao_movimento`) ou tem filtro `empresa_id IN (2, 3)`.
-   - Termina com uma conferência (`DO $$ … RAISE EXCEPTION …`) e `COMMIT;`.
-   - Dado gravado pelo motor entra com `origem_registro = 'motor_d4'` e `status_validacao = 'pendente_revisao'`, para a RT homologar.
-4. Continue a tarefa sem esperar: use o snapshot e marque o resultado com `provisorio_ate: "PB-T03-1"`.
-5. Se a tarefa **não puder** continuar sem a mudança, emita `BLOCKED_SPEC: depende de PB-T03-1` e pare.
+### 9.2 Como propor (qualquer worker)
+1. Crie dois arquivos. O ID com a tarefa evita colisão entre workers em paralelo:
+   - `docs/planos_d4/propostas_sql/PB-<tarefa>-<n>.md`: ficha com tipo (`esquema` ou `dado`), o que muda, por quê, quem usa e impacto no D1/D2/D3;
+   - `docs/planos_d4/propostas_sql/PB-<tarefa>-<n>.sql`: o SQL.
+2. Não edite `PROPOSTAS_BANCO.md` nem `sistema/pg/migrations/`: isso é do orquestrador (§9.4).
+3. Regras do SQL:
+   - Começa com `BEGIN;` e uma **trava** que para com "já aplicado, não rode de novo". Modelos: `sistema/pg/migrations/013_nfe_destino.sql` e `docs/revisao_d3_sql/26_homologa_textos.sql`.
+   - **Só acrescenta:** `CREATE TABLE`, `ADD COLUMN` que aceita nulo, `CREATE VIEW` nova, `INSERT`.
+   - **Proibido:**
+     - `DROP`, `ALTER COLUMN`, `RENAME`;
+     - mudar `CHECK` existente;
+     - `UPDATE` ou `DELETE` em linhas de `empresa_id` 1, 4, 5 ou 6;
+     - mudar views do D2/D3 (`auditoria.vw_pendencias_quarentena` só ganha bloco `UNION ALL` com `dossie = 'D4'`).
+   - Objeto novo leva `d4` no nome ou filtra `empresa_id IN (2, 3)`.
+   - Termina com conferência (`DO $$ … RAISE EXCEPTION …`) e `COMMIT;`.
+   - Dado gravado pelo motor: `origem_registro = 'motor_d4'`, `status_validacao = 'pendente_revisao'`.
+4. **O worker pode aplicar a própria proposta na caixa** (`psql` ou `conectar_caixa()`) para testar o código que depende dela.
+5. O código que depende da proposta lê o objeto novo se ele existir. Se não existir, calcula pelo caminho antigo e marca `provisorio_ate: "PB-T03-1"`. Nunca trave.
 
-### 9.3 O extrator acompanha
-`sistema/d4/extrair_base.py` lê uma lista `TABELAS_D4` no topo do arquivo. Quando uma proposta de esquema é aceita, a mesma proposta acrescenta a tabela nova a essa lista (uma linha), para que o M2 a extraia.
+### 9.3 Reprodutibilidade
+Todo `sistema/d4/*` que lê um objeto novo deve funcionar numa caixa recém-criada **depois** de aplicados os arquivos do §9.4. É isso que o teste de fogo prova.
 
-### 9.4 Rodada de banco (orquestrador, no fim do lote B)
-1. Leia todas as fichas de `propostas_sql/` e registre cada uma como linha de `PROPOSTAS_BANCO.md` (status `proposta`). Junte as de `esquema` numa **única** migração `sistema/pg/migrations/014_d4_<tema>.sql`, no padrão das 011–013. As de `dado` viram `docs/revisao_d4_sql/01_….sql`, `02_….sql`… na ordem de execução. Elimine duplicatas entre tarefas.
-2. Teste de sintaxe opcional: só no Postgres **local**, dentro de `BEGIN … ROLLBACK`. Nunca no Supabase.
-3. Peça revisão só leitura das propostas a um worker diferente do autor (`agy-run -r -m gemini-4-carbon-high`). Pergunta da revisão: "alguma linha deste SQL altera dado ou objeto usado pelo D1, D2 ou D3?". Marque cada proposta como `aprovada` ou `recusada`, com o motivo.
-4. Entregue à usuária a lista, na ordem de execução, com uma frase simples por arquivo: o que faz e o que conferir no resultado. Ela roda no SQL Editor do Supabase e responde.
-5. Para cada arquivo aplicado, marque `aplicada` com a data.
-6. **M2:** a usuária roda o extrator de novo. Depois rode `python -m sistema.d4.rodar_tudo` e confirme que nenhum `provisorio_ate` restou. O que restar volta ao passo 1 (nova rodada).
-7. Se a migração afetar código fora de `sistema/d4/` (por exemplo, uma tela nova na plataforma), **não implemente**: registre no LOG como pendência para a fase de emissão.
+### 9.4 Rodada de banco e teste de fogo (orquestrador, depois do lote)
+1. Leia as fichas de `propostas_sql/`, elimine duplicatas e registre cada uma em `PROPOSTAS_BANCO.md`.
+2. Junte as de `esquema` numa **única** migração `sistema/pg/migrations/014_d4_<tema>.sql`, no padrão das 011–013. As de `dado` viram `docs/revisao_d4_sql/01_….sql`, `02_….sql`… na ordem de execução.
+3. Revisão só leitura por outro modelo (`agy-run -r -m gemini-4-carbon-high`). Pergunta: "alguma linha deste SQL altera dado ou objeto usado pelo D1, D2 ou D3?". Marque cada proposta como `aprovada` ou `recusada`.
+4. **Teste de fogo:**
+   1. Grave a saída atual do `rodar_tudo` em `saida/antes_teste_fogo/`.
+   2. Recrie a caixa a partir do dump de segurança (§9.5): `dropdb`, `createdb lab_d4_caixa`, `pg_restore`.
+   3. Aplique a 014 e os `revisao_d4_sql` na ordem.
+   4. Rode o `rodar_tudo` de novo e compare as saídas (JSON idênticos). Diferença = algum passo ficou fora de arquivo: corrija e repita.
+5. Na mensagem final, entregue a lista para a produção, na ordem, com uma frase simples por arquivo: o que faz e o que conferir. A usuária roda no SQL Editor do Supabase.
+
+### 9.5 Dump de segurança da caixa
+No passo 2 do §7, **antes** do lote, rode `pg_dump -Fc -f %TEMP%\d4_caixa_inicial.dump lab_d4_caixa`. Os binários estão em `C:\Program Files\PostgreSQL\17\bin` e as credenciais locais em `.env.d4`. Esse dump recria a caixa limpa no teste de fogo sem depender da usuária.
