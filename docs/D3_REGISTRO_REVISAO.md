@@ -171,6 +171,14 @@ Uma conferência por script achou erros da importação antiga (feita com extra�
   - Ficam como estão: 14 comprovantes de DAS (o PDF não traz órgão); depósitos em espécie (a própria empresa deposita); número da fatura de energia (a UC é a única identificação que a fatura traz).
   - Falsos positivos do validador: contrato de crédito, tributos da DI (`di_adicao`), apuração por empresa, invoice em USD (a coluna `moeda` diz USD), taxa de câmbio em texto (o número fica em `taxa_micro`), número de recibo/memorando/invoice (o campo é a referência do extrato).
   - Fica como informação: a NF-e de entrada de importação não tem ICMS-importação e IOF por item (G12); a F5 calcula pela DI.
+- **SQL 15 aplicado em 05/12/2026.** Conferido pelo banco: todas as seções gravadas. (Uma segunda execução no editor deu "relation g01_nfe does not exist" e não gravou nada; o SQL 15 não pode ser rodado de novo.)
+- **SQL 15b (`15b_correcao_importacao.sql`, gerado por `gerar_sql15b.py`):** o que o SQL 15 não cobriu. Mesmo padrão (valores lidos dos PDFs, contagens conferidas).
+  - G13: data de emissão das 6 NF-e de compra da Rota Sul (estavam com a data do pagamento; o PDF traz a emissão 1 a 3 dias antes). As 8 de Goiânia já batem e não mudam.
+  - CCB-2025-2221: o comprovante de liberação passa a ter como outra parte a sócia Helena Duarte Lima (emitente da CCB; o crédito entrou na conta da empresa por ordem dela). O contrato ganha o número da CCB (tinha o texto da conta pessoal) e a data de emissão 16/04/2025 (tinha a da liberação).
+  - O CPF fictício da Helena na CCB é o mesmo da Tereza (Goiânia); por isso a pessoa é ligada pela chave do nome.
+  - Falso positivo novo (G93): `erp.di` não tem coluna de exportador; o exportador fica na NF-e de entrada e no câmbio.
+  - Ponto contábil para o D4 (não é correção de dado): a CCB é dívida pessoal da sócia, mas `erp.contrato_credito` está na empresa Rota Sul. A forma de contabilizar o ingresso (mútuo da sócia × empréstimo bancário da empresa) fica para a análise do D4.
+  - Fica aberto até o validador terminar os lotes da Rota Sul: tipo novo de erro entra aqui antes de rodar.
 
 ### F7 — Fechamento (sistema pronto; roteiro de 02/2026 depois do SQL 15)
 

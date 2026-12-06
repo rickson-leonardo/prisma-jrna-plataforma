@@ -56,6 +56,8 @@ def grupo(a):
         return "G92 falso positivo — apuração liga à empresa (empresa_id), não ao estabelecimento"
     if a["tabela"] == "di" and tipo == "tributo" and banco in ("ausente", ""):
         return "G91 falso positivo — tributos da DI ficam em erp.di_adicao (fora da exportação)"
+    if a["tabela"] == "di" and "exportador" in campo:
+        return "G93 falso positivo — erp.di não tem exportador (fica na NF-e de entrada e no câmbio)"
     if tipo == "empresa_errada" or "estabelecimento" in campo and "cnpj" not in campo:
         return "G01 empresa errada (registro no estabelecimento de outra empresa)"
     if "cnpj_estabelecimento" in campo or "0002-71" in banco:
