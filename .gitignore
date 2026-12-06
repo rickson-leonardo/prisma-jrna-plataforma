@@ -16,5 +16,4 @@ exportacoes/
 docs/revisao_d3_sql/validacao/banco_registros.csv
 docs/revisao_d3_sql/validacao/achados.csv
 docs/revisao_d3_sql/validacao/relatorios/*.log
-docs/revisao_d3_sql/validacao/relatorios/*.log
 docs/revisao_d3_sql/_*.json
