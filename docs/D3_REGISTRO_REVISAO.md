@@ -181,10 +181,24 @@ Uma conferência por script achou erros da importação antiga (feita com extra�
 - **SQL 15b aplicado em 05/12/2026.** Conferido pelo banco: as 14 datas batem com os PDFs, a liberação aponta para a Helena e o contrato tem número e data da CCB. De novo, uma segunda execução no editor deu "relation ... does not exist" sem gravar nada.
 - **Próximo (SQL 15c), se o validador achar tipo novo de erro nos lotes da Rota Sul:** começa com uma trava que para com "já aplicado" se for rodado outra vez.
 
-### F7 — Fechamento (sistema pronto; roteiro de 02/2026 depois do SQL 15)
+### F7 — Fechamento de 02/2026 (`18_revisao_f7.sql`)
 
 - **Sistema:** a página e o Doc 07 ganharam a conciliação por tributo da competência: devido pelo motor (F5 e F6) × declarado ou destacado × pago (guia). A tabela não recalcula nada: lê os resultados das estações.
-- **Pendente:** os 7 passos de 02/2026 serão revistos depois do SQL 15. Só então a conciliação de fevereiro mostra o DAS segregado e o ST.
+- **Roteiro de 02/2026 (textos sem números; os valores saem do motor):**
+
+| Passo | Situação | Principal |
+|---|---|---|
+| 1 Cadastro | com divergência | NF-04 (origem Índia × "Singapura/China"), NF-05, V-05 ("ME") |
+| 2 Documentos | concluída | todos os documentos e comprovantes do mês no acervo |
+| 3 Faturamento | concluída | NF-e = PGDAS-D; conciliação bancária fica para o D4 |
+| 4 Apuração | com divergência | ICMS-importação a menor (NF-01, IMP-01); DAS sem Anexo II (V-03); ST pela MVA ajustada (V-01) |
+| 5 Declarações | com divergência | PGDAS-D a retificar; DeSTDA sem recibo no acervo |
+| 6 Guias | com divergência | todas pagas; DAS e DARE abaixo do devido, GNRE acima; sem DARF de IPI em 02/2026 |
+| 7 Evidências | em andamento | faltam retificações e guias complementares |
+
+- **Achados novos da revisão do acervo:** (a) não há DARF de IPI de 02/2026, embora haja de 12/2025 a 07/2026; pela posição do grupo o DARF é indevido, então só registramos a quebra de padrão; (b) não há recibo de DeSTDA em nenhum mês, mas o inventário (F2) diz que ela é obrigatória.
+- V-02 (NF 3273/3278, maio) e V-05 CFOP (junho) não são de fevereiro e não entram no roteiro.
+- Status `pendente_revisao`: a RT homologa na tela, passo a passo.
 
 ### F8 — Auditoria da NFS-e (`16_revisao_f8.sql`)
 
