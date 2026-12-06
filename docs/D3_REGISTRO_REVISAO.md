@@ -19,6 +19,7 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | 05/12/2026 | Revisão F1 | Item de CNAEs fechado pela 3ª Alteração Contratual (fictícia) | `09_revisao_f1_cnaes.sql` (rodar depois do `08`) |
 | 05/12/2026 | Revisão F3 | Ficha do pneu, câmara de ar e 4 operações do chamado do TI | `10_revisao_f3.sql` |
 | 05/12/2026 | Revisão F4 | Leitura comentada das 4 NF-e de importação (28 anotações + conclusão do Doc 04) | `11_revisao_f4.sql` |
+| 05/12/2026 | Revisão F6 | Motor de vendas (Anexo II, ST por item, IPI), página F6.3–F6.5; validação dos dados importados em andamento | migração `013_nfe_destino.sql` + `13_parametros_f6.sql` |
 | 05/12/2026 | Revisão F5 | Despesas aduaneiras por DI no motor; alíquotas homologadas; PIS/Cofins de pneus pela lei vigente (cenário B) | migração `012_di_despesas_aduaneiras.sql` + `12_revisao_f5.sql` |
 
 ## Ordem de trabalho (por dependência, não pela numeração)
@@ -115,9 +116,31 @@ Regra adotada: o banco guarda só **dados de entrada** (valores dos documentos e
 - **Observação:** há antidumping sobre pneus de moto da China, Tailândia e Vietnã; as DIs são de origem Índia, mas o cadastro diz "Singapura/China" (reforça o NF-04).
 - **Doc 05:** conclusão `sec:d3:05:conclusao`, sem números digitados.
 
-### F6 — Vendas e Simples
+### F6 — Vendas e Simples (migração `013` + `13_parametros_f6.sql`; em andamento)
 
-_A revisar._
+Fonte dos números abaixo: scripts `conferir_vendas.py` e `analisar_f6.py`, que leem as 183 NF-e de venda em PDF. Na plataforma, os mesmos valores saem do motor (`conferir_das`, `conferir_st_vendas`, `conferir_ipi_vendas`).
+
+- **Receita:** a receita das NF-e é igual à do PGDAS-D de jan. a jul. O DAS pelo Anexo I é igual ao declarado (R$ 186.359,07).
+- **V-01:** ICMS-ST retido a maior em 65 NF-e interestaduais, R$ 46.170,64. A empresa usou a MVA ajustada; um optante do Simples usa a MVA original (Conv. ICMS 142/2018, cl. 11ª, § 1º).
+- **V-02:** ST não retida nas NF 3273 e 3278 (ES), R$ 4.671,42.
+- **V-03:** IPI recolhido por DARF com crédito da DI (R$ 169.136,88 de jan. a jul.). Um optante não tem crédito (LC 123/2006, art. 23). Com a revenda de importados no Anexo II (importador equiparado a industrial), o DAS fica R$ 10.007,91 maior.
+- **V-04:** DIFAL de R$ 912,75 pago para não contribuinte: é um risco (STF, ADI 5464).
+- **V-05:** problemas formais: CFOP 6.404 nas NF-e de MG de junho, CST 04 e razão social com "ME" com RBT12 acima de R$ 360 mil.
+- **Decisão:** V-01 a V-05 entram no Doc 06 como achados oficiais.
+- **Sistema:** Anexo II no motor; DAS segregado; ST por item; IPI destacado × DI × DARF. A página F6 tem as Tabelas F6.3 a F6.5. A migração 013 grava a UF e o indicador de IE do destino. Os parâmetros `icms_st` (MVA por NCM, alíquota interna por UF, 4% interestadual) ficam `pendente_revisao`.
+- **Bloqueio:** as 183 NF-e de venda estão gravadas na empresa errada (erro de importação E-01). As Tabelas F6.3 a F6.5 só aparecem depois da correção (SQL 14, abaixo).
+
+### Correção da importação de dados (validação em segundo plano)
+
+Uma conferência por script achou erros da importação antiga (feita com extração por modelo). O Gemini compara cada PDF do acervo com o banco, lote por lote (`docs/revisao_d3_sql/validacao/`), e escreve só relatórios. As correções saem juntas num SQL 14, depois dos relatórios.
+
+- **E-01:** 183 NF-e de venda de Goiânia (e 183 transações) gravadas na Rota Sul; o certo é a Meia Ponte. Causa: `sistema/normalizacao/operacoes.py` só reconhece o prefixo "G".
+- **E-02:** 8 NF-e de compra de Goiânia com a Meia Ponte como emitente.
+- **E-03/E-04:** 123 PIX/TED recebidos e 32 enviados com a própria empresa como contraparte.
+- **E-05/E-06:** 40 recibos de aluguel e 8 de autônomo com o pagador no lugar do beneficiário.
+- **E-07:** CNPJ da filial no cadastro é 0002-71; os documentos dizem 0002-77 (`sistema/normalizacao/entidades.py`).
+- **E-08:** nomes de pessoa com CNPJ, endereço ou "(fictitious)".
+- **Achados do validador (lote raiz):** desconto comercial gravado como item positivo nas NF-e; tributos informativos da fatura de energia gravados como itens; NFS-e sem valor e sem itens; invoice em USD no campo em centavos de R$; banco no lugar do exportador no câmbio.
 
 ### F7 — Fechamento
 
