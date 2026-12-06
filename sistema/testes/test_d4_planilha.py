@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import openpyxl
@@ -14,8 +15,10 @@ from sistema.d4.motor_reforma import (
     simular,
 )
 from sistema.d4.planilha_d4 import (
+    CRITERIOS_QUADRO_COMPARATIVO,
     _avaliar_celula_wb,
     gerar_planilha,
+    gravar_xlsx_bytes_d4,
     montar_workbook,
     validar_simulacao_a_b,
 )
@@ -259,6 +262,7 @@ def test_gerar_planilha_abas_formatos_e_impressao(tmp_path: Path) -> None:
     assert wb.sheetnames == [
         "Premissas",
         "Simulacao_A_B",
+        "Quadro_Comparativo",
         "Parte_II",
         "Faturamento_Teto",
         "Conciliacao",
@@ -404,3 +408,87 @@ def test_planilha_d4_nao_importa_planilhas_anteriores() -> None:
     proibidos = ("planilha_dossie1", "planilha_dossie2", "planilha_dossie3", "sistema.web")
     for mod in modulos:
         assert not any(p in mod for p in proibidos), f"Import proibido detectado: {mod}"
+
+
+def test_quadro_comparativo_criterios_formulas_e_bytes(tmp_path: Path) -> None:
+    base = _fixture_minima()
+    ind = montar_indicadores(base)
+    sim_ap = simular(ind["premissas_apuradas"])
+
+    conteudo = gravar_xlsx_bytes_d4(base)
+    assert isinstance(conteudo, bytes)
+    assert conteudo.startswith(b"PK")
+
+    wb = openpyxl.load_workbook(io.BytesIO(conteudo), data_only=False)
+    assert "Quadro_Comparativo" in wb.sheetnames
+    ws = wb["Quadro_Comparativo"]
+
+    # Paginação paisagem e ajuste de largura
+    assert ws.page_setup.orientation == "landscape"
+    assert ws.page_setup.fitToWidth == 1
+    assert ws.sheet_properties.pageSetUpPr.fitToPage is True
+
+    # Cabeçalho (linha 5), 13 critérios (linhas 6..18) e síntese (linha 19) = 15 linhas de tabela
+    cab = [ws.cell(5, c).value for c in range(1, 5)]
+    assert cab == [
+        "Critério",
+        "Modelo A — Simples integral",
+        "Modelo B — Simples híbrido",
+        "Referência numérica / fórmula",
+    ]
+    assert ws.max_row == 19
+
+    criterios_esperados = [
+        "Permanência no Simples Nacional",
+        "Forma de recolhimento",
+        "Crédito das aquisições das empresas",
+        "Crédito dos clientes",
+        "Impacto nas vendas B2B",
+        "Impacto nas vendas B2C",
+        "Impacto sobre preços e margens",
+        "Complexidade operacional",
+        "Necessidade de sistema",
+        "Capital de giro",
+        "Riscos",
+        "Vantagens",
+        "Desvantagens",
+    ]
+    assert list(CRITERIOS_QUADRO_COMPARATIVO) == criterios_esperados
+
+    criterios_planilha = [ws.cell(r, 1).value for r in range(6, 19)]
+    assert criterios_planilha == criterios_esperados
+    for r in range(6, 19):
+        assert str(ws.cell(r, 2).value or "").strip()
+        assert str(ws.cell(r, 3).value or "").strip()
+        assert str(ws.cell(r, 4).value or "").strip()
+
+    # Fórmulas ligadas a Simulacao_A_B e recálculo coerente com motor_reforma
+    formulas_qc = [
+        str(ws.cell(r, c).value)
+        for r in range(6, 20)
+        for c in range(2, 5)
+        if isinstance(ws.cell(r, c).value, str) and str(ws.cell(r, c).value).startswith("=")
+    ]
+    assert len(formulas_qc) >= 8
+    assert all("Simulacao_A_B!" in f for f in formulas_qc)
+
+    cache: dict = {}
+    conj_m = sim_ap["conjunto"]["mensal"]
+    conj_a = sim_ap["conjunto"]["anual"]
+
+    assert int(_avaliar_celula_wb(wb, "Quadro_Comparativo", "D7", cache, set()) * 100) == conj_m["comparacao"]["diferenca_recolhimento"]
+    assert int(_avaliar_celula_wb(wb, "Quadro_Comparativo", "D8", cache, set()) * 100) == conj_m["modelo_b"]["credito_aquisicoes"]
+    assert int(_avaliar_celula_wb(wb, "Quadro_Comparativo", "D9", cache, set()) * 100) == conj_m["comparacao"]["ganho_credito_clientes"]
+    assert int(_avaliar_celula_wb(wb, "Quadro_Comparativo", "D17", cache, set()) * 100) == conj_a["comparacao"]["ganho_credito_clientes"]
+    assert int(_avaliar_celula_wb(wb, "Quadro_Comparativo", "B19", cache, set()) * 100) == conj_a["modelo_a"]["ibs_cbs_no_das"]
+    assert int(_avaliar_celula_wb(wb, "Quadro_Comparativo", "C19", cache, set()) * 100) == conj_a["modelo_b"]["liquido"]
+    assert int(_avaliar_celula_wb(wb, "Quadro_Comparativo", "D19", cache, set()) * 100) == conj_a["comparacao"]["diferenca_recolhimento"]
+
+    # Compara bytes com arquivo gravado em disco
+    arq = tmp_path / "d4.xlsx"
+    gerar_planilha(base, arq)
+    wb_arq = openpyxl.load_workbook(arq, data_only=False)
+    assert wb_arq.sheetnames == wb.sheetnames
+    assert [wb_arq["Quadro_Comparativo"].cell(r, 1).value for r in range(5, 20)] == [
+        ws.cell(r, 1).value for r in range(5, 20)
+    ]

@@ -7,6 +7,7 @@ Estilo copiado de ``planilha_dossie2.py`` / ``planilha_dossie3.py`` sem importá
 from __future__ import annotations
 
 from decimal import Decimal, ROUND_HALF_UP
+import io
 from pathlib import Path
 import re
 from typing import Any, Mapping
@@ -766,7 +767,179 @@ def validar_simulacao_a_b(
 
 
 # =============================================================================
-# ABA 3 — Parte_II (indicadores T04, uma seção por pergunta, fonte em cada linha)
+# ABA 3 — Quadro_Comparativo (seção 9 do Doc 1)
+# =============================================================================
+
+CRITERIOS_QUADRO_COMPARATIVO: tuple[str, ...] = (
+    "Permanência no Simples Nacional",
+    "Forma de recolhimento",
+    "Crédito das aquisições das empresas",
+    "Crédito dos clientes",
+    "Impacto nas vendas B2B",
+    "Impacto nas vendas B2C",
+    "Impacto sobre preços e margens",
+    "Complexidade operacional",
+    "Necessidade de sistema",
+    "Capital de giro",
+    "Riscos",
+    "Vantagens",
+    "Desvantagens",
+)
+
+
+def _montar_aba_quadro_comparativo(
+    wb: openpyxl.Workbook,
+    mapa_simulacao: Mapping[str, Any],
+) -> None:
+    """Monta a aba Quadro_Comparativo (seção 9 do Doc 1) ligada a Simulacao_A_B."""
+    ws = wb.create_sheet("Quadro_Comparativo")
+    r = _estilizar_cab_aba(
+        ws,
+        "QUADRO COMPARATIVO — MODELO A (SIMPLES INTEGRAL) × MODELO B (SIMPLES HÍBRIDO)",
+        "Seção 9 do Doc 1 · Fórmulas referenciam o conjunto no cenário apurado da aba Simulacao_A_B (diferença B − A mensal/anual)",
+    )
+    _hdr(
+        ws,
+        r,
+        [
+            "Critério",
+            "Modelo A — Simples integral",
+            "Modelo B — Simples híbrido",
+            "Referência numérica / fórmula",
+        ],
+    )
+    r += 1
+
+    conj_m = mapa_simulacao["apurado"]["mensal"]["conjunto"]
+    conj_a = mapa_simulacao["apurado"]["anual"]["conjunto"]
+
+    linhas: tuple[tuple[str, str, str, str, str, str], ...] = (
+        (
+            "Permanência no Simples Nacional",
+            "Permanece integralmente no Simples Nacional (LC 123/2006); empresas isoladas ficam abaixo do teto legal, mas a soma conjunta supera o limite anual.",
+            "Permanece no Simples Nacional para os demais tributos do DAS, apurando IBS/CBS pelo regime regular fora do DAS (LC 214/2025); também sujeito à análise de grupo econômico.",
+            "Comparação com o teto legal da LC 123/2006 na aba Faturamento_Teto (cenários isolado e conjunto).",
+            TXT,
+            "txt",
+        ),
+        (
+            "Forma de recolhimento",
+            "Recolhimento unificado no DAS mediante percentual reduzido de IBS/CBS sobre a receita bruta mensal, sem aproveitamento de crédito próprio.",
+            "DAS sem IBS/CBS combinado à apuração não cumulativa regular (débito sobre a receita bruta menos créditos sobre aquisições e despesas creditáveis).",
+            f"=Simulacao_A_B!{conj_m['comparacao.diferenca_recolhimento']}",
+            FX,
+            "brl",
+        ),
+        (
+            "Crédito das aquisições das empresas",
+            "Não apropria crédito próprio de IBS/CBS sobre importações, compras nacionais, fretes ou despesas operacionais.",
+            "Apropria crédito integral pela alíquota regular sobre aquisições creditáveis (importações, compras nacionais, logística/aduana, fretes e despesas com lastro fiscal).",
+            f"=Simulacao_A_B!{conj_m['modelo_b.credito_aquisicoes']}",
+            FX,
+            "brl",
+        ),
+        (
+            "Crédito dos clientes",
+            "Transfere ao cliente PJ apenas o crédito equivalente ao percentual de IBS/CBS recolhido no DAS, reduzindo o aproveitamento na cadeia.",
+            "Transfere ao cliente PJ no regime regular o crédito integral destacado à alíquota regular sobre as vendas B2B.",
+            f"=Simulacao_A_B!{conj_m['comparacao.ganho_credito_clientes']}",
+            FX,
+            "brl",
+        ),
+        (
+            "Impacto nas vendas B2B",
+            "Perda de competitividade comercial perante clientes PJ do regime regular devido ao menor crédito transferido.",
+            "Preserva competitividade no atacado B2B (predominante nas duas empresas) ao transferir crédito integral ao adquirente.",
+            f"=Simulacao_A_B!{conj_m['comparacao.participacao_b2b']}",
+            FX,
+            "pct",
+        ),
+        (
+            "Impacto nas vendas B2C",
+            "Mantém alíquota efetiva menor no varejo ao consumidor final (não tomador de crédito), favorecendo o canal B2C da Rota Sul.",
+            "Eleva a carga destacada na ponta para consumidor final que não aproveita crédito, exigindo repasse ou compressão de margem no B2C.",
+            f"=1-Simulacao_A_B!{conj_m['comparacao.participacao_b2b']}",
+            FX,
+            "pct",
+        ),
+        (
+            "Impacto sobre preços e margens",
+            "Menor débito nominal na saída, porém o custo tributário embutido nas aquisições sem crédito pressiona a margem ou exige repasse no preço.",
+            "Alíquota cheia na saída é compensada pelos créditos de entrada; na Rota Sul reduz o desembolso líquido, enquanto na Meia Ponte eleva o recolhimento direto.",
+            "Efeitos opostos por empresa: redução líquida na Rota Sul e aumento na Meia Ponte (ver aba Simulacao_A_B).",
+            TXT,
+            "txt",
+        ),
+        (
+            "Complexidade operacional",
+            "Baixa: apuração centralizada no PGDAS-D sem controle de débito e crédito de IBS/CBS por operação.",
+            "Alta: exige conciliação de documentos fiscais de entrada e saída, classificação de itens creditáveis, estoque e escrituração contábil regular.",
+            "Modelo B requer escrituração completa; na base apurada a Meia Ponte não possui contabilidade nem controle de estoque (ver aba Conferencia_Contabil).",
+            TXT,
+            "txt",
+        ),
+        (
+            "Necessidade de sistema",
+            "Atendida por emissor fiscal e rotina padrão do Simples Nacional, com baixa exigência de parametrização.",
+            "Exige ERP integrado com parametrização de NCM/CFOP, registro completo de NF-e de importação, CT-e/NFS-e, estoque e apuração assistida.",
+            "Lacunas atuais na base (NF-e sem UF de destino e ausência de NF-e de importação na Rota Sul; ausência de ERP/contabilidade na Meia Ponte).",
+            TXT,
+            "txt",
+        ),
+        (
+            "Capital de giro",
+            "Desembolso previsível em data única do DAS, porém sem recuperação financeira dos tributos pagos na importação e despesas.",
+            "Sensível ao descasamento de prazos entre pagamento de tributos na importação/estoques e aproveitamento dos créditos nas vendas; no conjunto reduz o caixa desembolsado.",
+            "Impacto de caixa depende do giro de estoque e do prazo de crédito na importação; variação anual consolidada na linha de síntese.",
+            TXT,
+            "txt",
+        ),
+        (
+            "Riscos",
+            "Perda de clientes B2B por transferência parcial de crédito e risco de exclusão retroativa caso caracterizado grupo econômico acima do teto.",
+            "Glosa de créditos por lacunas documentais (despesas sem NF, importações sem registro completo, ausência de contabilidade/estoque na Meia Ponte) e autuação por divergência PGDAS × NF-e.",
+            "Divergências e alertas mapeados na aba Divergencias; análise de teto conjunto na aba Faturamento_Teto.",
+            TXT,
+            "txt",
+        ),
+        (
+            "Vantagens",
+            "Simplicidade operacional, menor custo administrativo e menor alíquota nominal nas vendas ao consumidor final (B2C).",
+            "Aproveitamento integral de créditos nas aquisições e despesas, transferência de crédito cheio ao cliente B2B e menor recolhimento líquido consolidado.",
+            f"=Simulacao_A_B!{conj_a['comparacao.ganho_credito_clientes']}",
+            FX,
+            "brl",
+        ),
+        (
+            "Desvantagens",
+            "Não gera crédito nas aquisições (custo embutido), transfere crédito reduzido no B2B e mantém exposição comercial na cadeia.",
+            "Exige estrutura contábil e fiscal completa inexistente na Meia Ponte, eleva o custo de conformidade e exige controle rigoroso de lastro documental.",
+            "Exige regularização prévia de contabilidade, estoque e lastro documental antes de eventual opção (ver abas Evidencias e Conferencia_Contabil).",
+            TXT,
+            "txt",
+        ),
+    )
+
+    for criterio, txt_a, txt_b, ref_val, ref_tipo, ref_fmt in linhas:
+        _cell(ws, r, 1, criterio, TXT, "txt", bold=True)
+        _cell(ws, r, 2, txt_a, TXT, "txt")
+        _cell(ws, r, 3, txt_b, TXT, "txt")
+        _cell(ws, r, 4, ref_val, ref_tipo, ref_fmt, bold=ref_tipo == FX)
+        ws.row_dimensions[r].height = 38
+        r += 1
+
+    # Linha 15 da tabela (cabeçalho + 13 critérios + síntese): totais anuais do conjunto
+    _cell(ws, r, 1, "Síntese numérica — Projeção anual (conjunto, cenário apurado)", TXT, "txt", bold=True)
+    _cell(ws, r, 2, f"=Simulacao_A_B!{conj_a['modelo_a.ibs_cbs_no_das']}", FX, "brl", bold=True)
+    _cell(ws, r, 3, f"=Simulacao_A_B!{conj_a['modelo_b.liquido']}", FX, "brl", bold=True)
+    _cell(ws, r, 4, f"=Simulacao_A_B!{conj_a['comparacao.diferenca_recolhimento']}", FX, "brl", bold=True)
+    ws.row_dimensions[r].height = 24
+
+    _ajustar_impressao(ws, {1: 34, 2: 46, 3: 46, 4: 36})
+
+
+# =============================================================================
+# ABA 4 — Parte_II (indicadores T04, uma seção por pergunta, fonte em cada linha)
 # =============================================================================
 
 
@@ -1629,6 +1802,7 @@ def montar_workbook(base: Mapping[str, Any]) -> tuple[openpyxl.Workbook, dict[st
     wb = openpyxl.Workbook()
     refs_prem = _montar_aba_premissas(wb, premissas_apuradas)
     mapa_sim = _montar_aba_simulacao(wb, refs_prem)
+    _montar_aba_quadro_comparativo(wb, mapa_sim)
     _montar_aba_parte_ii(wb, ind)
     _montar_aba_faturamento_teto(wb, ind)
     _montar_aba_conciliacao(wb, conc)
@@ -1647,3 +1821,11 @@ def gerar_planilha(base: Mapping[str, Any], saida_xlsx: Path | str) -> Path:
     destino.parent.mkdir(parents=True, exist_ok=True)
     wb.save(destino)
     return destino
+
+
+def gravar_xlsx_bytes_d4(base: Mapping[str, Any]) -> bytes:
+    """Monta a planilha D4_Memoria_Calculo.xlsx, valida Simulacao_A_B e devolve os bytes."""
+    wb, _ = montar_workbook(base)
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
