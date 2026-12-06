@@ -51,7 +51,7 @@ WHERE chave = 'cons:d3:p10:q08';
 INSERT INTO erp.consulta_normativa
     (chave, empresa_id, dossie, numero_questao, enunciado, resposta_autoral, norma_citada, link_oficial, data_acesso,
      decisao_impactada, origem_registro, status_validacao, justificativa_contadora, responsavel_decisao, impacto_se_alterada)
-SELECT v.chave, e.id, 'D3', v.n, v.enun, v.resp, v.norma, NULL, DATE '2026-12-05', v.dec, 'usuario', 'homologado_contadora',
+SELECT v.chave, e.id, 'D3', v.n, v.enun, v.resp, v.norma, v.link, DATE '2026-12-05', v.dec, 'usuario', 'homologado_contadora',
        v.just, 'Contadora RT', v.impacto
   FROM erp.empresa e
  CROSS JOIN (VALUES
@@ -59,15 +59,17 @@ SELECT v.chave, e.id, 'D3', v.n, v.enun, v.resp, v.norma, NULL, DATE '2026-12-05
    'Premissa PR-D3-03 — PIS/Cofins-importação de pneus e câmaras recalculados pela lei vigente (cenário B).',
    'As DIs usaram 2,00% e 9,50%. A lei vigente para pneus (40.11) e câmaras (40.13) é 2,68% e 12,35%. O grupo recalculou pela lei vigente e trata a diferença como achado (IMP-01 do Doc 05).',
    'Lei nº 10.865/2004, art. 8º, § 5º (redação da Lei nº 13.137/2015)',
+   'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.865.htm',
    'Decisão do grupo na revisão da F5.',
    'Se valerem as alíquotas da DI, desaparecem o achado IMP-01 e parte do ICMS-importação a recolher.'),
   ('cons:d3:f6:q12', 12, 'F6',
    'Premissa PR-D3-04 — MVA e alíquotas internas do ICMS-ST lidas nas NF-e do caso.',
    'O caso não traz tabela de MVA. MVA original (pneu 32%, câmara 45%) e alíquotas internas (GO 19%, DF 20%, ES 17%, MG 18%) foram lidas nas próprias NF-e de venda e cadastradas como parâmetros. A interestadual de importado é 4%.',
    'Convênio ICMS 142/2018, cl. 11ª, § 1º; Resolução do Senado Federal nº 13/2012',
+   'https://www.confaz.fazenda.gov.br/legislacao/convenios/2018/CV142_18',
    'Valores do material didático; conferir na legislação real se o caso for usado fora da disciplina.',
    'Com outra MVA ou alíquota, mudam o ST devido e os achados V-01 e V-02 (Doc 06).')
- ) AS v(chave, n, dec, enun, resp, norma, just, impacto)
+ ) AS v(chave, n, dec, enun, resp, norma, link, just, impacto)
  WHERE e.chave = 'emp:rota_sul_d2'
 ON CONFLICT (chave) DO NOTHING;
 
