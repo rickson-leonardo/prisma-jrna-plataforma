@@ -19,6 +19,7 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | 05/12/2026 | Revisão F1 | Item de CNAEs fechado pela 3ª Alteração Contratual (fictícia) | `09_revisao_f1_cnaes.sql` (rodar depois do `08`) |
 | 05/12/2026 | Revisão F3 | Ficha do pneu, câmara de ar e 4 operações do chamado do TI | `10_revisao_f3.sql` |
 | 05/12/2026 | Revisão F4 | Leitura comentada das 4 NF-e de importação (28 anotações + conclusão do Doc 04) | `11_revisao_f4.sql` |
+| 05/12/2026 | Sustentação P10 | Riscos, dúvidas, premissas PR-D3-03/04 e diário de IA atualizados | `17_sustentacao_p10.sql` |
 | 05/12/2026 | Revisão F7 | Conciliação por tributo (motor × declarado × pago) na página e no Doc 07 | código; roteiro depois do SQL 15 |
 | 05/12/2026 | Revisão F8 | Auditoria da NFS-e revisada e homologada; conclusão do Doc 08 | `16_revisao_f8.sql` |
 | 05/12/2026 | Revisão F2 | Inventário de obrigações revisto com os achados da F6 (IPI, DIFAL, PGDAS-D, GNRE-ST) | `14_revisao_f2.sql` |
@@ -167,6 +168,16 @@ Uma conferência por script achou erros da importação antiga (feita com extra�
 - **Ajuste:** o subitem nacional, antes "a confirmar", passa a 07.03.02 (o 07.03.01 é de planos diretores e estudos).
 - Parâmetros, premissas, papel de trabalho e achados homologados. Conclusão do Doc 08 (`sec:d3:08:conclusao`) sem valores digitados.
 
-### Régua P1–P10 e sustentação
+### Sustentação P10 — Docs 09 e 10 (`17_sustentacao_p10.sql`)
 
-_A avaliar._
+- **Riscos:** o Risco 1 (Meia Ponte e mesmos sócios) fica para o D4. O Risco 2 (ST interestadual sem inscrição) foi confirmado na F6 (V-01 e V-02).
+- **Dúvidas, com a posição do grupo e abertas para o professor:**
+  - IPI: dentro do DAS, no Anexo II; o DARF é indevido.
+  - Monofásico do importador optante: o motor ainda não tira PIS/Cofins do DAS.
+  - Transferência GO → SC: sem ICMS e sem ST.
+- **Premissas novas:** PR-D3-03 (cenário B do PIS/Cofins-importação) e PR-D3-04 (MVA e alíquotas lidas nas NF-e do caso).
+- **Diário de IA:** registrado o validador Gemini (PDF × banco), com a regra de revisão humana e a de "nenhum valor digitado".
+
+### Régua P1–P10
+
+_A avaliar depois do SQL 15 e do roteiro da F7._
