@@ -398,3 +398,20 @@ def test_montar_vendas_com_itens_liga_st_ipi_e_das_segregado() -> None:
     with app.test_request_context("/fiscal/vendas"):
         html = app.jinja_env.get_template("fiscal_vendas.html").render(**sem_itens)
     assert "bloco-nfe-f6" in html and "tabela-st-f6" not in html
+
+    # Planilha: Anexo II e DAS segregado na aba Vendas_Simples; ST item a item na aba ICMS_ST.
+    params_wb = [{**p, "descricao": p["codigo"]} for p in params]
+    wb = planilha_dossie3._montar_workbook_d3({"parametros_fiscais": params_wb, "importacao": {}, "vendas": r, "nfse": {}})
+    ws = wb["Vendas_Simples"]
+    assert ws.cell(5, 7).value == "Faixa Anexo II" and ws.cell(6, 10).value == 0.045
+    assert ws.cell(14, 13).value == 3792.0
+    assert ws.cell(14, 15).value == "=ROUND(M14*N14,2)+ROUND((B14-M14)*G14,2)"
+    assert ws.cell(14, 16).value == "=O14-I14"
+    st = wb["ICMS_ST"]
+    assert [st.cell(6, c).value for c in (1, 2, 3, 4, 5)] == ["03/2026", "DF", "4011.40.00", 3792.0, 568.8]
+    assert st.cell(6, 6).value == "=Parametros_Fiscais!D6"   # MVA
+    assert st.cell(6, 7).value == "=Parametros_Fiscais!D7"   # alíquota interna DF
+    assert st.cell(6, 8).value == "=Parametros_Fiscais!D8"   # interestadual de importado
+    assert st.cell(6, 10).value == "=MAX(ROUND(I6*G6-D6*H6,2),0)"
+    assert st.cell(7, 1).value == "Total"  # o item de consumidor final fica fora, como no motor
+    assert st.cell(12, 10).value == 999.57 and st.cell(12, 12).value == "=J7-J12"

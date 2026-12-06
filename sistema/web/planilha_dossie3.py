@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import io
+from copy import copy
 from pathlib import Path
 from typing import Any
 
 import openpyxl
 
-from sistema.erp.motor_contabil import FAIXAS_ANEXO_I
+from sistema.erp.motor_contabil import FAIXAS_ANEXO_I, FAIXAS_ANEXO_II
 from sistema.web.planilha_dossie2 import (
     FX,
     IN,
@@ -71,7 +72,8 @@ CABECALHO_IMPORTACAO = [
 
 CABECALHO_ICMS_IMPORTACAO = [
     "DI",
-    "Soma Comp. (R$)",
+    "VA + tributos (R$)",
+    "Despesas aduaneiras (R$)",
     "Alíq. ICMS",
     "Base ICMS por dentro (R$)",
     "ICMS Recalc. (R$)",
@@ -100,6 +102,25 @@ CABECALHO_VENDAS_SIMPLES = [
     "Dif. Declarado (R$)",
     "DAS Guia (R$)",
     "Dif. Guia (R$)",
+    "Receita Importados (R$)",
+    "Alíq. Efetiva Anexo II",
+    "DAS Segregado (R$)",
+    "Dif. Segregado × Declarado (R$)",
+]
+
+CABECALHO_ICMS_ST = [
+    "Competência",
+    "UF destino",
+    "NCM",
+    "Valor (R$)",
+    "IPI (R$)",
+    "MVA original",
+    "Alíq. interna UF",
+    "Alíq. ICMS próprio",
+    "BC ST (R$)",
+    "ST devido (R$)",
+    "ST destacado (R$)",
+    "Diferença (R$)",
 ]
 
 _TRIBUTOS_AUDITORIA_NFSE = ("IRRF", "CSLL", "PIS", "COFINS", "ISS")
@@ -223,7 +244,86 @@ def _montar_workbook_d3(d: dict[str, Any]) -> openpyxl.Workbook:
 
     _montar_aba_importacao(wb, d, linha_param_cat)
     _montar_aba_vendas_simples(wb, d)
+    _montar_aba_icms_st(wb, d, linha_param_cat)
     return wb
+
+
+def _montar_aba_icms_st(
+    wb: openpyxl.Workbook,
+    d: dict[str, Any],
+    linha_param_cat: dict[tuple[str, str], int],
+) -> None:
+    """ICMS-ST item a item, com a regra de motor_fiscal.calcular_st_item (MVA original do optante)."""
+    vendas = d.get("vendas") or {}
+    itens = vendas.get("itens_st") or []
+    if not itens:
+        return
+    r_mva = {cod[4:].replace(".", ""): r for (cat, cod), r in linha_param_cat.items()
+             if cat == "icms_st_mva" and cod.startswith("MVA:")}
+    r_uf = {cod.split(":", 1)[1]: r for (cat, cod), r in linha_param_cat.items()
+            if cat == "icms" and cod.startswith("ALIQ_INTERNA:")}
+    r_inter = linha_param_cat.get(("icms", "ALIQ_INTERESTADUAL:IMPORTADO"))
+    uf_origem = str(vendas.get("uf_origem_st") or "GO")
+
+    ws = wb.create_sheet("ICMS_ST")
+    r = _estilizar_cab_aba(
+        ws,
+        "ICMS-ST NAS VENDAS — MEMÓRIA ITEM A ITEM",
+        "BC = (valor + IPI) × (1 + MVA original); ST = BC × alíq. interna da UF − valor × alíq. própria "
+        "(interestadual de importado fora de GO) · Conv. ICMS 142/2018, cl. 11ª, § 1º, e cl. 13ª, § 1º",
+        len(CABECALHO_ICMS_ST),
+    )
+    _hdr(ws, r, CABECALHO_ICMS_ST)
+    r += 1
+    ini = r
+    for it in itens:
+        ncm = str(it.get("tipo_produto") or "")
+        uf = str(it.get("uf_destino") or "")
+        # Mesmo filtro do motor: produto com MVA cadastrada, destinatário contribuinte e UF com alíquota.
+        if ncm not in r_mva or not it.get("contribuinte") or uf not in r_uf or (uf != uf_origem and r_inter is None):
+            continue
+        _cell(ws, r, 1, str(it.get("competencia") or "—"), TXT, "txt", True)
+        _cell(ws, r, 2, uf, TXT, "txt")
+        _cell(ws, r, 3, f"{ncm[:4]}.{ncm[4:6]}.{ncm[6:]}" if len(ncm) == 8 else ncm, TXT, "txt")
+        _cell(ws, r, 4, _r(it.get("valor_centavos")), IN, "brl")
+        _cell(ws, r, 5, _r(it.get("ipi_centavos")), IN, "brl")
+        _cell(ws, r, 6, f"=Parametros_Fiscais!D{r_mva[ncm]}", FX, "pct")
+        _cell(ws, r, 7, f"=Parametros_Fiscais!D{r_uf[uf]}", FX, "pct")
+        _cell(ws, r, 8, f"=G{r}" if uf == uf_origem else f"=Parametros_Fiscais!D{r_inter}", FX, "pct")
+        _cell(ws, r, 9, f"=ROUND((D{r}+E{r})*(1+F{r}),2)", FX, "brl")
+        _cell(ws, r, 10, f"=MAX(ROUND(I{r}*G{r}-D{r}*H{r},2),0)", FX, "brl", True)
+        _cell(ws, r, 11, _r(it.get("st_centavos")), IN, "brl")
+        _cell(ws, r, 12, f"=J{r}-K{r}", FX, "brl")
+        r += 1
+    if r == ini:
+        return
+    fim = r - 1
+    _cell(ws, r, 1, "Total", TXT, "txt", True)
+    for col in (2, 3, 6, 7, 8):
+        _cell(ws, r, col, "—", TXT, "txt")
+    for col, ltr in ((4, "D"), (5, "E"), (9, "I"), (10, "J"), (11, "K"), (12, "L")):
+        _cell(ws, r, col, f"=SUM({ltr}{ini}:{ltr}{fim})", FX, "brl", True)
+    tot = r
+    r += 2
+    # Separação dos achados do Doc 06: V-01 (notas com ST, retido a menor) e V-02 (notas sem ST retida).
+    _cell(ws, r, 1, "Notas com ST: devido − destacado (V-01)", TXT, "txt", True)
+    _cell(ws, r, 12, f'=SUMIF(K{ini}:K{fim},">0",L{ini}:L{fim})', FX, "brl", True)
+    r += 1
+    _cell(ws, r, 1, "Notas sem ST retida: ST devido (V-02)", TXT, "txt", True)
+    _cell(ws, r, 12, f'=SUMIF(K{ini}:K{fim},0,J{ini}:J{fim})', FX, "brl", True)
+    totais = (vendas.get("st") or {}).get("totais") or {}
+    if totais.get("devido_centavos") is not None:
+        r += 2
+        _cell(ws, r, 1, "Motor (Doc 06): ST devido", TXT, "txt", True)
+        _cell(ws, r, 10, _r(totais["devido_centavos"]), IN, "brl")
+        _cell(ws, r, 12, f"=J{tot}-J{r}", FX, "brl", True)
+        r += 1
+        _cell(ws, r, 1, "Motor (Doc 06): ST destacado", TXT, "txt", True)
+        _cell(ws, r, 11, _r(totais["destacado_centavos"]), IN, "brl")
+        _cell(ws, r, 12, f"=K{tot}-K{r}", FX, "brl", True)
+
+    _ajustar_impressao(ws, {1: 14, 2: 10, 3: 14, 4: 16, 5: 14, 6: 12, 7: 12, 8: 12, 9: 16, 10: 16, 11: 16, 12: 16})
+    ws.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
 
 
 def _montar_aba_importacao(
@@ -235,7 +335,7 @@ def _montar_aba_importacao(
     ri = _estilizar_cab_aba(
         ws_imp,
         "CÁLCULO DOS TRIBUTOS NA IMPORTAÇÃO — MEMÓRIA POR DI E ADIÇÃO",
-        "II, IPI em cascata (VA+II), PIS/COFINS-Importação e ICMS 'por dentro' · Siscomex/AFRMM: premissa a registrar",
+        "II, IPI em cascata (VA+II), PIS/COFINS-Importação e ICMS 'por dentro' com IOF, Siscomex e AFRMM da DI na base",
         len(CABECALHO_IMPORTACAO),
     )
     _hdr(ws_imp, ri, CABECALHO_IMPORTACAO)
@@ -332,7 +432,8 @@ def _montar_aba_importacao(
 
         if ri > di_start:
             icms_guia_c = (res.get("icms") or {}).get("guia_centavos")
-            faixas_di.append((numero_di, di_start, ri - 1, icms_guia_c))
+            despesas_c = int((res.get("totais") or {}).get("despesas_centavos") or 0)
+            faixas_di.append((numero_di, di_start, ri - 1, icms_guia_c, despesas_c))
 
     if ri > first_imp:
         last_imp = ri - 1
@@ -354,7 +455,7 @@ def _montar_aba_importacao(
         _hdr(ws_imp, ri, CABECALHO_ICMS_IMPORTACAO, freezes=False)
         ri += 1
         r_icms = linha_param_cat.get(("icms", "GO_IMPORTACAO"))
-        for numero_di, di_ini, di_fim, icms_guia_c in faixas_di:
+        for numero_di, di_ini, di_fim, icms_guia_c, despesas_c in faixas_di:
             _cell(ws_imp, ri, 1, numero_di, TXT, "txt", True)
             _cell(
                 ws_imp,
@@ -364,22 +465,24 @@ def _montar_aba_importacao(
                 FX,
                 "brl",
             )
+            # IOF, Siscomex e AFRMM da DI entram na base do ICMS (LC 87/1996, art. 13, V, "e").
+            _cell(ws_imp, ri, 3, _r(despesas_c), IN, "brl")
             if r_icms is not None:
-                _cell(ws_imp, ri, 3, f"=Parametros_Fiscais!D{r_icms}", FX, "pct")
-                _cell(ws_imp, ri, 4, f"=ROUND(B{ri}/(1-C{ri}),2)", FX, "brl")
-                _cell(ws_imp, ri, 5, f"=ROUND(D{ri}*C{ri},2)", FX, "brl", True)
+                _cell(ws_imp, ri, 4, f"=Parametros_Fiscais!D{r_icms}", FX, "pct")
+                _cell(ws_imp, ri, 5, f"=ROUND((B{ri}+C{ri})/(1-D{ri}),2)", FX, "brl")
+                _cell(ws_imp, ri, 6, f"=ROUND(E{ri}*D{ri},2)", FX, "brl", True)
             else:
-                _cell(ws_imp, ri, 3, "—", TXT, "txt")
                 _cell(ws_imp, ri, 4, "—", TXT, "txt")
                 _cell(ws_imp, ri, 5, "—", TXT, "txt")
-            if icms_guia_c is not None:
-                _cell(ws_imp, ri, 6, _r(icms_guia_c), IN, "brl")
-            else:
                 _cell(ws_imp, ri, 6, "—", TXT, "txt")
-            if r_icms is not None and icms_guia_c is not None:
-                _cell(ws_imp, ri, 7, f"=E{ri}-F{ri}", FX, "brl", True)
+            if icms_guia_c is not None:
+                _cell(ws_imp, ri, 7, _r(icms_guia_c), IN, "brl")
             else:
                 _cell(ws_imp, ri, 7, "—", TXT, "txt")
+            if r_icms is not None and icms_guia_c is not None:
+                _cell(ws_imp, ri, 8, f"=F{ri}-G{ri}", FX, "brl", True)
+            else:
+                _cell(ws_imp, ri, 8, "—", TXT, "txt")
             ri += 1
 
     _ajustar_impressao(
@@ -420,6 +523,22 @@ def _montar_aba_vendas_simples(wb: openpyxl.Workbook, d: dict[str, Any]) -> None
         rv += 1
     anexo_fim = rv - 1
 
+    # Anexo II ao lado (colunas G..K): revenda de importados pelo importador equiparado a industrial
+    # (LC 123/2006, art. 18, § 4º, II; Res. CGSN 140/2018, art. 25, § 1º, II).
+    for j, h in enumerate(["Faixa Anexo II", *CABECALHO_ANEXO_I[1:]], start=7):
+        c = ws_vs.cell(anexo_ini - 1, j, h)
+        modelo = ws_vs.cell(anexo_ini - 1, 3)
+        c.font, c.fill, c.alignment = copy(modelo.font), copy(modelo.fill), copy(modelo.alignment)
+    prev_lim = 0
+    for idx, (lim_c, aliq_nom, pd_c) in enumerate(FAIXAS_ANEXO_II, start=1):
+        rr = anexo_ini + idx - 1
+        _cell(ws_vs, rr, 7, idx, TXT, "int", True)
+        _cell(ws_vs, rr, 8, _r(0 if idx == 1 else prev_lim + 1), IN, "brl")
+        _cell(ws_vs, rr, 9, _r(lim_c), IN, "brl")
+        _cell(ws_vs, rr, 10, float(aliq_nom), IN, "pct")
+        _cell(ws_vs, rr, 11, _r(pd_c), IN, "brl")
+        prev_lim = lim_c
+
     rv += 1
     _hdr(ws_vs, rv, CABECALHO_VENDAS_SIMPLES, freezes=False)
     rv += 1
@@ -452,15 +571,33 @@ def _montar_aba_vendas_simples(wb: openpyxl.Workbook, d: dict[str, Any]) -> None
         else:
             _cell(ws_vs, rv, 11, "—", TXT, "txt")
             _cell(ws_vs, rv, 12, "—", TXT, "txt")
+
+        # DAS segregado (motor_fiscal.conferir_das): importados no Anexo II, o resto no Anexo I.
+        imp_raw = c.get("receita_importados_centavos")
+        if imp_raw is not None:
+            imp_c = min(int(imp_raw), int(c.get("receita_centavos") or 0))
+            ii = f"MATCH(C{rv},$H${anexo_ini}:$H${anexo_fim},1)"
+            _cell(ws_vs, rv, 13, _r(imp_c), IN, "brl")
+            _cell(ws_vs, rv, 14, f"=IF(C{rv}<=0,INDEX($J${anexo_ini}:$J${anexo_fim},1),"
+                                  f"(C{rv}*INDEX($J${anexo_ini}:$J${anexo_fim},{ii})-INDEX($K${anexo_ini}:$K${anexo_fim},{ii}))/C{rv})",
+                  FX, "pct")
+            _cell(ws_vs, rv, 15, f"=ROUND(M{rv}*N{rv},2)+ROUND((B{rv}-M{rv})*G{rv},2)", FX, "brl", True)
+            if decl_c is not None:
+                _cell(ws_vs, rv, 16, f"=O{rv}-I{rv}", FX, "brl")
+            else:
+                _cell(ws_vs, rv, 16, "—", TXT, "txt")
+        else:
+            for col_traco in (13, 14, 15, 16):
+                _cell(ws_vs, rv, col_traco, "—", TXT, "txt")
         rv += 1
 
     if rv > comp_ini:
         comp_fim = rv - 1
         _cell(ws_vs, rv, 1, "Total", TXT, "txt", True)
         _cell(ws_vs, rv, 2, f"=SUM(B{comp_ini}:B{comp_fim})", FX, "brl", True)
-        for col_traco in (3, 4, 5, 6, 7):
+        for col_traco in (3, 4, 5, 6, 7, 14):
             _cell(ws_vs, rv, col_traco, "—", TXT, "txt")
-        for col_idx, col_ltr in ((8, "H"), (9, "I"), (10, "J"), (11, "K"), (12, "L")):
+        for col_idx, col_ltr in ((8, "H"), (9, "I"), (10, "J"), (11, "K"), (12, "L"), (13, "M"), (15, "O"), (16, "P")):
             _cell(ws_vs, rv, col_idx, f"=SUM({col_ltr}{comp_ini}:{col_ltr}{comp_fim})", FX, "brl", True)
 
     _ajustar_impressao(
@@ -468,6 +605,7 @@ def _montar_aba_vendas_simples(wb: openpyxl.Workbook, d: dict[str, Any]) -> None
         {
             1: 14, 2: 18, 3: 18, 4: 10, 5: 14, 6: 18,
             7: 14, 8: 18, 9: 20, 10: 16, 11: 16, 12: 16,
+            13: 18, 14: 14, 15: 18, 16: 20,
         },
     )
     ws_vs.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"

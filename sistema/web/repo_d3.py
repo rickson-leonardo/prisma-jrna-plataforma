@@ -1104,6 +1104,9 @@ def _montar_vendas(
         "st": st,
         "ipi": ipi,
         "das_segregado": das_segregado,
+        # Itens das NF-e de venda para a aba ICMS_ST da planilha (fórmulas item a item, mesma regra do motor).
+        "itens_st": itens_st,
+        "uf_origem_st": UF_ORIGEM_MEIA_PONTE,
     }
 
 

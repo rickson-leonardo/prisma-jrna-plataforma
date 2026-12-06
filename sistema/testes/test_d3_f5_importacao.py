@@ -419,11 +419,13 @@ def test_planilha_d3_aba_importacao_com_formulas_vivas() -> None:
     # Bloco ICMS por dentro abaixo (header na linha 10, DI 1 na linha 11)
     assert ws.cell(10, 1).value == "DI"
     assert ws.cell(11, 1).value == "99/0000100-1"
-    assert ws.cell(11, 3).value == "=Parametros_Fiscais!D11"
-    assert ws.cell(11, 4).value == "=ROUND(B11/(1-C11),2)"
-    assert ws.cell(11, 5).value == "=ROUND(D11*C11,2)"
-    assert ws.cell(11, 6).value == 350.0
-    assert ws.cell(11, 7).value == "=E11-F11"
+    assert ws.cell(10, 3).value == "Despesas aduaneiras (R$)"
+    assert isinstance(ws.cell(11, 3).value, float)  # IOF + Siscomex + AFRMM da DI (premissa lida do documento)
+    assert ws.cell(11, 4).value == "=Parametros_Fiscais!D11"
+    assert ws.cell(11, 5).value == "=ROUND((B11+C11)/(1-D11),2)"
+    assert ws.cell(11, 6).value == "=ROUND(E11*D11,2)"
+    assert ws.cell(11, 7).value == 350.0
+    assert ws.cell(11, 8).value == "=F11-G11"
 
 
 def test_montar_importacao_soma_despesas_da_di_na_base_do_icms() -> None:
