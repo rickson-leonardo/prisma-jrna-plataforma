@@ -1,0 +1,359 @@
+{
+  "batch": "d4-fase2",
+  "cwd": "C:/Users/Asa Branca/Github/UnB-Laboratorio-Contabil/plataforma",
+  "max_parallel": 3,
+  "max_parallel_gates": 1,
+  "defaults": {
+    "executor": [
+      "agy-run",
+      "-y",
+      "-m",
+      "gemini-4-neon-high",
+      "-f",
+      "gemini-4-neon-medium",
+      "-t",
+      "1800"
+    ],
+    "validator": [
+      "agy-run",
+      "-r",
+      "-m",
+      "gemini-4-carbon-medium",
+      "-f",
+      "gemini-4-neon-medium",
+      "-t",
+      "600"
+    ],
+    "attempts": 3,
+    "timeout": 1800,
+    "commit": true,
+    "worktree": true,
+    "auto_context": true,
+    "resume_session": true
+  },
+  "tasks": [
+    {
+      "id": "F2-01",
+      "title": "feat(d4): gerador SQL de carga das tabelas d4_*",
+      "spec_file": "specs_f2/F2-01.md",
+      "context_files": [
+        "docs/planos_d4/01_PLANO_D4_FASE2_DOCUMENTOS.md",
+        "sistema/d4/conexao.py",
+        "sistema/d4/base.py"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_gerar_sql_dados.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-medium",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ]
+    },
+    {
+      "id": "F2-02",
+      "title": "feat(d4): migracao 015 documentos, regua e quarentena D4",
+      "spec_file": "specs_f2/F2-02.md",
+      "context_files": [
+        "docs/planos_d4/01_PLANO_D4_FASE2_DOCUMENTOS.md",
+        "sistema/pg/migrations/011_d3_setor_fiscal.sql",
+        "sistema/pg/migrations/014_d4_homologacao.sql"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_migracao_015.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ]
+    },
+    {
+      "id": "F2-03",
+      "title": "feat(d4): aba Quadro_Comparativo e bytes na planilha D4",
+      "spec_file": "specs_f2/F2-03.md",
+      "context_files": [
+        "docs/planos_d4/01_PLANO_D4_FASE2_DOCUMENTOS.md",
+        "sistema/d4/planilha_d4.py"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_planilha.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-hydrogen-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": null
+    },
+    {
+      "id": "F2-05",
+      "title": "feat(d4): SQL de textos dos Docs 02, 03, 04, 06, 09, 10 e 11",
+      "spec_file": "specs_f2/F2-05.md",
+      "context_files": [
+        "docs/planos_d4/01_PLANO_D4_FASE2_DOCUMENTOS.md",
+        "docs/planos_d4/saida/RELATORIO_TECNICO.md",
+        "docs/revisao_d3_sql/21_textos_docs_00_03.sql"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_textos_sql.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-medium",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ],
+      "depends_on": [
+        "F2-02"
+      ]
+    },
+    {
+      "id": "F2-06",
+      "title": "feat(d4): SQL de estrutura e vagas dos Docs 00, 01, 05, 07 e 08",
+      "spec_file": "specs_f2/F2-06.md",
+      "context_files": [
+        "docs/planos_d4/01_PLANO_D4_FASE2_DOCUMENTOS.md",
+        "docs/revisao_d3_sql/21_textos_docs_00_03.sql"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_vagas_sql.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-medium",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ],
+      "depends_on": [
+        "F2-02"
+      ]
+    },
+    {
+      "id": "F2-07",
+      "title": "feat(d4): SQL da regua de conformidade do D4",
+      "spec_file": "specs_f2/F2-07.md",
+      "context_files": [
+        "docs/planos_d4/01_PLANO_D4_FASE2_DOCUMENTOS.md",
+        "docs/revisao_d3_sql/19_regua_p1_p10.sql"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_regua_sql.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-hydrogen-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": null,
+      "depends_on": [
+        "F2-02"
+      ]
+    },
+    {
+      "id": "F2-08",
+      "title": "feat(d4): emissor_dossie4.py e template d4_doc.html",
+      "spec_file": "specs_f2/F2-08.md",
+      "context_files": [
+        "docs/planos_d4/01_PLANO_D4_FASE2_DOCUMENTOS.md",
+        "sistema/web/emissor_dossie3.py",
+        "sistema/web/templates/pdf/_base.html"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_emissor.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ],
+      "depends_on": [
+        "F2-01",
+        "F2-02",
+        "F2-03"
+      ]
+    },
+    {
+      "id": "F2-09",
+      "title": "feat(d4): ligacao do contexto D4 em repo.py e app.py",
+      "spec_file": "specs_f2/F2-09.md",
+      "context_files": [
+        "docs/planos_d4/01_PLANO_D4_FASE2_DOCUMENTOS.md",
+        "sistema/web/repo.py",
+        "sistema/web/app.py",
+        "sistema/web/rotulos.py"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_web_contexto.py",
+        "python -m pytest -q sistema/testes -k \"d1 or d2 or d3 or d4\" --deselect sistema/testes/test_web_dossie1_ux_pdf.py --deselect sistema/testes/test_fase2_pdfs.py --deselect sistema/testes/test_web_dossie2.py::test_planilha_aberta_d2_formulas_e_16_previas"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": [
+        "agy-run",
+        "-r",
+        "-m",
+        "gemini-4-carbon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "600"
+      ],
+      "depends_on": [
+        "F2-08"
+      ]
+    },
+    {
+      "id": "F2-10",
+      "title": "docs(d4): registro de revisao D4 e guia PARA_CLAUDE.md",
+      "spec_file": "specs_f2/F2-10.md",
+      "context_files": [
+        "docs/planos_d4/01_PLANO_D4_FASE2_DOCUMENTOS.md",
+        "docs/D3_REGISTRO_REVISAO.md",
+        "docs/planos_d4/saida/RELATORIO_TECNICO.md",
+        "docs/revisao_d4_sql/03_vagas_docs_claude.sql"
+      ],
+      "gates": [
+        "python -c \"from pathlib import Path; a=Path('docs/D4_REGISTRO_REVISAO.md').read_text(encoding='utf-8'); b=Path('docs/planos_d4/saida/PARA_CLAUDE.md').read_text(encoding='utf-8'); assert len(a)>800 and 'sec:d4:08:' in b and 'LEVANTAMENTO_NORMATIVO.md' in b\""
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-hydrogen-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": null,
+      "depends_on": [
+        "F2-05",
+        "F2-06",
+        "F2-07"
+      ]
+    },
+    {
+      "id": "F2-11",
+      "title": "feat(d4): verificador de PDFs e emissao de teste na caixa",
+      "spec_file": "specs_f2/F2-11.md",
+      "context_files": [
+        "docs/planos_d4/01_PLANO_D4_FASE2_DOCUMENTOS.md",
+        "sistema/web/emissor_dossie4.py",
+        "sistema/web/emissor_dossie1.py"
+      ],
+      "gates": [
+        "python -m pytest -q sistema/testes/test_d4_verificar_pdfs.py"
+      ],
+      "executor": [
+        "agy-run",
+        "-y",
+        "-m",
+        "gemini-4-neon-high",
+        "-f",
+        "gemini-4-neon-medium",
+        "-t",
+        "1800"
+      ],
+      "validator": null,
+      "depends_on": [
+        "F2-05",
+        "F2-06",
+        "F2-07",
+        "F2-08",
+        "F2-10"
+      ]
+    }
+  ]
+}
