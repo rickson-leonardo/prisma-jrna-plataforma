@@ -18,7 +18,7 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | 05/12/2026 | Revisão F1 | Ficha fiscal da matriz e da filial fechada (ver abaixo) | `08_revisao_f1.sql` |
 | 05/12/2026 | Revisão F1 | Item de CNAEs fechado pela 3ª Alteração Contratual (fictícia) | `09_revisao_f1_cnaes.sql` (rodar depois do `08`) |
 | 05/12/2026 | Revisão F3 | Ficha do pneu, câmara de ar e 4 operações do chamado do TI | `10_revisao_f3.sql` |
-| 05/12/2026 | Revisão F4 | Leitura comentada da NF-e de importação de 13/02/2026 (7 anotações + conclusão do Doc 04) | `11_revisao_f4.sql` |
+| 05/12/2026 | Revisão F4 | Leitura comentada das 4 NF-e de importação (28 anotações + conclusão do Doc 04) | `11_revisao_f4.sql` |
 
 ## Ordem de trabalho (por dependência, não pela numeração)
 
@@ -81,15 +81,25 @@ Fonte conferida em 05/12/2026: Convênio ICMS 142/2018 (CONFAZ), Anexo XVI e cl�
 
 ### F4 — NF-e de importação (`11_revisao_f4.sql`)
 
-Nota analisada: entrada de 13/02/2026 (DI 26/0001505-3), da Meia Ponte, conferida contra o PDF.
+As 4 NF-e de entrada de importação (Meia Ponte, 2026) foram conferidas por script contra 5 documentos de cada importação: NF-e, extrato da DI, débito da DI, AFRMM e DARE de ICMS (com comprovantes). Script de conferência: refeito a cada revisão, a partir dos PDFs em `D4/Goiania_PDFs_individuais`.
 
-- **Corretos:** tipo de nota (entrada de emissão própria), natureza, CFOP 3.102 (igual à F3), NCMs, valor aduaneiro (= soma das adições da DI), II, IPI, PIS e Cofins recalculados item a item, total da nota.
-- **NF-01 (relevante):** a base do ICMS-importação foi montada sem o PIS e a Cofins-importação (LC 87/1996, art. 13, V, "e"). ICMS pago R$ 83.515,64 × devido R$ 90.635,21: **R$ 7.119,57 a menor**. Cálculo completo na F5.
-- **NF-02:** a nota prevê crédito de IPI, mas o optante do Simples não se credita (LC 123/2006, art. 23).
-- **NF-03:** o cadastro dos produtos diz origem "Singapura/China"; o exportador é da Índia.
-- **NF-04:** o pneu PN-8018 não tem cadastro de produto.
-- **NF-05:** R$ 0,01 de arredondamento no II das câmaras (imaterial).
-- **Limitação dos dados extraídos:** o campo "número" guarda o número da DI (o DANFE didático não mostra o número da NF-e) e os itens não têm CFOP/CST/unidade no banco. Não alteramos os dados extraídos; tudo está explicado nas anotações.
+- **Conferem nas 4:** itens × totais × DI; II, IPI, PIS e Cofins recalculados por adição; débito Siscomex; AFRMM (25% do frete); DARE = nota = valor pago; total da nota.
+- **NF-01:** base do ICMS-importação sem PIS/Cofins-importação nas 4 notas (LC 87/1996, art. 13, V, "e"). A própria guia avisa: "premissa a confirmar". Impacto: R$ 29.756,91.
+- **NF-02:** nota de junho com alíquota de 17%; Goiás usa 19% desde 01/04/2024 (Lei estadual 22.460/2023; a SEFAZ-GO fiscaliza isso na "Malha 118"). Impacto: R$ 8.938,50.
+- **Total de ICMS-importação a menor: R$ 38.695,41** (pago 340.004,80 × devido 378.700,21).
+
+| DI | Data | Alíquota | Pago | Devido | Diferença |
+|---|---|---|---|---|---|
+| 26/0001505-3 | 13/02 | 19% | 83.515,64 | 90.635,21 | 7.119,57 |
+| 26/0001562-4 | 22/04 | 19% | 78.115,81 | 84.758,17 | 6.642,36 |
+| 26/0001585-5 | 23/06 | 17% | 61.541,58 | 76.457,18 | 14.915,60 |
+| 26/0001619-6 | 19/08 | 19% | 116.831,77 | 126.849,65 | 10.017,88 |
+
+- **NF-03:** a nota prevê crédito de IPI; optante do Simples não se credita (LC 123/2006, art. 23). O DARF de IPI também diz "premissa a confirmar (ver gabarito)" — tema da F6/P10.
+- **NF-04:** cadastro diz origem "Singapura/China"; o exportador das 4 DIs é da Índia (e a Carta dos Sócios confirma).
+- **NF-05:** pneu PN-8018 sem ficha de produto. **NF-06:** R$ 0,01 de rateio por item (imaterial).
+- **Limitação dos dados extraídos:** o campo "número" guarda o número da DI e os itens não têm CFOP/CST no banco. Não alteramos os dados; está explicado nas anotações.
+- **Para a F5:** o motor da F5 deve chegar nos mesmos valores devidos; conferir lá.
 
 ### F5 — Importação
 
