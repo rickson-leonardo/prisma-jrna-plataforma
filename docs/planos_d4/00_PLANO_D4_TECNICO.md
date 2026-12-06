@@ -46,7 +46,7 @@ Os nomes da tabela de itens da NF-e e da tabela de arquivos **não** foram confe
 ## 4. Regras invioláveis (valem para todo worker)
 
 1. **D1, D2 e D3 congelados.** Não alterar nenhum arquivo fora de `sistema/d4/`, `sistema/testes/test_d4_*.py` e `docs/planos_d4/`. Em especial, não tocar em `sistema/web/*`, `emissor_*`, `planilha_dossie*`, `repo_d2.py`, `repo_d3.py`, `banco/`, `sistema/video/`.
-2. **Nada de escrita no banco.** Só `SELECT`. Se algum dado precisar de correção, gerar um arquivo `docs/revisao_d4_sql/NN_titulo.sql` que **começa com trava** ("já aplicado, não rode de novo"), no modelo de `docs/revisao_d3_sql/26_homologa_textos.sql`. A usuária roda no Supabase.
+2. **O Gemini propõe, a usuária aplica.** Nenhum worker executa escrita no Supabase. Toda mudança de banco (tabela, coluna, view, correção de dado, gravação de resultado) segue o canal de ida e volta do **§9**. O código nunca fica travado esperando o banco: enquanto a proposta não for aplicada, o cálculo roda sobre o snapshot e marca o resultado como `provisorio_ate: "PB-T03-1"`.
 3. **Testes nunca usam o banco.** Testes usam fixtures pequenas em memória. Valores de fixture não são "o gabarito do caso".
 4. **Nenhum número digitado.** Todo número de saída vem de função. As premissas do enunciado (seção 4) entram **uma vez**, num dicionário `PREMISSAS_ENUNCIADO`, com a fonte "Atividade D4 Doc 1, seção 4". Assim as médias recalculadas podem ser comparadas com elas.
 5. **Dinheiro em centavos inteiros** (`int`). Percentuais com `Decimal`. Arredondamento só na apresentação (`ROUND_HALF_UP`, 2 casas).
@@ -95,6 +95,7 @@ Supabase ──(T01 extrator, rodado UMA vez pela usuária)──► docs/planos
 
 ## 7. Sequência para o orquestrador
 
+0. Ler o **§9** (canal de banco) antes de tudo.
 1. `cd plataforma`, `git status`. Os arquivos sujos que já existem (`banco/trabalho.db`, `sistema/video/*`, `.mcp.json`, `docs/revisao_d3_sql/validacao/*`) **não são do D4**: não adicionar, não apagar, não commitar.
 2. Conferir que está no ramo `d4-tecnico` (Claude já criou, com este plano commitado). **Não fazer merge nem push em `master`** (é o deploy de produção no Vercel). A usuária decide.
 3. Rodar `batch_d4_a.json` (PowerShell):
@@ -113,7 +114,8 @@ Supabase ──(T01 extrator, rodado UMA vez pela usuária)──► docs/planos
    - ler `docs/planos_d4/saida/RELATORIO_TECNICO.md`;
    - rodar a regressão do D3: `python -m pytest -q sistema/testes -k d3 --deselect sistema/testes/test_web_dossie1_ux_pdf.py` (deve seguir com 69 testes passando, sem falha nova).
 7. Revisão ponytail do diff combinado com um worker barato e só leitura (`agy-run -r -m gemini-4-hydrogen-medium`).
-8. Entregar à usuária o resumo do §8. Escalada: se uma tarefa escalar duas vezes com o mesmo feedback, parar e registrar no LOG para Claude revisar. Não insistir com o mesmo modelo.
+8. **Rodada de banco (§9.4).** Se `PROPOSTAS_BANCO.md` tiver propostas, consolidar, pedir revisão, entregar à usuária e, depois que ela aplicar, fazer o M2.
+9. Entregar à usuária o resumo do §8. Escalada: se uma tarefa escalar duas vezes com o mesmo feedback, parar e registrar no LOG para Claude revisar. Não insistir com o mesmo modelo.
 
 ## 8. Critérios de aceite (o que Claude vai conferir)
 
@@ -126,3 +128,42 @@ Supabase ──(T01 extrator, rodado UMA vez pela usuária)──► docs/planos
 - [ ] Planilha abre no Excel, com fórmulas (não só valores) nas abas de simulação.
 - [ ] Nenhum arquivo fora do escopo do §4.1 alterado (`git diff --stat master...d4-tecnico`).
 - [ ] Todos os testes `test_d4_*` passam, e a regressão do D3 não piora.
+- [ ] `PROPOSTAS_BANCO.md` sem proposta em `proposta` ou `aprovada`: tudo `aplicada` ou `recusada`, e nenhum resultado `provisorio_ate` sobrando no relatório.
+
+## 9. Canal de ida e volta com o banco
+
+O Gemini é quem constrói os cálculos, então é quem melhor enxerga o que falta no banco. Ele **propõe**. A usuária **aplica** no Supabase. O ciclo fecha com uma nova extração.
+
+### 9.1 Quando propor
+- Falta uma tabela ou coluna para guardar um dado de entrada do acervo. Exemplo: a categoria de cada movimento bancário, o CFOP de um item, o regime de um cliente.
+- Um resultado precisa ficar na plataforma para a emissão dos documentos do D4 e para a homologação pela RT (a plataforma é a fonte de verdade). Exemplo: a classificação do extrato, as premissas apuradas, a matriz de evidências.
+- Um dado do banco está errado ou faltando quando comparado ao documento original. Isso é **correção de dado**, não de esquema.
+
+Não propor quando o número pode ser recalculado do snapshot a cada execução (indicadores, somas, médias, simulação). Cálculo não vira tabela.
+
+### 9.2 Como propor (qualquer worker, em qualquer tarefa)
+1. Crie dois arquivos com o ID `PB-<tarefa>-<n>` (ex.: `PB-T03-1`). O ID leva a tarefa para que workers em paralelo nunca colidam:
+   - `docs/planos_d4/propostas_sql/PB-T03-1.md`: ficha com tipo (`esquema` ou `dado`), o que muda, por quê, quais funções usam e impacto no D1/D2/D3;
+   - `docs/planos_d4/propostas_sql/PB-T03-1.sql`: o SQL.
+   **Não edite** `PROPOSTAS_BANCO.md` nem crie arquivos em `docs/revisao_d4_sql/`: isso é do orquestrador (§9.4).
+2. A mesma tarefa pode ter várias propostas (`-1`, `-2`…).
+3. Siga as regras do SQL:
+   - Começa com `BEGIN;` e uma **trava** que para com "já aplicado, não rode de novo" se a mudança já existir. Modelos: `sistema/pg/migrations/013_nfe_destino.sql` e `docs/revisao_d3_sql/26_homologa_textos.sql`.
+   - **Só acrescenta:** `CREATE TABLE`, `ADD COLUMN` que aceita nulo, `CREATE VIEW` nova, `INSERT`. **Proibido:** `DROP`, `ALTER COLUMN`, `RENAME`, mudar `CHECK` existente, `UPDATE` ou `DELETE` em linhas de `empresa_id` 1, 4, 5 ou 6, e mudar views usadas pelo D2/D3 (`auditoria.vw_pendencias_quarentena` só pode ganhar um bloco `UNION ALL` com `dossie = 'D4'`).
+   - Objeto novo leva `d4` no nome (`erp.d4_classificacao_movimento`) ou tem filtro `empresa_id IN (2, 3)`.
+   - Termina com uma conferência (`DO $$ … RAISE EXCEPTION …`) e `COMMIT;`.
+   - Dado gravado pelo motor entra com `origem_registro = 'motor_d4'` e `status_validacao = 'pendente_revisao'`, para a RT homologar.
+4. Continue a tarefa sem esperar: use o snapshot e marque o resultado com `provisorio_ate: "PB-T03-1"`.
+5. Se a tarefa **não puder** continuar sem a mudança, emita `BLOCKED_SPEC: depende de PB-T03-1` e pare.
+
+### 9.3 O extrator acompanha
+`sistema/d4/extrair_base.py` lê uma lista `TABELAS_D4` no topo do arquivo. Quando uma proposta de esquema é aceita, a mesma proposta acrescenta a tabela nova a essa lista (uma linha), para que o M2 a extraia.
+
+### 9.4 Rodada de banco (orquestrador, no fim do lote B)
+1. Leia todas as fichas de `propostas_sql/` e registre cada uma como linha de `PROPOSTAS_BANCO.md` (status `proposta`). Junte as de `esquema` numa **única** migração `sistema/pg/migrations/014_d4_<tema>.sql`, no padrão das 011–013. As de `dado` viram `docs/revisao_d4_sql/01_….sql`, `02_….sql`… na ordem de execução. Elimine duplicatas entre tarefas.
+2. Teste de sintaxe opcional: só no Postgres **local**, dentro de `BEGIN … ROLLBACK`. Nunca no Supabase.
+3. Peça revisão só leitura das propostas a um worker diferente do autor (`agy-run -r -m gemini-4-carbon-high`). Pergunta da revisão: "alguma linha deste SQL altera dado ou objeto usado pelo D1, D2 ou D3?". Marque cada proposta como `aprovada` ou `recusada`, com o motivo.
+4. Entregue à usuária a lista, na ordem de execução, com uma frase simples por arquivo: o que faz e o que conferir no resultado. Ela roda no SQL Editor do Supabase e responde.
+5. Para cada arquivo aplicado, marque `aplicada` com a data.
+6. **M2:** a usuária roda o extrator de novo. Depois rode `python -m sistema.d4.rodar_tudo` e confirme que nenhum `provisorio_ate` restou. O que restar volta ao passo 1 (nova rodada).
+7. Se a migração afetar código fora de `sistema/d4/` (por exemplo, uma tela nova na plataforma), **não implemente**: registre no LOG como pendência para a fase de emissão.
