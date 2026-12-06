@@ -1,0 +1,4 @@
+﻿Caixa de areia D4 criada em 2026-12-06 13:27 a partir do Supabase.
+Erros do pg_restore: 0
+Contagens: 1877 lancamentos, 1122 movimentos, 551 documentos fiscais, 159 secoes
+Hashes: documento_fiscal=7577d731542fc60e84146fe495ea219f documento_fiscal_item=cf0f86770520d472372cd32834274ca3 lancamento=d0cf9705feafaf1002ec64802b56cd0e movimento_bancario=06de36e339b69df71057cb2605493381 partida=bfb5e139e7547ddf810d26779899f249 pessoa=36da777b10b0ec32d1d23176bda6f9b8

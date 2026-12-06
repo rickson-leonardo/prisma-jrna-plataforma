@@ -38,6 +38,7 @@ $luser, $lpass = $loc.UserInfo.Split(':', 2)
 $lpass = [uri]::UnescapeDataString($lpass)
 $lport = if ($loc.Port -gt 0) { $loc.Port } else { 5432 }
 $env:PGPASSWORD = $lpass
+$env:PGCLIENTENCODING = 'UTF8'
 $psqlBase = @('-h', 'localhost', '-p', "$lport", '-U', $luser)
 
 $existe = (& "$bin\psql.exe" @psqlBase -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$caixa'") -eq '1'
@@ -56,18 +57,22 @@ $prep = @"
 CREATE SCHEMA IF NOT EXISTS extensions;
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions;
-DO `$`$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
-END `$`$;
 ALTER DATABASE $caixa SET search_path = public, extensions;
 "@
 $prep | & "$bin\psql.exe" @psqlBase -d $caixa -q | Out-Null
 
 Write-Host 'Restaurando na caixa local (pg_restore)...'
-& "$bin\pg_restore.exe" @psqlBase -d $caixa --no-owner --no-privileges $dump 2>&1 | Tee-Object -Variable restoreLog | Out-Null
-$erros = ($restoreLog | Select-String 'error:').Count
+$logRestore = Join-Path $env:TEMP 'd4_caixa_restore.log'
+$sqlBruto = "$dump.sql"; $sqlLimpo = "$dump.limpo.sql"
+# O Supabase grava a opcao de coluna pg_attver, que o Postgres comum nao aceita: converter para SQL e remover essas linhas.
+& "$bin\pg_restore.exe" --no-owner --no-privileges -f $sqlBruto $dump
+python -c "import sys; o=open(sys.argv[2],'w',encoding='utf-8',newline=''); [o.write(l) for l in open(sys.argv[1],encoding='utf-8',newline='') if 'SET (pg_attver=' not in l]; o.close()" $sqlBruto $sqlLimpo
+$ErrorActionPreference = 'Continue'
+cmd /c "`"$bin\psql.exe`" -h localhost -p $lport -U $luser -d $caixa -q -f `"$sqlLimpo`" > `"$logRestore`" 2>&1"
+$ErrorActionPreference = 'Stop'
+$restoreLog = Get-Content $logRestore
+$erros = ($restoreLog | Select-String 'ERRO|ERROR').Count
+Remove-Item $sqlBruto, $sqlLimpo -Force
 Remove-Item $dump -Force
 
 # 5. Arquivo de conexao da caixa (gitignored por .env*)
@@ -81,4 +86,4 @@ $cont = & "$bin\psql.exe" @psqlBase -d $caixa -tAc "SELECT (SELECT count(*) FROM
 $info = @("Caixa de areia D4 criada em $(Get-Date -Format 'yyyy-MM-dd HH:mm') a partir do Supabase.", "Erros do pg_restore: $erros", "Contagens: $cont", "Hashes: $hash")
 Set-Content -Path (Join-Path $PSScriptRoot 'ultima_criacao.txt') -Value $info -Encoding utf8
 $info | ForEach-Object { Write-Host $_ }
-if ($erros -gt 0) { $restoreLog | Select-String 'error:' | Select-Object -First 15 | ForEach-Object { Write-Host $_ } }
+if ($erros -gt 0) { $restoreLog | Select-String 'ERRO|ERROR' | Select-Object -First 15 | ForEach-Object { Write-Host $_ } }
