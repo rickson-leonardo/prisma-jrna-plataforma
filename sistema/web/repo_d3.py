@@ -922,12 +922,12 @@ def _ncm(txt: Any) -> str:
 
 
 def _montar_parametros_st(parametros: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Indexa os parametros icms_st: MVA por NCM, aliquota interna por UF e interestadual de importado."""
+    """Indexa os parametros de ST (icms_st_mva e icms): MVA por NCM, aliquota interna por UF e interestadual de importado."""
     mva: dict[str, int] = {}
     aliq_uf: dict[str, int] = {}
     inter: int | None = None
     for par in parametros or []:
-        if str(par.get("categoria") or "").lower() != "icms_st" or par.get("aliquota_micro") is None:
+        if str(par.get("categoria") or "").lower() not in ("icms_st_mva", "icms") or par.get("aliquota_micro") is None:
             continue
         cod = str(par.get("codigo") or "").strip().upper()
         val = int(par["aliquota_micro"])
@@ -1173,7 +1173,7 @@ def carregar_vendas() -> dict[str, Any]:
             itens_rows = cur.fetchall()
 
             cur.execute(
-                "SELECT * FROM erp.parametro_legal WHERE empresa_id IS NULL AND categoria = 'icms_st' ORDER BY ordem, id"
+                "SELECT * FROM erp.parametro_legal WHERE empresa_id IS NULL AND categoria IN ('icms_st_mva', 'icms') ORDER BY ordem, id"
             )
             parametros_st = cur.fetchall()
 

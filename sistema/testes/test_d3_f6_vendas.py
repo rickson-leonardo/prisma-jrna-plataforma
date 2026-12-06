@@ -349,9 +349,9 @@ def test_montar_vendas_com_itens_liga_st_ipi_e_das_segregado() -> None:
          "valor_total_centavos": 10_000, "ipi_centavos": 0, "st_centavos": 0},
     ]
     params = [
-        {"categoria": "icms_st", "codigo": "MVA:4011.40.00", "aliquota_micro": 320_000},
-        {"categoria": "icms_st", "codigo": "ALIQ_INTERNA:DF", "aliquota_micro": 200_000},
-        {"categoria": "icms_st", "codigo": "ALIQ_INTERESTADUAL:IMPORTADO", "aliquota_micro": 40_000},
+        {"categoria": "icms_st_mva", "codigo": "MVA:4011.40.00", "aliquota_micro": 320_000},
+        {"categoria": "icms", "codigo": "ALIQ_INTERNA:DF", "aliquota_micro": 200_000},
+        {"categoria": "icms", "codigo": "ALIQ_INTERESTADUAL:IMPORTADO", "aliquota_micro": 40_000},
     ]
     adicoes = [{"data_registro": date(2026, 3, 2), "ncm": "4011.40.00", "ipi_centavos": 30_000}]
     r = repo_d3._montar_vendas(emp, apuracoes, [], guias_outras, itens, params, adicoes)
