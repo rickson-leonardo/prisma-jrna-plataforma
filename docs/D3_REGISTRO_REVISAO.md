@@ -19,6 +19,7 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | 05/12/2026 | Revisão F1 | Item de CNAEs fechado pela 3ª Alteração Contratual (fictícia) | `09_revisao_f1_cnaes.sql` (rodar depois do `08`) |
 | 05/12/2026 | Revisão F3 | Ficha do pneu, câmara de ar e 4 operações do chamado do TI | `10_revisao_f3.sql` |
 | 05/12/2026 | Revisão F4 | Leitura comentada das 4 NF-e de importação (28 anotações + conclusão do Doc 04) | `11_revisao_f4.sql` |
+| 05/12/2026 | Revisão F2 | Inventário de obrigações revisto com os achados da F6 (IPI, DIFAL, PGDAS-D, GNRE-ST) | `14_revisao_f2.sql` |
 | 05/12/2026 | Revisão F6 | Motor de vendas (Anexo II, ST por item, IPI), página F6.3–F6.5; validação dos dados importados em andamento | migração `013_nfe_destino.sql` + `13_parametros_f6.sql` |
 | 05/12/2026 | Revisão F5 | Despesas aduaneiras por DI no motor; alíquotas homologadas; PIS/Cofins de pneus pela lei vigente (cenário B) | migração `012_di_despesas_aduaneiras.sql` + `12_revisao_f5.sql` |
 
@@ -59,9 +60,18 @@ Premissas no banco: **PR-D3-01** (`cons:d3:f1:q09`, cadastro) e **PR-D3-02** (`c
 - **CNAEs × Simples (resolvido com o `09`):** o D2 achou CNAEs de motocicletas e automóveis sob "importação", o que a LC 123/2006 (art. 17, VIII) proíbe no Simples, e recomendou excluí-los na 3ª Alteração até 20/10/2026 (R-01). No D3 assumimos que a alteração foi feita em 16/10/2026 (PR-D3-02). Para jan–out/2026 o risco é baixo: a proibição vale para quem *exerce* a importação de motos, e as 4 DIs do caso só trazem pneus e câmaras. O D2 não foi alterado (está congelado).
 - **Status:** matriz e filial homologadas, sem itens pendentes.
 
-### F2 — Obrigações
+### F2 — Obrigações (`14_revisao_f2.sql`)
 
-_A revisar._
+Revisão do inventário com o que a F6 mostrou. Só texto e aplicabilidade; nenhum valor calculado.
+
+- **DARF de IPI:** passa a "não se aplica". No Simples, o IPI da revenda está no DAS (Anexo II), e o IPI da importação é pago na DI. Os DARFs pagos são indevidos (V-03).
+- **DIFAL:** passa a "não se aplica" ao optante remetente (STF, ADI 5464). O valor pago é indébito (V-04). Fica pendente até a contadora confirmar o mérito no STF.
+- **PGDAS-D:** acrescenta a segregação da revenda de importados no Anexo II (V-03).
+- **GNRE-ST:** acrescenta os achados V-01 (MVA ajustada) e V-02 (ST não retida para o ES).
+- **EFD ICMS/IPI:** dispensada enquanto a receita ficar abaixo do sublimite.
+- **Nova:** Livro Registro de Entradas (Res. CGSN 140/2018, art. 63, III).
+- **DeSTDA:** continua em vigor em 2026 (conferido).
+- As outras 9 obrigações são homologadas como estão.
 
 ### F3 — Produto e chamado do TI (`10_revisao_f3.sql`)
 
@@ -128,11 +138,11 @@ Fonte dos números abaixo: scripts `conferir_vendas.py` e `analisar_f6.py`, que 
 - **V-05:** problemas formais: CFOP 6.404 nas NF-e de MG de junho, CST 04 e razão social com "ME" com RBT12 acima de R$ 360 mil.
 - **Decisão:** V-01 a V-05 entram no Doc 06 como achados oficiais.
 - **Sistema:** Anexo II no motor; DAS segregado; ST por item; IPI destacado × DI × DARF. A página F6 tem as Tabelas F6.3 a F6.5. A migração 013 grava a UF e o indicador de IE do destino. Os parâmetros `icms_st` (MVA por NCM, alíquota interna por UF, 4% interestadual) ficam `pendente_revisao`.
-- **Bloqueio:** as 183 NF-e de venda estão gravadas na empresa errada (erro de importação E-01). As Tabelas F6.3 a F6.5 só aparecem depois da correção (SQL 14, abaixo).
+- **Bloqueio:** as 183 NF-e de venda estão gravadas na empresa errada (erro de importação E-01). As Tabelas F6.3 a F6.5 só aparecem depois da correção (SQL 15, abaixo).
 
 ### Correção da importação de dados (validação em segundo plano)
 
-Uma conferência por script achou erros da importação antiga (feita com extração por modelo). O Gemini compara cada PDF do acervo com o banco, lote por lote (`docs/revisao_d3_sql/validacao/`), e escreve só relatórios. As correções saem juntas num SQL 14, depois dos relatórios.
+Uma conferência por script achou erros da importação antiga (feita com extração por modelo). O Gemini compara cada PDF do acervo com o banco, lote por lote (`docs/revisao_d3_sql/validacao/`), e escreve só relatórios. As correções saem juntas num SQL 15, depois dos relatórios. Nada do D2 é alterado (D2 finalizado): só o que o D3 e o D4 usam.
 
 - **E-01:** 183 NF-e de venda de Goiânia (e 183 transações) gravadas na Rota Sul; o certo é a Meia Ponte. Causa: `sistema/normalizacao/operacoes.py` só reconhece o prefixo "G".
 - **E-02:** 8 NF-e de compra de Goiânia com a Meia Ponte como emitente.
