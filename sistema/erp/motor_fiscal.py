@@ -14,6 +14,7 @@ from sistema.erp.motor_contabil import FAIXAS_ANEXO_I, aliquota_efetiva_simples
 
 _UM = Decimal("1")
 _ESCALA_MICRO = Decimal("1000000")
+_ESCALA_MICRO_INT = 1_000_000
 
 _ITENS_QUALITATIVOS: tuple[tuple[str, str], ...] = (
     ("codigo_servico", "Código do serviço"),
@@ -435,6 +436,17 @@ def conferir_das(competencias: Sequence[Mapping[str, Any]]) -> list[dict[str, An
         dif_decl = (das_recalc - das_decl) if das_decl is not None else None
         dif_guia = (das_recalc - das_guia) if das_guia is not None else None
 
+        # Revenda de importado pelo importador (equiparado a industrial) vai ao Anexo II
+        # (LC 123/2006, art. 18, par. 4o, II; Res. CGSN 140/2018, art. 25, par. 1o, II; ADI RFB 1/2018).
+        imp_raw = item.get("receita_importados_centavos")
+        das_seg = aliq_ii_micro = None
+        if imp_raw is not None:
+            imp = min(int(imp_raw), receita)
+            aliq_ii = aliquota_efetiva_simples(rbt12, "Anexo_II")
+            aliq_ii_micro = int((aliq_ii * _ESCALA_MICRO).quantize(_UM, rounding=ROUND_HALF_UP))
+            das_seg = (int((Decimal(imp) * aliq_ii).quantize(_UM, rounding=ROUND_HALF_UP))
+                       + int((Decimal(receita - imp) * aliq_dec).quantize(_UM, rounding=ROUND_HALF_UP)))
+
         linha = dict(item)
         linha.update({
             "competencia": str(item.get("competencia") or ""),
@@ -447,6 +459,111 @@ def conferir_das(competencias: Sequence[Mapping[str, Any]]) -> list[dict[str, An
             "das_recalculado_centavos": das_recalc,
             "dif_declarado": dif_decl,
             "dif_guia": dif_guia,
+            "aliquota_anexo_ii_micro": aliq_ii_micro,
+            "das_segregado_centavos": das_seg,
+            "dif_segregado": (das_seg - das_decl) if (das_seg is not None and das_decl is not None) else None,
         })
         resultado.append(linha)
     return resultado
+
+
+def calcular_st_item(
+    valor_centavos: int,
+    ipi_centavos: int,
+    mva_micro: int,
+    aliq_interna_micro: int,
+    aliq_propria_micro: int,
+) -> dict[str, int]:
+    """ICMS-ST de um item: BC = (valor + IPI) x (1 + MVA); ST = BC x aliq. interna - valor x aliq. propria.
+
+    Remetente optante do Simples usa a MVA original, sem ajuste (Conv. ICMS 142/2018, cl. 11a, par. 1o),
+    e deduz o ICMS proprio pela aliquota interestadual (cl. 13a, par. 1o) ou interna, se a venda for interna.
+    """
+    bc = _aplicar_aliquota(int(valor_centavos) + int(ipi_centavos), _ESCALA_MICRO_INT + int(mva_micro))
+    st = int((Decimal(bc) * Decimal(int(aliq_interna_micro)) / _ESCALA_MICRO
+              - Decimal(int(valor_centavos)) * Decimal(int(aliq_propria_micro)) / _ESCALA_MICRO).quantize(_UM, rounding=ROUND_HALF_UP))
+    return {"bc_centavos": bc, "st_centavos": max(st, 0)}
+
+
+def conferir_st_vendas(
+    itens: Sequence[Mapping[str, Any]],
+    mva_micro_por_tipo: Mapping[str, int],
+    aliq_interna_micro_por_uf: Mapping[str, int],
+    aliq_interestadual_micro: int,
+    uf_origem: str,
+) -> dict[str, Any]:
+    """Recalcula o ICMS-ST item a item e confronta com o destacado nas NF-e de venda.
+
+    Item: competencia, uf_destino, contribuinte (bool), tipo_produto, valor_centavos, ipi_centavos, st_centavos.
+    So entram itens sujeitos a ST: tipo_produto com MVA cadastrada e destinatario contribuinte.
+    Devolve linhas por (competencia, UF) e totais: diferenca nas notas com ST (margem) e ST nao retida.
+    """
+    linhas: dict[tuple[str, str], dict[str, Any]] = {}
+    ausentes: list[str] = []
+    tot = {"destacado": 0, "devido": 0, "dif_com_st": 0, "nao_retida": 0, "itens": 0}
+    for it in itens or []:
+        tipo = str(it.get("tipo_produto") or "")
+        if tipo not in mva_micro_por_tipo or not it.get("contribuinte"):
+            continue
+        uf = str(it.get("uf_destino") or "")
+        ai = aliq_interna_micro_por_uf.get(uf)
+        if ai is None:
+            if f"alíquota interna {uf}" not in ausentes:
+                ausentes.append(f"alíquota interna {uf}")
+            continue
+        ap = ai if uf == uf_origem else int(aliq_interestadual_micro)
+        calc = calcular_st_item(int(it.get("valor_centavos") or 0), int(it.get("ipi_centavos") or 0),
+                                int(mva_micro_por_tipo[tipo]), int(ai), ap)
+        dest = int(it.get("st_centavos") or 0)
+        chave = (str(it.get("competencia") or ""), uf)
+        ln = linhas.setdefault(chave, {"competencia": chave[0], "uf": uf, "itens": 0, "destacado_centavos": 0,
+                                       "devido_centavos": 0, "dif_com_st_centavos": 0, "nao_retida_centavos": 0})
+        ln["itens"] += 1
+        ln["destacado_centavos"] += dest
+        ln["devido_centavos"] += calc["st_centavos"]
+        tot["itens"] += 1
+        tot["destacado"] += dest
+        tot["devido"] += calc["st_centavos"]
+        if dest:
+            ln["dif_com_st_centavos"] += calc["st_centavos"] - dest
+            tot["dif_com_st"] += calc["st_centavos"] - dest
+        else:
+            ln["nao_retida_centavos"] += calc["st_centavos"]
+            tot["nao_retida"] += calc["st_centavos"]
+    ordenadas = sorted(linhas.values(), key=lambda x: (x["competencia"][3:] + x["competencia"][:2], x["uf"]))
+    for ln in ordenadas:
+        ln["diferenca_centavos"] = ln["devido_centavos"] - ln["destacado_centavos"]
+    return {
+        "linhas": ordenadas,
+        "totais": {
+            "itens": tot["itens"],
+            "destacado_centavos": tot["destacado"],
+            "devido_centavos": tot["devido"],
+            "diferenca_centavos": tot["devido"] - tot["destacado"],
+            "dif_com_st_centavos": tot["dif_com_st"],
+            "nao_retida_centavos": tot["nao_retida"],
+        },
+        "ausentes": ausentes,
+    }
+
+
+def conferir_ipi_vendas(competencias: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """IPI do importador optante: destacado nas vendas x IPI pago na DI x DARF recolhido.
+
+    No Simples o IPI da revenda de importado esta dentro do DAS (Anexo II) e nao ha credito (LC 123/2006, art. 23):
+    todo DARF de IPI e pagamento fora do regime; o credito usado e destacado - DARF.
+    Item: competencia, ipi_destacado_centavos, ipi_di_centavos, darf_centavos.
+    """
+    linhas = []
+    tot = {"destacado": 0, "di": 0, "darf": 0}
+    for c in competencias or []:
+        dest = int(c.get("ipi_destacado_centavos") or 0)
+        di = int(c.get("ipi_di_centavos") or 0)
+        darf = int(c.get("darf_centavos") or 0)
+        linhas.append({"competencia": str(c.get("competencia") or ""), "ipi_destacado_centavos": dest,
+                       "ipi_di_centavos": di, "darf_centavos": darf, "credito_usado_centavos": dest - darf})
+        tot["destacado"] += dest
+        tot["di"] += di
+        tot["darf"] += darf
+    return {"linhas": linhas, "totais": {"ipi_destacado_centavos": tot["destacado"], "ipi_di_centavos": tot["di"],
+                                         "darf_centavos": tot["darf"], "credito_usado_centavos": tot["destacado"] - tot["darf"]}}

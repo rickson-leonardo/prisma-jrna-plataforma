@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Roda o validador (Gemini, via agy-run) lote a lote, em segundo plano. Só lê PDFs e o CSV; escreve só relatórios.
 # Pula o lote cujo relatório já termina com "## FIM". Pode ser interrompido e retomado.
-# Uso (de plataforma/): bash docs/revisao_d3_sql/validacao/rodar_validador.sh
+# Uso (de plataforma/): bash docs/revisao_d3_sql/validacao/rodar_validador.sh [pasta]   (sem pasta = todos os lotes; "." = raiz)
 set -u
 PLAT="$(cd "$(dirname "$0")/../../.." && pwd)"
 D4="$PLAT/../D4"
@@ -13,6 +13,7 @@ for d in "$D4"/Goiania_PDFs_individuais/*/ "$D4"/Individuais_*/*/; do
   [ -d "$d" ] && lotes+=("$(realpath --relative-to="$D4" "$d")")
 done
 
+[ $# -ge 1 ] && lotes=("$1")
 for pasta in "${lotes[@]}"; do
   nome="$(echo "$pasta" | sed 's|^\.$|raiz|; s|/|__|g')"
   rel="$VAL/relatorios/$nome.md"

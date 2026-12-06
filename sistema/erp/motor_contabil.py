@@ -32,6 +32,16 @@ FAIXAS_ANEXO_I: tuple[tuple[int, Decimal, int], ...] = (
     (480_000_000, Decimal("0.190"), 37_800_000),
 )
 
+# Anexo II (industria; inclui revenda de importado pelo importador equiparado a industrial — ADI RFB 1/2018)
+FAIXAS_ANEXO_II: tuple[tuple[int, Decimal, int], ...] = (
+    (18_000_000, Decimal("0.045"), 0),
+    (36_000_000, Decimal("0.078"), 594_000),
+    (72_000_000, Decimal("0.100"), 1_386_000),
+    (180_000_000, Decimal("0.112"), 2_250_000),
+    (360_000_000, Decimal("0.147"), 8_550_000),
+    (480_000_000, Decimal("0.300"), 72_000_000),
+)
+
 FAIXAS_ANEXO_III: tuple[tuple[int, Decimal, int], ...] = (
     (18_000_000, Decimal("0.060"), 0),
     (36_000_000, Decimal("0.112"), 936_000),
@@ -85,6 +95,8 @@ def aliquota_efetiva_simples(rbt12_centavos: int, anexo: str) -> Decimal:
     """Calcula a aliquota efetiva progressiva da LC 123/2006 para RBT12 em centavos."""
     if anexo == "Anexo_I":
         tabela = FAIXAS_ANEXO_I
+    elif anexo == "Anexo_II":
+        tabela = FAIXAS_ANEXO_II
     elif anexo == "Anexo_III":
         tabela = FAIXAS_ANEXO_III
     else:

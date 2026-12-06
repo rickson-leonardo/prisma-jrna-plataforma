@@ -264,3 +264,71 @@ def test_planilha_d3_aba_vendas_simples_com_formulas_vivas() -> None:
     assert ws.cell(17, 8).value == "=SUM(H14:H16)"
     assert ws.cell(17, 10).value == "=SUM(J14:J16)"
     assert ws.cell(17, 12).value == "=SUM(L14:L16)"
+
+
+# ---- F6 revisada: Anexo II, ICMS-ST do optante e IPI (valores esperados tirados das NF-e do caso) ----
+def test_calcular_st_item_confere_com_nfe_interna_e_interestadual() -> None:
+    from sistema.erp import motor_fiscal as mf
+    # NF-e 3198 (GO, interna): pneu MVA 32%, câmara MVA 45%, alíquota 19% / dedução 19%
+    assert mf.calcular_st_item(472_000, 70_800, 320_000, 190_000, 190_000) == {"bc_centavos": 716_496, "st_centavos": 46_454}
+    assert mf.calcular_st_item(41_000, 3_998, 450_000, 190_000, 190_000) == {"bc_centavos": 65_247, "st_centavos": 4_607}
+    # NF-e 3239 (GO -> DF, optante: MVA original, sem ajuste): alíquota DF 20%, dedução interestadual 4%
+    assert mf.calcular_st_item(379_200, 56_880, 320_000, 200_000, 40_000) == {"bc_centavos": 575_626, "st_centavos": 99_957}
+    assert mf.calcular_st_item(123_000, 11_993, 450_000, 200_000, 40_000) == {"bc_centavos": 195_740, "st_centavos": 34_228}
+
+
+def test_conferir_st_vendas_separa_margem_e_st_nao_retida() -> None:
+    from sistema.erp import motor_fiscal as mf
+    mva = {"pneu": 320_000, "camara": 450_000}
+    aliq = {"GO": 190_000, "DF": 200_000}
+    itens = [
+        # correto (NF 3239): diferença zero
+        {"competencia": "03/2026", "uf_destino": "DF", "contribuinte": True, "tipo_produto": "pneu",
+         "valor_centavos": 379_200, "ipi_centavos": 56_880, "st_centavos": 99_957},
+        # ST destacada a maior (margem ajustada): devido 99_957, destacado 120_000
+        {"competencia": "03/2026", "uf_destino": "DF", "contribuinte": True, "tipo_produto": "pneu",
+         "valor_centavos": 379_200, "ipi_centavos": 56_880, "st_centavos": 120_000},
+        # sem ST para contribuinte: tudo é não retida
+        {"competencia": "03/2026", "uf_destino": "DF", "contribuinte": True, "tipo_produto": "pneu",
+         "valor_centavos": 379_200, "ipi_centavos": 56_880, "st_centavos": 0},
+        # fora do escopo: consumidor final e produto sem MVA
+        {"competencia": "03/2026", "uf_destino": "DF", "contribuinte": False, "tipo_produto": "pneu",
+         "valor_centavos": 100, "ipi_centavos": 0, "st_centavos": 0},
+        {"competencia": "03/2026", "uf_destino": "GO", "contribuinte": True, "tipo_produto": "capacete",
+         "valor_centavos": 100, "ipi_centavos": 0, "st_centavos": 0},
+        # UF sem alíquota cadastrada: vira ausente, não fabrica valor
+        {"competencia": "03/2026", "uf_destino": "MG", "contribuinte": True, "tipo_produto": "pneu",
+         "valor_centavos": 100, "ipi_centavos": 0, "st_centavos": 10},
+    ]
+    r = mf.conferir_st_vendas(itens, mva, aliq, 40_000, "GO")
+    t = r["totais"]
+    assert t["itens"] == 3
+    assert t["dif_com_st_centavos"] == 99_957 - 120_000
+    assert t["nao_retida_centavos"] == 99_957
+    assert t["diferenca_centavos"] == t["devido_centavos"] - t["destacado_centavos"]
+    assert r["ausentes"] == ["alíquota interna MG"]
+    assert [(l["competencia"], l["uf"]) for l in r["linhas"]] == [("03/2026", "DF")]
+
+
+def test_conferir_das_segregado_anexo_ii_bate_com_script_de_conferencia() -> None:
+    from sistema.erp import motor_fiscal as mf
+    # 01/2026 da Meia Ponte: PGDAS-D declarado R$ 18.836,10 (tudo Anexo I); importados R$ 240.195,00.
+    # Valor esperado do DAS segregado tirado de docs/revisao_d3_sql/analisar_f6.py (cálculo independente).
+    r = mf.conferir_das([{"competencia": "01/2026", "receita_centavos": 24_793_500, "rbt12_centavos": 72_515_000,
+                          "das_declarado_centavos": 1_883_610, "receita_importados_centavos": 24_019_500}])[0]
+    assert r["das_recalculado_centavos"] == 1_883_610
+    assert r["das_segregado_centavos"] == 2_003_707
+    assert r["dif_segregado"] == 2_003_707 - 1_883_610
+    sem = mf.conferir_das([{"competencia": "01/2026", "receita_centavos": 100, "rbt12_centavos": 100}])[0]
+    assert sem["das_segregado_centavos"] is None
+
+
+def test_conferir_ipi_vendas_credito_usado() -> None:
+    from sistema.erp import motor_fiscal as mf
+    r = mf.conferir_ipi_vendas([
+        {"competencia": "01/2026", "ipi_destacado_centavos": 3_469_289, "ipi_di_centavos": 0, "darf_centavos": 3_469_289},
+        {"competencia": "04/2026", "ipi_destacado_centavos": 4_179_504, "ipi_di_centavos": 4_071_307, "darf_centavos": 108_197},
+    ])
+    assert r["linhas"][0]["credito_usado_centavos"] == 0
+    assert r["linhas"][1]["credito_usado_centavos"] == 4_179_504 - 108_197
+    assert r["totais"]["darf_centavos"] == 3_469_289 + 108_197
