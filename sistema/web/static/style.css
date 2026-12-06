@@ -29,6 +29,7 @@ h2, h3, h4 { font-weight: 650; }
 strong { font-weight: 650; }
 /* DMA v3 §03: mono limpo apenas para identificadores e valores — nada de "pílulas" cinza */
 code, .mono { font-family: var(--mono); font-size: .92em; background: none; padding: 0; color: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mono.quebra { white-space: normal; }  /* fórmulas longas (memória de cálculo) quebram a linha */
 :focus-visible { outline: 2px solid var(--in); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 

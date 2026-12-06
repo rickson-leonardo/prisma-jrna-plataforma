@@ -403,6 +403,9 @@ MODULO_ESTACAO = {
     "fiscal_auditoria_nfse": "fiscal_nfse",
 }
 
+# Parametros do D3 (modulo fiscal_parametros) pela estacao que os usa: 3a parte da chave (par:d3:<grupo>:...).
+PARAMETRO_ESTACAO = {"imp": "fiscal_importacao", "st": "fiscal_vendas", "in1234": "fiscal_nfse"}
+
 
 def rotulo(valor: object, grupo: str = "status") -> str:
     """Retorna o rotulo legivel; se nao houver traducao, devolve o proprio valor."""

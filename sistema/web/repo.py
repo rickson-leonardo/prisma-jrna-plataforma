@@ -1389,25 +1389,27 @@ def excluir_diario_ia(ia_id: int) -> None:
 # =============================================================================
 def progresso_por_estacao(dossie: str | None = None) -> dict[str, dict[str, int]]:
     """Homologados/total por estacao a partir de auditoria.vw_pendencias_quarentena."""
-    from sistema.web.rotulos import MODULO_ESTACAO
+    from sistema.web.rotulos import MODULO_ESTACAO, PARAMETRO_ESTACAO
 
     cod = dossie_em_foco(dossie)
     with conectar_pg() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT modulo, COUNT(*) AS t,
+                SELECT modulo,
+                       CASE WHEN modulo = 'fiscal_parametros' THEN split_part(chave, ':', 3) END AS grupo,
+                       COUNT(*) AS t,
                        COUNT(*) FILTER (WHERE status_validacao = 'homologado_contadora') AS h
                 FROM auditoria.vw_pendencias_quarentena
                 WHERE dossie = %s AND status_validacao <> 'acervo_referencia'
-                GROUP BY modulo
+                GROUP BY 1, 2
                 """,
                 (cod,),
             )
             linhas = cur.fetchall()
     out: dict[str, dict[str, int]] = {}
     for r in linhas:
-        est = MODULO_ESTACAO.get(r["modulo"])
+        est = PARAMETRO_ESTACAO.get(r.get("grupo") or "") or MODULO_ESTACAO.get(r["modulo"])
         if not est:
             continue
         acc = out.setdefault(est, {"h": 0, "t": 0})

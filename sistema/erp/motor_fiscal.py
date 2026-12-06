@@ -551,19 +551,21 @@ def conferir_ipi_vendas(competencias: Sequence[Mapping[str, Any]]) -> dict[str, 
     """IPI do importador optante: destacado nas vendas x IPI pago na DI x DARF recolhido.
 
     No Simples o IPI da revenda de importado esta dentro do DAS (Anexo II) e nao ha credito (LC 123/2006, art. 23):
-    todo DARF de IPI e pagamento fora do regime; o credito usado e destacado - DARF.
+    todo DARF de IPI e pagamento fora do regime; o credito usado e destacado - DARF (nunca negativo).
+    DARF maior que o destacado (ex.: competencia sem NF-e no acervo) vai em darf_sem_destaque_centavos.
     Item: competencia, ipi_destacado_centavos, ipi_di_centavos, darf_centavos.
     """
     linhas = []
-    tot = {"destacado": 0, "di": 0, "darf": 0}
+    tot = {"ipi_destacado_centavos": 0, "ipi_di_centavos": 0, "darf_centavos": 0,
+           "credito_usado_centavos": 0, "darf_sem_destaque_centavos": 0}
     for c in competencias or []:
         dest = int(c.get("ipi_destacado_centavos") or 0)
         di = int(c.get("ipi_di_centavos") or 0)
         darf = int(c.get("darf_centavos") or 0)
-        linhas.append({"competencia": str(c.get("competencia") or ""), "ipi_destacado_centavos": dest,
-                       "ipi_di_centavos": di, "darf_centavos": darf, "credito_usado_centavos": dest - darf})
-        tot["destacado"] += dest
-        tot["di"] += di
-        tot["darf"] += darf
-    return {"linhas": linhas, "totais": {"ipi_destacado_centavos": tot["destacado"], "ipi_di_centavos": tot["di"],
-                                         "darf_centavos": tot["darf"], "credito_usado_centavos": tot["destacado"] - tot["darf"]}}
+        lin = {"competencia": str(c.get("competencia") or ""), "ipi_destacado_centavos": dest,
+               "ipi_di_centavos": di, "darf_centavos": darf, "credito_usado_centavos": max(dest - darf, 0),
+               "darf_sem_destaque_centavos": max(darf - dest, 0)}
+        linhas.append(lin)
+        for k in tot:
+            tot[k] += lin[k]
+    return {"linhas": linhas, "totais": tot}

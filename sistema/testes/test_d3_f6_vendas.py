@@ -334,6 +334,19 @@ def test_conferir_ipi_vendas_credito_usado() -> None:
     assert r["totais"]["darf_centavos"] == 3_469_289 + 108_197
 
 
+def test_conferir_ipi_vendas_darf_sem_destaque_nao_vira_credito_negativo() -> None:
+    from sistema.erp import motor_fiscal as mf
+    r = mf.conferir_ipi_vendas([
+        {"competencia": "12/2025", "ipi_destacado_centavos": 0, "ipi_di_centavos": 0, "darf_centavos": 628_417},
+        {"competencia": "03/2026", "ipi_destacado_centavos": 3_993_722, "ipi_di_centavos": 0, "darf_centavos": 3_318_023},
+    ])
+    assert r["linhas"][0]["credito_usado_centavos"] == 0
+    assert r["linhas"][0]["darf_sem_destaque_centavos"] == 628_417
+    assert r["linhas"][1]["credito_usado_centavos"] == 3_993_722 - 3_318_023
+    assert r["totais"]["credito_usado_centavos"] == 3_993_722 - 3_318_023
+    assert r["totais"]["darf_sem_destaque_centavos"] == 628_417
+
+
 def test_montar_vendas_com_itens_liga_st_ipi_e_das_segregado() -> None:
     from datetime import date
     emp = {"id": 1, "chave": "emp:meia_ponte", "dossie": "D3"}

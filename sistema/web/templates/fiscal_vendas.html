@@ -78,7 +78,7 @@
   </div>
   <p id="memoria-efetiva-f6" style="margin:10px 0 0;font-size:13px;">
     <strong>Memória de cálculo:</strong>
-    <span class="mono">alíquota efetiva = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12 (LC 123/2006, art. 18, §1º-A)</span>
+    <span class="mono quebra">alíquota efetiva = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12 (LC 123/2006, art. 18, §1º-A)</span>
   </p>
 </section>
 
@@ -249,7 +249,7 @@
     </table>
   </div>
   <p style="margin:10px 0 0;font-size:13px;"><strong>Memória de cálculo:</strong>
-    <span class="mono">BC-ST = (item + IPI) × (1 + MVA original); ST = BC-ST × alíquota interna do destino − item × alíquota do ICMS próprio (4% interestadual de importado; interna em GO) — Conv. ICMS 142/2018, cl. 11ª §1º e 13ª §1º</span></p>
+    <span class="mono quebra">BC-ST = (item + IPI) × (1 + MVA original); ST = BC-ST × alíquota interna do destino − item × alíquota do ICMS próprio (4% interestadual de importado; interna em GO) — Conv. ICMS 142/2018, cl. 11ª §1º e 13ª §1º</span></p>
 </section>
 
 <section class="card" id="bloco-ipi-f6">
@@ -283,6 +283,10 @@
       </tbody>
     </table>
   </div>
+  {% set sem_dest = ipi.linhas | selectattr('darf_sem_destaque_centavos') | list %}
+  {% if sem_dest %}
+    <p class="legenda">DARF sem IPI destacado nas NF-e do acervo em {% for l in sem_dest %}{{ l.competencia }} ({{ l.darf_sem_destaque_centavos|brl }}){{ ', ' if not loop.last }}{% endfor %}: as notas dessa competência não estão no acervo, então não há crédito a calcular.</p>
+  {% endif %}
 </section>
 {% endif %}
 {% endblock %}

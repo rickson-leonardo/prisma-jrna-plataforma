@@ -741,7 +741,9 @@
         <td class="num">{{ brl(v_ipi.totais.darf_centavos) }}</td><td class="num">{{ brl(v_ipi.totais.credito_usado_centavos) }}</td></tr>
     </tbody>
   </table>
-  <p class="fonte">No Simples não há crédito de IPI (LC 123/2006, art. 23); crédito usado = destacado − DARF. Fonte: erp.item_tributo, erp.di_adicao, erp.guia (DARF_IPI) e motor_fiscal.conferir_ipi_vendas.</p>
+  {% set sem_dest = v_ipi.linhas | selectattr('darf_sem_destaque_centavos') | list %}
+  {% if sem_dest %}<p class="fonte">DARF sem IPI destacado nas NF-e do acervo em {% for l in sem_dest %}{{ l.competencia }} ({{ brl(l.darf_sem_destaque_centavos) }}){{ ', ' if not loop.last }}{% endfor %}: as notas dessa competência não estão no acervo, então não há crédito a calcular.</p>{% endif %}
+  <p class="fonte">No Simples não há crédito de IPI (LC 123/2006, art. 23); crédito usado = destacado − DARF, nunca negativo. Fonte: erp.item_tributo, erp.di_adicao, erp.guia (DARF_IPI) e motor_fiscal.conferir_ipi_vendas.</p>
   {% endif %}
 
   <div class="caixa at">
