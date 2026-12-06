@@ -7,7 +7,7 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 
 - **Fictício**: dado que o caso não informa e que o grupo criou. Todo dado fictício também vira premissa no banco (Doc 09).
 - **Pendente**: fica aberto de propósito. É um risco ou uma informação a pedir ao cliente.
-- **Homologado**: conferido e aprovado pela RT (Nathalia Peres Araujo, CRC-DF 004.821/O-2).
+- **Homologado**: conferido e aprovado pela RT (Nathalia Peres Araujo, CRC-DF 025.431/O-7). O CRC-DF 004.821/O-2 é o registro da empresa, a PRISMA JRNA.
 
 ## Linha do tempo
 
@@ -28,6 +28,10 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | 05/12/2026 | Revisão F7 e régua | Roteiro de 02/2026 e autoavaliação P1–P10 | `18_revisao_f7.sql`, `19_regua_p1_p10.sql` |
 | 06/12/2026 | MVA pela lei | MVA do pneu de moto 60%; 36 itens homologados (D3 todo homologado) | `20_mva_lei_e_homologacao.sql` |
 | 06/12/2026 | Planilha | Planilha alinhada aos Docs 05 e 06: despesas aduaneiras no ICMS, Anexo II e aba ICMS_ST | código; commit `e660bf7` |
+| 06/12/2026 | PDFs (Fase A) | Texto de abertura antes das tabelas e conclusão depois; fontes em linguagem de documento | código; commit `73fa006` |
+| 06/12/2026 | Textos (Fase B) | 43 seções de objetivo, método, análise e conclusão nos Docs 00 a 10 | `21` a `24`; commit `711a3c1` |
+| 06/12/2026 | Planilha (Fase C) | Abas Estrutura_Tributaria e Simulacao_Produto no formato do modelo do professor | código; commit `4081f8e` |
+| 06/12/2026 | Correções (Fase D) | CRC da aprovadora nos cadastros do D3; correções do chamado do TI no Doc 03; justificativa do F-04 | `25_fase_d_crc_doc03_regua.sql` |
 
 ## Ordem de trabalho (por dependência, não pela numeração)
 
@@ -231,7 +235,7 @@ Autoavaliação dos 19 critérios (`19_regua_p1_p10.sql`), na escala 0–4 do D2
 | Produto | Critérios | Nota | Lacuna |
 |---|---|---|---|
 | P1 Fluxo | F-01, F-02 | 4, 4 | — |
-| P2 Obrigações | F-03, F-04 | 4, 4 | DIFAL ainda pendente na F2 (mérito no STF) |
+| P2 Obrigações | F-03, F-04 | 4, 4 | — (DIFAL resolvido no SQL 20; justificativa do F-04 atualizada no SQL 25) |
 | P3 Parametrização | F-05, F-06 | 4, 4 | — |
 | P4 Produto e TI | F-07, F-08 | 4, 4 | — |
 | P5 NF-e de entrada | F-09 | 4 | — |
@@ -259,3 +263,16 @@ A conferência final do pacote mostrou que a planilha estava atrás dos Docs 05 
 - **Vendas_Simples:** só tinha o Anexo I, e a diferença dava zero. Agora tem a tabela do Anexo II e as colunas receita de importados, alíquota do Anexo II, DAS segregado e diferença para o declarado (V-03).
 - **Nova aba ICMS_ST:** ST de cada item das NF-e de venda (MVA original da lei, alíquota interna da UF, alíquota própria, base, devido, destacado e diferença), com os subtotais V-01 e V-02 e uma linha que confere o total com o motor.
 - As contas da planilha são fórmulas; os valores de entrada vêm do banco, e nenhum resultado é digitado.
+
+### Documentos completos e padrão visual (Fases A a D, 06/12/2026)
+
+A comparação com o D1 e o D2 mostrou que os PDFs do D3 eram só tabelas: 4 seções de texto contra 92 no D2, páginas retrato vazias e jargão de sistema no corpo.
+
+- **Fase A (código, `73fa006`):** o texto de abertura vai antes das tabelas e a análise e a conclusão vão depois, como pede o guia visual DMA-PRISMA. As fontes passam a falar a língua do documento ("Doc 05 · recálculo por DI"), não os nomes de tabelas do banco. Colunas de código e tema foram juntadas nos Docs 01, 07 e 08. O CSS comum do D1/D2 não mudou.
+- **Fase B (SQL 21 a 24):** 43 seções novas, como `pendente_revisao`. Respondem pedidos que estavam sem resposta: "a Rota Sul cabe no Simples?" (slide 28, Doc 02), a resposta formal ao TI (Doc 03), a estrutura tributária no formato do modelo (Doc 05), os 8 itens do roteiro da NFS-e (Doc 08) e o plano de regularização de 02/2026 (Doc 07). Nenhum valor calculado foi digitado: os textos remetem às tabelas. As 4 seções já homologadas só mudaram de ordem.
+- **Fase C (planilha, `4081f8e`):** abas Estrutura_Tributaria e Simulacao_Produto, como no modelo do professor ("Estrutura Tributária" e "Produto A"). A simulação usa uma unidade do PN-9018 com dados do acervo (DI 26/0001505-3 e NF-e 3.206). Os resultados são fórmulas e as alíquotas vêm de Parametros_Fiscais. A ST por unidade pela lei, comparada com a da nota, mostra o V-01 em um item. O PIS/Cofins monofásico do modelo aparece só como referência do regime normal (Dúvida 2). O modelo do professor tem dois erros, que a planilha não repete: o ICMS deixa o Siscomex fora da base e a base do IPI na venda soma a taxa do Siscomex.
+- **Fase D (SQL 25):**
+  - O CRC da Nathalia estava com o número da empresa (004.821/O-2) em 2 produtos e 2 estabelecimentos do D3. Foi corrigido para 025.431/O-7. No D1 e no D2 o 004.821/O-2 aparece como registro da empresa, o que está certo, e não foi tocado.
+  - O texto das correções do chamado do TI (Doc 03) volta a listar as quatro correções da proposta do SQL 02: ST e CSOSN da transferência, CSOSN das vendas e CSTs.
+  - A justificativa do F-04 deixa de dizer que o DIFAL está pendente.
+- **Para a RT:** homologar na tela as 43 seções novas, a seção revista do Doc 03 e o F-04.
