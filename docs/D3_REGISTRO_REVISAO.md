@@ -196,7 +196,7 @@ Uma conferência por script achou erros da importação antiga (feita com extra�
 | 6 Guias | com divergência | todas pagas; DAS e DARE abaixo do devido, GNRE acima; sem DARF de IPI em 02/2026 |
 | 7 Evidências | em andamento | faltam retificações e guias complementares |
 
-- **Achados novos da revisão do acervo:** (a) não há DARF de IPI de 02/2026, embora haja de 12/2025 a 07/2026; pela posição do grupo o DARF é indevido, então só registramos a quebra de padrão; (b) não há recibo de DeSTDA em nenhum mês, mas o inventário (F2) diz que ela é obrigatória.
+- **Achados novos da revisão do acervo:** (a) não há DARF de IPI de 02/2026 porque a empresa usou como crédito o IPI pago na DI de 13/02, que cobriu o IPI destacado nas vendas do mês; a sobra do crédito foi usada em março (Tabela F6.5). O optante não tem esse crédito (LC 123/2006, art. 23), e pela posição do grupo o IPI da revenda vai para o DAS (V-03). _Correção em 05/12: a primeira versão do SQL 18 dizia só "quebra de padrão"; o texto dos passos 4 e 6 é corrigido no SQL 20._ (b) não há recibo de DeSTDA em nenhum mês, mas o inventário (F2) diz que ela é obrigatória.
 - V-02 (NF 3273/3278, maio) e V-05 CFOP (junho) não são de fevereiro e não entram no roteiro.
 - Status `pendente_revisao`: a RT homologa na tela, passo a passo.
 
