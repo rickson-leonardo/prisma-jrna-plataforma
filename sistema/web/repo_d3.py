@@ -1653,6 +1653,78 @@ def _normalizar_comp_mm_yyyy(comp: Any) -> str:
     return txt
 
 
+def _conciliar_fechamento(
+    comp_mm_aaaa: str,
+    importacao: Mapping[str, Any] | None,
+    vendas: Mapping[str, Any] | None,
+) -> list[dict[str, Any]]:
+    """Concilia, por tributo e na competencia, o devido pelo motor (F5/F6) com o declarado e o pago.
+
+    Usa os resultados ja calculados de carregar_importacao e carregar_vendas; nao recalcula nada.
+    """
+    linhas: list[dict[str, Any]] = []
+
+    def _linha(tributo: str, fonte: str, devido: int | None, declarado: int | None, pago: int | None) -> None:
+        linhas.append({
+            "tributo": tributo, "fonte": fonte, "devido_centavos": devido,
+            "declarado_centavos": declarado, "pago_centavos": pago,
+            "dif_devido_pago_centavos": (devido - pago) if devido is not None and pago is not None else None,
+        })
+
+    dis_mes = [d for d in (importacao or {}).get("dis") or []
+               if _comp_mm_aaaa((d.get("di") or {}).get("data_registro")) == comp_mm_aaaa]
+    if dis_mes:
+        dev_fed = 0
+        dec_fed = 0
+        for d in dis_mes:
+            tot = (d.get("resultado") or {}).get("totais") or {}
+            rec = tot.get("recalculado") or {}
+            dec = tot.get("declarado") or {}
+            vals = [rec.get(t) for t in ("ii", "ipi", "pis", "cofins")]
+            dev_fed = None if dev_fed is None or any(v is None for v in vals) else dev_fed + sum(vals)
+            dec_fed += sum(int(dec.get(t) or 0) for t in ("ii", "ipi", "pis", "cofins"))
+        # Tributos federais da DI sao debitados no registro: o declarado na DI e o pago.
+        _linha("II, IPI, PIS e Cofins na importação", "F5 · motor_fiscal.conferir_di", dev_fed, dec_fed, dec_fed)
+        icms = [(d.get("resultado") or {}).get("icms") or {} for d in dis_mes]
+        dev_icms = None if any(i.get("icms_centavos") is None for i in icms) else sum(int(i["icms_centavos"]) for i in icms)
+        pagos = [i.get("guia_centavos") for i in icms if i.get("guia_centavos") is not None]
+        _linha("ICMS-importação (DARE-GO)", "F5 · motor_fiscal.conferir_di", dev_icms, None, sum(pagos) if pagos else None)
+
+    vendas = vendas or {}
+    comp_das = next((c for c in vendas.get("competencias") or [] if c.get("competencia") == comp_mm_aaaa), None)
+    if comp_das:
+        seg = comp_das.get("das_segregado_centavos")
+        dev = seg if seg is not None else comp_das.get("das_recalculado_centavos")
+        fonte = "F6 · conferir_das (Anexo II segregado)" if seg is not None else "F6 · conferir_das (Anexo I)"
+        _linha("DAS (Simples Nacional)", fonte, dev, comp_das.get("das_declarado_centavos"), comp_das.get("das_guia_centavos"))
+
+    mat = vendas.get("matriz_guias") or {}
+    pago_st = 0
+    tem_guia_st = False
+    darf_ipi = None
+    for ln in mat.get("linhas") or []:
+        cel = (ln.get("celulas") or {}).get(comp_mm_aaaa)
+        if not cel:
+            continue
+        if ln.get("tipo_guia") == "DARF_IPI":
+            darf_ipi = int(cel["valor_total_centavos"])
+        else:
+            pago_st += int(cel["valor_total_centavos"])
+            tem_guia_st = True
+    st = vendas.get("st")
+    if st and st.get("totais") is not None:
+        lst = [l for l in st.get("linhas") or [] if l.get("competencia") == comp_mm_aaaa]
+        _linha("ICMS-ST (DARE-GO e GNRE)", "F6 · conferir_st_vendas",
+               sum(l["devido_centavos"] for l in lst), sum(l["destacado_centavos"] for l in lst),
+               pago_st if tem_guia_st else None)
+    elif tem_guia_st:
+        _linha("ICMS-ST (DARE-GO e GNRE)", "erp.guia (sem itens de NF-e para recalcular)", None, None, pago_st)
+    if darf_ipi is not None:
+        # Optante: IPI da revenda esta no DAS; nada e devido por DARF (LC 123/2006, art. 13).
+        _linha("IPI por DARF (fora do DAS)", "F6 · conferir_ipi_vendas", 0, None, darf_ipi)
+    return linhas
+
+
 def _montar_fechamento_fiscal(
     emp_d3: Mapping[str, Any],
     competencia: str,
@@ -1660,8 +1732,10 @@ def _montar_fechamento_fiscal(
     etapas_rows: Sequence[Mapping[str, Any]],
     apuracoes_rows: Sequence[Mapping[str, Any]],
     guias_rows: Sequence[Mapping[str, Any]],
+    importacao: Mapping[str, Any] | None = None,
+    vendas: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Monta pilares fiscais da Meia Ponte e as 7 etapas do fechamento sem acesso ao banco."""
+    """Monta pilares fiscais da Meia Ponte, a conciliacao por tributo e as 7 etapas do fechamento sem acesso ao banco."""
     # ponytail: conciliacao simples por competencia da Meia Ponte; quando houver lancamentos contabeis na mesma empresa (D4), incluir leitura contabil no pilar contabilidade.
     target_ym = _ym_de_data(competencia)
 
@@ -1738,6 +1812,7 @@ def _montar_fechamento_fiscal(
         "pilares_lista": [{"chave": k, **v} for k, v in pilares.items()],
         "diferencas": diferencas,
         "etapas": [dict(e) for e in (etapas_rows or [])],
+        "conciliacao": _conciliar_fechamento(_normalizar_comp_mm_yyyy(competencia), importacao, vendas),
         "nota_meia_ponte": NOTA_MEIA_PONTE,
     }
 
@@ -1803,7 +1878,8 @@ def carregar_fechamento_fiscal(competencia: str | None = None) -> dict[str, Any]
             )
             guias_rows = cur.fetchall()
 
-    return _montar_fechamento_fiscal(emp_d3, comp_sel, comps_disp, etapas_rows, apuracoes_rows, guias_rows)
+    return _montar_fechamento_fiscal(emp_d3, comp_sel, comps_disp, etapas_rows, apuracoes_rows, guias_rows,
+                                     carregar_importacao(), carregar_vendas())
 
 
 def salvar_etapa_fechamento(etapa_id: int, form: Mapping[str, Any]) -> None:

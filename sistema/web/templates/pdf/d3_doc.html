@@ -792,8 +792,28 @@
   </table>
   <p class="fonte">Fonte: erp.apuracao (PGDAS_D) e erp.guia (DAS, DARE_GO_ICMS_IMP, DARE_GO_ST, GNRE_*) — Meia Ponte.</p>
 
+  {%- set f7_conc = fechamento.get('conciliacao') or [] -%}
+  {% if f7_conc %}
+  <p class="tt">Tabela 2 — Conciliação por tributo: devido (motor) × declarado × pago</p>
+  <table>
+    <thead><tr><th>Tributo</th><th class="num">Devido (motor)</th><th class="num">Declarado / destacado</th><th class="num">Pago (guia)</th><th class="num">Devido − pago</th></tr></thead>
+    <tbody>
+      {% for c in f7_conc %}
+        <tr>
+          <td><strong>{{ c.tributo }}</strong><br><span class="mono">{{ c.fonte }}</span></td>
+          <td class="num"><strong>{{ brl(c.devido_centavos) if c.devido_centavos is not none else '—' }}</strong></td>
+          <td class="num">{{ brl(c.declarado_centavos) if c.declarado_centavos is not none else '—' }}</td>
+          <td class="num">{{ brl(c.pago_centavos) if c.pago_centavos is not none else '—' }}</td>
+          <td class="num">{{ brl(c.dif_devido_pago_centavos) if c.dif_devido_pago_centavos is not none else '—' }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Positivo = recolhido a menor; negativo = recolhido a maior. Devido calculado pelas estações F5 (motor_fiscal.conferir_di) e F6 (conferir_das, conferir_st_vendas, conferir_ipi_vendas).</p>
+  {% endif %}
+
   <h2>2. Roteiro de Fechamento Fiscal (7 Passos)</h2>
-  <p class="tt">Tabela 2 — Passos do fechamento fiscal ({{ f7_etapas|length }})</p>
+  <p class="tt">Tabela 3 — Passos do fechamento fiscal ({{ f7_etapas|length }})</p>
   <table>
     <thead>
       <tr>

@@ -78,6 +78,39 @@
   </div>
 </section>
 
+<section class="card" id="conciliacao-f7">
+  {{ m.titulo_tabela('Tabela F7.3', 'Conciliação por tributo: devido (motor) × declarado × pago (' ~ competencia ~ ')', 'f7.conciliacao', 'F5 · F6 · erp.guia') }}
+  <div class="tabela-wrap">
+    <table id="tabela-conciliacao-f7">
+      <thead><tr>
+        {{ m.th('Tributo', 'f7.col_tributo') }}
+        {{ m.th('Devido (motor)', 'f7.col_devido', 'num') }}
+        {{ m.th('Declarado / destacado', 'f7.col_declarado', 'num') }}
+        {{ m.th('Pago (guia)', 'f7.col_pago', 'num') }}
+        {{ m.th('Devido − pago', 'f7.col_dif', 'num') }}
+      </tr></thead>
+      <tbody>
+        {% for c in conciliacao or [] %}
+          <tr>
+            <td><strong>{{ c.tributo }}</strong><br><small class="mono">{{ c.fonte }}</small></td>
+            <td class="num"><strong>{{ c.devido_centavos|brl if c.devido_centavos is not none else '—' }}</strong></td>
+            <td class="num">{{ c.declarado_centavos|brl if c.declarado_centavos is not none else '—' }}</td>
+            <td class="num">{{ c.pago_centavos|brl if c.pago_centavos is not none else '—' }}</td>
+            <td class="num">
+              {% if c.dif_devido_pago_centavos is not none %}
+                <span class="badge {{ 'b-ok' if c.dif_devido_pago_centavos == 0 else 'b-at' }}">{{ c.dif_devido_pago_centavos|brl }}</span>
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="vazio">Sem DI nem apuração do Simples nesta competência.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="margin:10px 0 0;font-size:13px;">Positivo = recolhido a menor; negativo = recolhido a maior. Os valores devidos vêm das estações F5 e F6; esta tabela não recalcula nada.</p>
+</section>
+
 {# ==================== BLOCO 2: ROTEIRO DE 7 PASSOS ==================== #}
 <div class="zona"><span class="mundo mundo-sus">Bloco 2 · Roteiro de 7 Passos</span><h2>2. Etapas do fechamento fiscal ({{ etapas|length }})</h2></div>
 

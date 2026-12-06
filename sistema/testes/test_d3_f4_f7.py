@@ -457,3 +457,55 @@ def test_rotas_rotulos_ajuda_e_docs_04_e_07() -> None:
     assert "Contabilidade sem dados para Meia Ponte." in html_07
     assert "Narrativa sintética do fechamento fiscal da competência." in html_07
     assert "Operação de Goiânia conduzida pela Meia Ponte" in html_07
+
+
+def test_conciliar_fechamento_usa_resultados_de_f5_e_f6() -> None:
+    from datetime import date
+    importacao = {"dis": [
+        {"di": {"data_registro": date(2026, 2, 13)},
+         "resultado": {"totais": {"recalculado": {"ii": 100, "ipi": 50, "pis": 30, "cofins": 70},
+                                  "declarado": {"ii": 100, "ipi": 50, "pis": 20, "cofins": 60}},
+                       "icms": {"icms_centavos": 900, "guia_centavos": 800}}},
+        {"di": {"data_registro": date(2026, 4, 1)},  # outra competência: fica fora
+         "resultado": {"totais": {"recalculado": {}, "declarado": {}}, "icms": {"icms_centavos": 1, "guia_centavos": 1}}},
+    ]}
+    vendas = {
+        "competencias": [{"competencia": "02/2026", "das_recalculado_centavos": 1_000, "das_segregado_centavos": 1_100,
+                          "das_declarado_centavos": 1_000, "das_guia_centavos": 1_000}],
+        "matriz_guias": {"linhas": [
+            {"tipo_guia": "DARE_GO_ST", "celulas": {"02/2026": {"qtd": 1, "valor_total_centavos": 300}}},
+            {"tipo_guia": "GNRE_DF", "celulas": {"02/2026": {"qtd": 2, "valor_total_centavos": 500}}},
+            {"tipo_guia": "DARF_IPI", "celulas": {"02/2026": {"qtd": 1, "valor_total_centavos": 40}}},
+        ]},
+        "st": {"totais": {}, "linhas": [{"competencia": "02/2026", "devido_centavos": 700, "destacado_centavos": 800},
+                                        {"competencia": "03/2026", "devido_centavos": 5, "destacado_centavos": 5}]},
+    }
+    linhas = {l["tributo"]: l for l in repo_d3._conciliar_fechamento("02/2026", importacao, vendas)}
+    fed = linhas["II, IPI, PIS e Cofins na importação"]
+    assert (fed["devido_centavos"], fed["pago_centavos"], fed["dif_devido_pago_centavos"]) == (250, 230, 20)
+    assert linhas["ICMS-importação (DARE-GO)"]["dif_devido_pago_centavos"] == 100
+    das = linhas["DAS (Simples Nacional)"]
+    assert (das["devido_centavos"], das["dif_devido_pago_centavos"]) == (1_100, 100)
+    st = linhas["ICMS-ST (DARE-GO e GNRE)"]
+    assert (st["devido_centavos"], st["declarado_centavos"], st["pago_centavos"], st["dif_devido_pago_centavos"]) == (700, 800, 800, -100)
+    assert linhas["IPI por DARF (fora do DAS)"]["dif_devido_pago_centavos"] == -40
+
+    sem_st = repo_d3._conciliar_fechamento("02/2026", None, {**vendas, "st": None})
+    st2 = next(l for l in sem_st if l["tributo"].startswith("ICMS-ST"))
+    assert st2["devido_centavos"] is None and st2["pago_centavos"] == 800
+    assert repo_d3._conciliar_fechamento("02/2026", None, None) == []
+
+    ctx = _contexto_f7_sintetico(com_das_pago=True)
+    ctx["conciliacao"] = list(linhas.values())
+    app = create_app()
+    app.jinja_env.globals["progresso_estacoes"] = lambda: {}
+    app.jinja_env.globals["dossie_ativo"] = lambda: "D3"
+    with app.test_request_context("/fiscal/fechamento"):
+        html = app.jinja_env.get_template("fiscal_fechamento.html").render(**ctx)
+    assert "tabela-conciliacao-f7" in html and "ICMS-importação (DARE-GO)" in html
+    dados = {"emitido_em": datetime(2026, 12, 5, 16, 0, 0),
+             "empresa": {"id": 1, "chave": "emp:rota_sul_d2", "nome_curto": "X", "razao_social": "X Ltda."},
+             "estabelecimentos": [], "rt": {"nome": "RT", "crc": "CRC"}, "secoes": {}, "quarentena": [],
+             "pendencias_total": 0, "fechamento": ctx}
+    pdf = emissor_dossie3.html_documento("d3_07_fechamento", para_web=True, dados=dados)
+    assert "Tabela 2 — Conciliação por tributo" in pdf
