@@ -147,6 +147,13 @@ ROTULOS: dict[str, dict[str, str]] = {
         "dp_parametros": "Parâmetros legais 2026 e CCT",
         "folha_pagamento": "Folha de pagamento e partidas dobradas",
         "auditoria_trabalhista": "Auditoria trabalhista (PT-01..05 e AUD-01..08)",
+        "fiscal_parametrizacao": "F1 · Parametrização fiscal",
+        "fiscal_obrigacoes": "F2 · Obrigações fiscais",
+        "fiscal_produtos": "F3 · Ficha de produto",
+        "fiscal_regras_operacao": "F3 · Regras por operação",
+        "fiscal_parametros": "F5/F6/F8 · Parâmetros legais",
+        "fiscal_fechamento": "F7 · Fechamento fiscal",
+        "fiscal_auditoria_nfse": "F8 · Auditoria da NFS-e",
     },
     "documento": {
         "indice": "00 · Índice Geral",

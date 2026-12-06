@@ -157,7 +157,8 @@ def carregar_painel_geral() -> dict[str, Any]:
         emp_id = int(emp["id"])
         cod = emp["dossie"]
         with conn.cursor() as cur:
-            cur.execute("SELECT * FROM auditoria.alerta_coerencia WHERE empresa_id = %s ORDER BY CASE severidade WHEN 'critico' THEN 1 WHEN 'alerta' THEN 2 ELSE 3 END, id", (emp_id,))
+            # D2 e D3 usam a mesma empresa (Rota Sul): sem o filtro por dossie, o painel do D3 mostrava os alertas do D2.
+            cur.execute("SELECT * FROM auditoria.alerta_coerencia WHERE empresa_id = %s AND dossie = %s ORDER BY CASE severidade WHEN 'critico' THEN 1 WHEN 'alerta' THEN 2 ELSE 3 END, id", (emp_id, cod))
             alertas = cur.fetchall()
 
             cur.execute("SELECT * FROM auditoria.vw_placar_conformidade WHERE empresa_id = %s AND dossie = %s ORDER BY matriz", (emp_id, cod))

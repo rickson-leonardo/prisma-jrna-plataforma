@@ -200,7 +200,7 @@ def test_html_documento_indice_d3() -> None:
     assert "Dossiê 3" in html
     assert "00" in html
     assert "Índice geral do Dossiê 3 — Escrituração e fechamento fiscal (Rota Sul)" in html
-    assert "fiscal_parametros" in html
+    assert "F5/F6/F8 · Parâmetros legais" in html
 
 
 def test_html_documento_ausencia_rt_e_empresa_mostra_traco() -> None:
