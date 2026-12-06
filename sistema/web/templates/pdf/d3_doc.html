@@ -533,7 +533,7 @@
       <tbody>
         <tr><td>Alíquota ICMS-Importação (GO_IMPORTACAO)</td><td class="mono">{{ pct(icms.aliquota_micro) if icms.aliquota_micro is not none else '—' }}</td></tr>
         <tr><td>Soma dos componentes (VA + federais + despesas)</td><td class="mono">{{ brl(icms.soma_componentes_centavos) if icms.soma_componentes_centavos is not none else '—' }}</td></tr>
-        <tr><td>Despesas aduaneiras</td><td>{{ imp_nota_desp }}</td></tr>
+        <tr><td>Despesas aduaneiras</td><td><span class="mono">{{ brl(tot.despesas_centavos) if tot.despesas_centavos is not none else '—' }}</span> — {{ imp_nota_desp }}</td></tr>
         <tr><td>Base de cálculo ICMS “por dentro”</td><td class="mono">{{ brl(icms.base_centavos) if icms.base_centavos is not none else '—' }}</td></tr>
         <tr><td>ICMS recalculado</td><td class="mono">{{ brl(icms.icms_centavos) if icms.icms_centavos is not none else '—' }}</td></tr>
         <tr><td>Guia DARE-GO</td><td class="mono">{{ brl(icms.guia_centavos) if icms.guia_centavos is not none else '—' }}{% if guia %} (Venc. {{ fmt_data(guia.data_vencimento) }}){% endif %}</td></tr>

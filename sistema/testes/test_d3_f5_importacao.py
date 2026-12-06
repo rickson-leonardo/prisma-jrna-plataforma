@@ -311,7 +311,7 @@ def test_render_fiscal_importacao_rotas_ajuda_e_doc05() -> None:
     assert (
         "Operação de Goiânia conduzida pela Meia Ponte Pneus e Acessórios (Carta dos Sócios, itens 1–3)"
     ) in html
-    assert "Siscomex/AFRMM: premissa a registrar" in html
+    assert "IOF, Siscomex e AFRMM de cada DI" in html
     assert "99/0000100-1" in html
     assert "99/0000200-2" in html
     assert "Importadora Sintetica Alfa Ltda." in html
@@ -365,7 +365,7 @@ def test_render_fiscal_importacao_rotas_ajuda_e_doc05() -> None:
     pdf_html = emissor_dossie3.html_documento("d3_05_importacao", para_web=True, dados=dados_doc)
     assert "Cálculo dos tributos na importação — memória por DI" in pdf_html
     assert "Carta dos Sócios, itens 1–3" in pdf_html
-    assert "Siscomex/AFRMM: premissa a registrar" in pdf_html
+    assert "IOF, Siscomex e AFRMM de cada DI" in pdf_html
     assert "99/0000100-1" in pdf_html
     assert "9901.10.00" in pdf_html
     assert "—" in pdf_html
@@ -424,3 +424,18 @@ def test_planilha_d3_aba_importacao_com_formulas_vivas() -> None:
     assert ws.cell(11, 5).value == "=ROUND(D11*C11,2)"
     assert ws.cell(11, 6).value == 350.0
     assert ws.cell(11, 7).value == "=E11-F11"
+
+
+def test_montar_importacao_soma_despesas_da_di_na_base_do_icms() -> None:
+    emp = {"id": 1, "chave": "emp:sint"}
+    dis = [{"id": 1, "numero_di": "X", "data_registro": "2026-02-13",
+            "iof_centavos": 1_000, "siscomex_centavos": 2_000, "afrmm_centavos": None}]
+    adicoes = [{"id": 1, "di_id": 1, "numero_adicao": "001", "ncm": "9901.10.00",
+                "valor_aduaneiro_centavos": 100_000, "ii_centavos": 10_000, "ipi_centavos": 22_000,
+                "pis_imp_centavos": 2_000, "cofins_imp_centavos": 8_000}]
+    sem = repo_d3._montar_importacao(emp, [{**dis[0], "iof_centavos": None, "siscomex_centavos": None}],
+                                     adicoes, _parametros_sinteticos(), [])
+    com = repo_d3._montar_importacao(emp, dis, adicoes, _parametros_sinteticos(), [])
+    assert com["dis"][0]["resultado"]["totais"]["despesas_centavos"] == 3_000
+    soma_sem = sem["dis"][0]["resultado"]["icms"]["soma_componentes_centavos"]
+    assert com["dis"][0]["resultado"]["icms"]["soma_componentes_centavos"] == soma_sem + 3_000

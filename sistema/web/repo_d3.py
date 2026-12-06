@@ -695,7 +695,8 @@ def salvar_estabelecimento_fiscal(estab_id: int, form: Mapping[str, Any]) -> Non
 # ESTACAO F5: CALCULO DOS TRIBUTOS NA IMPORTACAO (DI + ADICOES + DARE GO)
 # -------------------------------------------------------------------------
 _CATEGORIAS_IMPORTACAO = ("ii", "ipi", "pis_cofins_imp", "icms")
-NOTA_DESPESAS_IMPORTACAO = "Siscomex/AFRMM: premissa a registrar"
+NOTA_DESPESAS_IMPORTACAO = "IOF, Siscomex e AFRMM de cada DI entram na base do ICMS (LC 87/1996, art. 13, V, e)"
+COLUNAS_DESPESAS_DI: tuple[str, ...] = ("iof_centavos", "siscomex_centavos", "afrmm_centavos")
 
 
 def _ym_de_data(valor: Any) -> str | None:
@@ -799,12 +800,12 @@ def _montar_importacao(
             if raw_v is not None:
                 icms_guia_c = int(raw_v)
 
-        # ponytail: despesas aduaneiras (Siscomex/AFRMM) ainda nao estao estruturadas por DI no banco;
-        # passar lista vazia e exibir premissa a registrar ate criar campo/tabela de despesas por DI.
+        # Despesas aduaneiras por DI (migracao 012): entram na base do ICMS (LC 87/1996, art. 13, V, "e").
+        despesas = [int(di_dict[c]) for c in COLUNAS_DESPESAS_DI if di_dict.get(c) is not None]
         resultado = motor_fiscal.conferir_di(
             adicoes=ads,
             aliquotas_por_ncm=aliquotas_por_ncm,
-            despesas_centavos=[],
+            despesas_centavos=despesas,
             aliq_icms_micro=aliq_icms_micro,
             icms_guia_centavos=icms_guia_c,
         )

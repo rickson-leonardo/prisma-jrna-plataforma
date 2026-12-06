@@ -19,13 +19,14 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | 05/12/2026 | Revisão F1 | Item de CNAEs fechado pela 3ª Alteração Contratual (fictícia) | `09_revisao_f1_cnaes.sql` (rodar depois do `08`) |
 | 05/12/2026 | Revisão F3 | Ficha do pneu, câmara de ar e 4 operações do chamado do TI | `10_revisao_f3.sql` |
 | 05/12/2026 | Revisão F4 | Leitura comentada das 4 NF-e de importação (28 anotações + conclusão do Doc 04) | `11_revisao_f4.sql` |
+| 05/12/2026 | Revisão F5 | Despesas aduaneiras por DI no motor; alíquotas homologadas; PIS/Cofins de pneus pela lei vigente (cenário B) | migração `012_di_despesas_aduaneiras.sql` + `12_revisao_f5.sql` |
 
 ## Ordem de trabalho (por dependência, não pela numeração)
 
 1. F1 Parametrização (P3, Doc 02) ✅
 2. F3 Produto e chamado do TI (P4, Doc 03) ✅
-3. F4 NF-e de importação (P5, Doc 04)
-4. F5 Tributos na importação (P6, Doc 05)
+3. F4 NF-e de importação (P5, Doc 04) ✅
+4. F5 Tributos na importação (P6, Doc 05) ✅
 5. F6 Vendas e Simples (P7, Doc 06)
 6. F2 Obrigações e fluxo (P1 + P2, Doc 01): depende de saber quais operações geram tributo
 7. F7 Fechamento de 02/2026 (P8, Doc 07): consolida F4–F6
@@ -101,9 +102,18 @@ As 4 NF-e de entrada de importação (Meia Ponte, 2026) foram conferidas por scr
 - **Limitação dos dados extraídos:** o campo "número" guarda o número da DI e os itens não têm CFOP/CST no banco. Não alteramos os dados; está explicado nas anotações.
 - **Para a F5:** o motor da F5 deve chegar nos mesmos valores devidos; conferir lá.
 
-### F5 — Importação
+### F5 — Tributos na importação (migração `012` + `12_revisao_f5.sql`)
 
-_A revisar._
+Regra adotada: o banco guarda só **dados de entrada** (valores dos documentos e alíquotas da lei). Base, tributos devidos e diferenças saem do motor (`motor_fiscal.conferir_di`) na página e no PDF. Nenhum valor calculado é digitado.
+
+- **Lacuna corrigida no sistema:** a tela passava uma lista vazia de despesas ao motor. Agora `erp.di` guarda IOF, Siscomex e AFRMM de cada DI (migração 012), e `repo_d3.py` os envia ao motor (LC 87/1996, art. 13, V, "e").
+- **Conferência do motor:** com as alíquotas da DI, o motor chega nos mesmos valores da F4 (script `docs/revisao_d3_sql/simular_f5.py`).
+- **II e IPI:** 14,40%/16,00% e 15,00%/9,75% conferem com a TEC/TIPI. Homologados.
+- **IMP-01 (novo):** pneus (40.11) e câmaras (40.13) têm PIS/Cofins-importação de **2,68% e 12,35%** (Lei 10.865/2004, art. 8º, § 5º, redação da Lei 13.137/2015). As DIs usaram 2,00% e 9,50% (texto original de 2004). Decisão do grupo: **cenário B**, recalcular pela lei vigente. Parâmetros atualizados e homologados.
+- **IMP-02:** com PIS/Cofins corretos, a base e o ICMS-importação devido sobem além do que a F4 apontou. A F4 continua válida como leitura da nota; a F5 é o recálculo pela lei.
+- **ICMS GO:** 19% (Lei 22.460/2023), também para junho.
+- **Observação:** há antidumping sobre pneus de moto da China, Tailândia e Vietnã; as DIs são de origem Índia, mas o cadastro diz "Singapura/China" (reforça o NF-04).
+- **Doc 05:** conclusão `sec:d3:05:conclusao`, sem números digitados.
 
 ### F6 — Vendas e Simples
 
