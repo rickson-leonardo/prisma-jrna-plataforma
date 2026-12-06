@@ -178,7 +178,8 @@ Uma conferência por script achou erros da importação antiga (feita com extra�
   - O CPF fictício da Helena na CCB é o mesmo da Tereza (Goiânia); por isso a pessoa é ligada pela chave do nome.
   - Falso positivo novo (G93): `erp.di` não tem coluna de exportador; o exportador fica na NF-e de entrada e no câmbio.
   - Ponto contábil para o D4 (não é correção de dado): a CCB é dívida pessoal da sócia, mas `erp.contrato_credito` está na empresa Rota Sul. A forma de contabilizar o ingresso (mútuo da sócia × empréstimo bancário da empresa) fica para a análise do D4.
-  - Fica aberto até o validador terminar os lotes da Rota Sul: tipo novo de erro entra aqui antes de rodar.
+- **SQL 15b aplicado em 05/12/2026.** Conferido pelo banco: as 14 datas batem com os PDFs, a liberação aponta para a Helena e o contrato tem número e data da CCB. De novo, uma segunda execução no editor deu "relation ... does not exist" sem gravar nada.
+- **Próximo (SQL 15c), se o validador achar tipo novo de erro nos lotes da Rota Sul:** começa com uma trava que para com "já aplicado" se for rodado outra vez.
 
 ### F7 — Fechamento (sistema pronto; roteiro de 02/2026 depois do SQL 15)
 
