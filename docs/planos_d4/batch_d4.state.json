@@ -1,0 +1,76 @@
+{
+  "batch": "d4-tecnico",
+  "runnerPid": 22412,
+  "tasks": {
+    "T01": {
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T16:34:05.175Z",
+      "endedAt": "2026-12-06T16:43:04.455Z",
+      "lastFeedback": null
+    },
+    "T05": {
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T16:34:04.105Z",
+      "endedAt": "2026-12-06T16:42:19.587Z",
+      "lastFeedback": null
+    },
+    "T02": {
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T16:43:06.612Z",
+      "endedAt": "2026-12-06T16:49:32.184Z",
+      "lastFeedback": null
+    },
+    "T03": {
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T16:43:07.823Z",
+      "endedAt": "2026-12-06T16:55:59.367Z",
+      "lastFeedback": null
+    },
+    "T06": {
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T16:43:05.556Z",
+      "endedAt": "2026-12-06T16:53:49.343Z",
+      "lastFeedback": null
+    },
+    "T04": {
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T16:56:00.361Z",
+      "endedAt": "2026-12-06T17:15:06.679Z",
+      "lastFeedback": null
+    },
+    "T07": {
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T16:56:01.414Z",
+      "endedAt": "2026-12-06T17:13:20.958Z",
+      "lastFeedback": null
+    },
+    "T08": {
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T17:15:07.688Z",
+      "endedAt": "2026-12-06T17:24:11.454Z",
+      "lastFeedback": null
+    },
+    "T09": {
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T17:24:12.449Z",
+      "endedAt": "2026-12-06T17:35:44.555Z",
+      "lastFeedback": null
+    },
+    "T10": {
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T17:50:21.031Z",
+      "endedAt": "2026-12-06T17:57:48.645Z",
+      "lastFeedback": null
+    }
+  }
+}
