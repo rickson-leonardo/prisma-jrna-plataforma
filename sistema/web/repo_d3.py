@@ -887,8 +887,9 @@ NOTA_MEIA_PONTE = (
     "a questão societária e de regime é tratada no D4."
 )
 ACHADO_IPI_ST_VENDAS = (
-    "DARF de IPI fora do DAS e ICMS-ST para outras UFs: conferir inscrição de substituto "
-    "nas UFs de destino e o tratamento do IPI do importador optante (premissa a homologar)."
+    "DARF de IPI: indevido para o optante, que não tem crédito; o IPI da revenda de importados vai para o DAS, "
+    "Anexo II (V-03). ICMS-ST: retido a menor pela MVA de pneu de caminhão e, nas vendas para outras UFs, "
+    "pela MVA ajustada (V-01); notas para o ES sem ST (V-02). Ver a conclusão do Doc 06."
 )
 
 

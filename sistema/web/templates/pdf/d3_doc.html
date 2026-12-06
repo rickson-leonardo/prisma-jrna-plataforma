@@ -709,6 +709,7 @@
   <p class="fonte">Importados = itens cujo NCM aparece nas DIs da empresa (importador equiparado a industrial: LC 123/2006, art. 18, § 4º, II; Res. CGSN 140/2018, art. 25, § 1º, II). Fonte: erp.documento_fiscal_item, erp.di_adicao e motor_fiscal.conferir_das.</p>
 
   <p class="tt">Tabela 4 — ICMS-ST destacado × devido pela MVA original, por competência e UF</p>
+  <p class="fonte">Memória: BC-ST = (item + IPI) × (1 + MVA original); ST = BC-ST × alíquota interna do destino − item × alíquota do ICMS próprio (4% interestadual de importado; interna em GO). Conv. ICMS 142/2018, cl. 11ª, § 1º, e 13ª, § 1º. Fonte: erp.item_tributo, erp.parametro_legal e motor_fiscal.conferir_st_vendas.</p>
   {% if v_st.ausentes %}<p class="fonte"><strong>Parâmetro ausente:</strong> {{ v_st.ausentes|join(', ') }}</p>{% endif %}
   <table>
     <thead><tr><th>Competência</th><th>UF</th><th class="num">Itens</th><th class="num">ST destacado</th><th class="num">ST devido</th><th class="num">Dif. notas com ST</th><th class="num">ST não retida</th></tr></thead>
@@ -727,7 +728,6 @@
       {% endif %}
     </tbody>
   </table>
-  <p class="fonte">Memória: BC-ST = (item + IPI) × (1 + MVA original); ST = BC-ST × alíquota interna do destino − item × alíquota do ICMS próprio (4% interestadual de importado; interna em GO). Conv. ICMS 142/2018, cl. 11ª, § 1º, e 13ª, § 1º. Fonte: erp.item_tributo, erp.parametro_legal e motor_fiscal.conferir_st_vendas.</p>
 
   <p class="tt">Tabela 5 — IPI destacado nas vendas × pago na DI × DARF</p>
   <table>
@@ -747,8 +747,8 @@
   {% endif %}
 
   <div class="caixa at">
-    <span class="rot">Achado fiscal — premissa a homologar</span>
-    <p>{{ vendas.get('achado_ipi_st') or 'DARF de IPI fora do DAS e ICMS-ST para outras UFs: conferir inscrição de substituto nas UFs de destino e o tratamento do IPI do importador optante (premissa a homologar).' }}</p>
+    <span class="rot">Achado fiscal — IPI e ICMS-ST</span>
+    <p>{{ vendas.get('achado_ipi_st') or 'DARF de IPI: indevido para o optante, que não tem crédito; o IPI da revenda de importados vai para o DAS, Anexo II (V-03). ICMS-ST: retido a menor pela MVA de pneu de caminhão e, nas vendas para outras UFs, pela MVA ajustada (V-01); notas para o ES sem ST (V-02). Ver a conclusão do Doc 06.' }}</p>
   </div>
 {% elif doc == 'd3_07_fechamento' %}
   {%- set f7_comp = fechamento.get('competencia') or '—' -%}
@@ -840,7 +840,7 @@
           <td>{{ e.causa or '—' }}</td>
           <td>{{ e.impacto or '—' }}</td>
           <td>{{ e.responsavel or '—' }}{% if e.prazo_texto %}<br><small>{{ e.prazo_texto }}</small>{% endif %}</td>
-          <td class="mono">{{ e.evidencia_ref or '—' }}</td>
+          <td>{{ e.evidencia_ref or '—' }}</td>
           <td>{% if e.status_validacao %}{{ m.badge(e.status_validacao) }}{% else %}—{% endif %}</td>
         </tr>
       {% else %}

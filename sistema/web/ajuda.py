@@ -105,7 +105,7 @@ ESTACOES: dict[str, dict[str, str]] = {
     "fiscal_vendas": {
         "titulo": "Estação F6 — Vendas: Simples Nacional (Anexo I) e ICMS-ST",
         "pratica": "Conferir mensalmente o DAS recalculado pela tabela progressiva do Anexo I (LC 123/2006) contra o PGDAS-D declarado e a guia DAS, além de inventariar as guias de ICMS-ST (GO/DF/MG/ES) e DARF de IPI por competência.",
-        "desenviesar": "Os dados operacionais de Goiânia são lidos da Meia Ponte (emp:meia_ponte) sem mesclar cadastros. Esta versão aplica a alíquota efetiva integral sem segregação de ST/monofásico e destaca DARF de IPI e ICMS-ST para outras UFs como premissa a homologar.",
+        "desenviesar": "Os dados operacionais de Goiânia são lidos da Meia Ponte (emp:meia_ponte) sem mesclar cadastros. Esta versão aplica a alíquota efetiva integral sem segregação de ST/monofásico e destaca DARF de IPI e ICMS-ST para outras UFs como achados (V-01 a V-03).",
         "dossie": "Sustenta o Doc. 06 (Tributos nas vendas: Simples Nacional e ICMS-ST) e a aba Vendas_Simples da planilha do Dossiê 3.",
     },
     "fiscal_fechamento": {

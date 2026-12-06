@@ -160,10 +160,7 @@ def test_render_fiscal_vendas_rotas_ajuda_e_doc06() -> None:
         "alíquota efetiva = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12 "
         "(LC 123/2006, art. 18, §1º-A)"
     ) in html
-    assert (
-        "DARF de IPI fora do DAS e ICMS-ST para outras UFs: conferir inscrição de substituto "
-        "nas UFs de destino e o tratamento do IPI do importador optante (premissa a homologar)."
-    ) in html
+    assert "Anexo II (V-03). ICMS-ST: retido a menor pela MVA de pneu de caminhão" in html
     assert "12/2025" in html
     assert "03/2026" in html
     assert "05/2026" in html
@@ -214,7 +211,7 @@ def test_render_fiscal_vendas_rotas_ajuda_e_doc06() -> None:
     pdf_html = emissor_dossie3.html_documento("d3_06_vendas", para_web=True, dados=dados_doc)
     assert "Tributos nas vendas: Simples Nacional e ICMS-ST" in pdf_html
     assert "Operação de Goiânia conduzida pela Meia Ponte" in pdf_html
-    assert "DARF de IPI fora do DAS e ICMS-ST para outras UFs" in pdf_html
+    assert "Achado fiscal — IPI e ICMS-ST" in pdf_html and "(V-03)" in pdf_html
     assert "alíquota efetiva = (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12" in pdf_html
     assert "Texto narrativo sintético das vendas no Simples Nacional." in pdf_html
     assert "—" in pdf_html
