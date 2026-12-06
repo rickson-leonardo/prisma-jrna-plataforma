@@ -1,0 +1,2685 @@
+{
+  "periodo": {
+    "meses": [
+      "2025-01",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08"
+    ],
+    "meses_12m": [
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08"
+    ],
+    "meses_2026": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08"
+    ]
+  },
+  "faturamento": {
+    "rota_sul": {
+      "empresa_id": 2,
+      "contas_receita_usadas": [
+        {
+          "id": 15,
+          "codigo": "4.1.01.001",
+          "nome": "Receita de vendas – B2B (NF-e)",
+          "grupo": 4,
+          "natureza": "C",
+          "subtipo": "b2b"
+        },
+        {
+          "id": 16,
+          "codigo": "4.1.01.002",
+          "nome": "Receita de vendas – varejo (loja)",
+          "grupo": 4,
+          "natureza": "C",
+          "subtipo": "varejo"
+        }
+      ],
+      "mensal": {
+        "2025-01": {
+          "contabilidade_b2b_centavos": 12355138,
+          "contabilidade_varejo_centavos": 5311383,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 17666521,
+          "nfe_saida_centavos": 12355138,
+          "nfe_saida_qtd": 9,
+          "vw_faturamento_centavos": 12355138,
+          "extrato_venda_numerario_centavos": 2432352,
+          "extrato_venda_cartao_centavos": 1651338,
+          "extrato_recebimento_cliente_centavos": 12355138,
+          "extrato_total_centavos": 16438828,
+          "enunciado_base_centavos": 16438828
+        },
+        "2025-02": {
+          "contabilidade_b2b_centavos": 11788296,
+          "contabilidade_varejo_centavos": 3971990,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 15760286,
+          "nfe_saida_centavos": 11788296,
+          "nfe_saida_qtd": 8,
+          "vw_faturamento_centavos": 11788296,
+          "extrato_venda_numerario_centavos": 2357332,
+          "extrato_venda_cartao_centavos": 1565363,
+          "extrato_recebimento_cliente_centavos": 11788296,
+          "extrato_total_centavos": 15710991,
+          "enunciado_base_centavos": 15710991
+        },
+        "2025-03": {
+          "contabilidade_b2b_centavos": 11732246,
+          "contabilidade_varejo_centavos": 3125131,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 14857377,
+          "nfe_saida_centavos": 11732246,
+          "nfe_saida_qtd": 9,
+          "vw_faturamento_centavos": 11732246,
+          "extrato_venda_numerario_centavos": 1761725,
+          "extrato_venda_cartao_centavos": 2067548,
+          "extrato_recebimento_cliente_centavos": 11732246,
+          "extrato_total_centavos": 15561519,
+          "enunciado_base_centavos": 15561519
+        },
+        "2025-04": {
+          "contabilidade_b2b_centavos": 12066848,
+          "contabilidade_varejo_centavos": 2351650,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 14418498,
+          "nfe_saida_centavos": 12066848,
+          "nfe_saida_qtd": 9,
+          "vw_faturamento_centavos": 12066848,
+          "extrato_venda_numerario_centavos": 1595399,
+          "extrato_venda_cartao_centavos": 1940601,
+          "extrato_recebimento_cliente_centavos": 12066848,
+          "extrato_total_centavos": 15602848,
+          "enunciado_base_centavos": 15602848
+        },
+        "2025-05": {
+          "contabilidade_b2b_centavos": 12251104,
+          "contabilidade_varejo_centavos": 5201665,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 17452769,
+          "nfe_saida_centavos": 12251104,
+          "nfe_saida_qtd": 8,
+          "vw_faturamento_centavos": 12251104,
+          "extrato_venda_numerario_centavos": 3922734,
+          "extrato_venda_cartao_centavos": 0,
+          "extrato_recebimento_cliente_centavos": 12251104,
+          "extrato_total_centavos": 16173838,
+          "enunciado_base_centavos": 16173838
+        },
+        "2025-06": {
+          "contabilidade_b2b_centavos": 12292866,
+          "contabilidade_varejo_centavos": 3599177,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 15892043,
+          "nfe_saida_centavos": 12292866,
+          "nfe_saida_qtd": 8,
+          "vw_faturamento_centavos": 12292866,
+          "extrato_venda_numerario_centavos": 1372442,
+          "extrato_venda_cartao_centavos": 1991219,
+          "extrato_recebimento_cliente_centavos": 12292866,
+          "extrato_total_centavos": 15656527,
+          "enunciado_base_centavos": 15656527
+        },
+        "2025-07": {
+          "contabilidade_b2b_centavos": 11720126,
+          "contabilidade_varejo_centavos": 8448730,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 20168856,
+          "nfe_saida_centavos": 11720126,
+          "nfe_saida_qtd": 9,
+          "vw_faturamento_centavos": 11720126,
+          "extrato_venda_numerario_centavos": 6212305,
+          "extrato_venda_cartao_centavos": 2451736,
+          "extrato_recebimento_cliente_centavos": 11720126,
+          "extrato_total_centavos": 20384167,
+          "enunciado_base_centavos": 20384167
+        },
+        "2025-08": {
+          "contabilidade_b2b_centavos": 10986503,
+          "contabilidade_varejo_centavos": 3778403,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 14764906,
+          "nfe_saida_centavos": 10986503,
+          "nfe_saida_qtd": 8,
+          "vw_faturamento_centavos": 10986503,
+          "extrato_venda_numerario_centavos": 557549,
+          "extrato_venda_cartao_centavos": 3036514,
+          "extrato_recebimento_cliente_centavos": 36119018,
+          "extrato_total_centavos": 39713081,
+          "enunciado_base_centavos": 14580566
+        },
+        "2025-09": {
+          "contabilidade_b2b_centavos": 12370409,
+          "contabilidade_varejo_centavos": 6704736,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 19075145,
+          "nfe_saida_centavos": 12370409,
+          "nfe_saida_qtd": 10,
+          "vw_faturamento_centavos": 12370409,
+          "extrato_venda_numerario_centavos": 1390871,
+          "extrato_venda_cartao_centavos": 2223280,
+          "extrato_recebimento_cliente_centavos": 12370409,
+          "extrato_total_centavos": 15984560,
+          "enunciado_base_centavos": 15984560
+        },
+        "2025-10": {
+          "contabilidade_b2b_centavos": 10406362,
+          "contabilidade_varejo_centavos": 4203019,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 14609381,
+          "nfe_saida_centavos": 10406362,
+          "nfe_saida_qtd": 7,
+          "vw_faturamento_centavos": 10406362,
+          "extrato_venda_numerario_centavos": 6442279,
+          "extrato_venda_cartao_centavos": 1161360,
+          "extrato_recebimento_cliente_centavos": 21858459,
+          "extrato_total_centavos": 29462098,
+          "enunciado_base_centavos": 18010001
+        },
+        "2025-11": {
+          "contabilidade_b2b_centavos": 10496001,
+          "contabilidade_varejo_centavos": 3765564,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 14261565,
+          "nfe_saida_centavos": 10496001,
+          "nfe_saida_qtd": 7,
+          "vw_faturamento_centavos": 10496001,
+          "extrato_venda_numerario_centavos": 2155428,
+          "extrato_venda_cartao_centavos": 1188682,
+          "extrato_recebimento_cliente_centavos": 22390551,
+          "extrato_total_centavos": 25734661,
+          "enunciado_base_centavos": 13840111
+        },
+        "2025-12": {
+          "contabilidade_b2b_centavos": 10161630,
+          "contabilidade_varejo_centavos": 3539792,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 13701422,
+          "nfe_saida_centavos": 10161630,
+          "nfe_saida_qtd": 8,
+          "vw_faturamento_centavos": 10161630,
+          "extrato_venda_numerario_centavos": 1210603,
+          "extrato_venda_cartao_centavos": 23113178,
+          "extrato_recebimento_cliente_centavos": 106841266,
+          "extrato_total_centavos": 131165047,
+          "enunciado_base_centavos": 34485411
+        },
+        "2026-01": {
+          "contabilidade_b2b_centavos": 17853405,
+          "contabilidade_varejo_centavos": 7414901,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 25268306,
+          "nfe_saida_centavos": 17853405,
+          "nfe_saida_qtd": 9,
+          "vw_faturamento_centavos": 17853405,
+          "extrato_venda_numerario_centavos": 4247966,
+          "extrato_venda_cartao_centavos": 1731530,
+          "extrato_recebimento_cliente_centavos": 17853405,
+          "extrato_total_centavos": 23832901,
+          "enunciado_base_centavos": 23832901
+        },
+        "2026-02": {
+          "contabilidade_b2b_centavos": 18038933,
+          "contabilidade_varejo_centavos": 4793816,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 22832749,
+          "nfe_saida_centavos": 18038933,
+          "nfe_saida_qtd": 8,
+          "vw_faturamento_centavos": 18038933,
+          "extrato_venda_numerario_centavos": 2222095,
+          "extrato_venda_cartao_centavos": 3497539,
+          "extrato_recebimento_cliente_centavos": 18038933,
+          "extrato_total_centavos": 23758567,
+          "enunciado_base_centavos": 23758567
+        },
+        "2026-03": {
+          "contabilidade_b2b_centavos": 18392583,
+          "contabilidade_varejo_centavos": 7031487,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 25424070,
+          "nfe_saida_centavos": 18392583,
+          "nfe_saida_qtd": 10,
+          "vw_faturamento_centavos": 18392583,
+          "extrato_venda_numerario_centavos": 3320281,
+          "extrato_venda_cartao_centavos": 2128995,
+          "extrato_recebimento_cliente_centavos": 18392583,
+          "extrato_total_centavos": 23841859,
+          "enunciado_base_centavos": 23841859
+        },
+        "2026-04": {
+          "contabilidade_b2b_centavos": 17567045,
+          "contabilidade_varejo_centavos": 5982194,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 23549239,
+          "nfe_saida_centavos": 17567045,
+          "nfe_saida_qtd": 8,
+          "vw_faturamento_centavos": 17567045,
+          "extrato_venda_numerario_centavos": 3729702,
+          "extrato_venda_cartao_centavos": 2220366,
+          "extrato_recebimento_cliente_centavos": 17567045,
+          "extrato_total_centavos": 23517113,
+          "enunciado_base_centavos": 23517113
+        },
+        "2026-05": {
+          "contabilidade_b2b_centavos": 18406815,
+          "contabilidade_varejo_centavos": 4066513,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 22473328,
+          "nfe_saida_centavos": 18406815,
+          "nfe_saida_qtd": 8,
+          "vw_faturamento_centavos": 18406815,
+          "extrato_venda_numerario_centavos": 937876,
+          "extrato_venda_cartao_centavos": 4504158,
+          "extrato_recebimento_cliente_centavos": 18406815,
+          "extrato_total_centavos": 23848849,
+          "enunciado_base_centavos": 23848849
+        },
+        "2026-06": {
+          "contabilidade_b2b_centavos": 17980474,
+          "contabilidade_varejo_centavos": 6360381,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 24340855,
+          "nfe_saida_centavos": 17980474,
+          "nfe_saida_qtd": 8,
+          "vw_faturamento_centavos": 17980474,
+          "extrato_venda_numerario_centavos": 3659151,
+          "extrato_venda_cartao_centavos": 2008056,
+          "extrato_recebimento_cliente_centavos": 17980474,
+          "extrato_total_centavos": 23647681,
+          "enunciado_base_centavos": 23647681
+        },
+        "2026-07": {
+          "contabilidade_b2b_centavos": 18089365,
+          "contabilidade_varejo_centavos": 4553159,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 22642524,
+          "nfe_saida_centavos": 18089365,
+          "nfe_saida_qtd": 9,
+          "vw_faturamento_centavos": 18089365,
+          "extrato_venda_numerario_centavos": 2701148,
+          "extrato_venda_cartao_centavos": 3247142,
+          "extrato_recebimento_cliente_centavos": 18089365,
+          "extrato_total_centavos": 24037655,
+          "enunciado_base_centavos": 24037655
+        },
+        "2026-08": {
+          "contabilidade_b2b_centavos": 15830824,
+          "contabilidade_varejo_centavos": 2800225,
+          "contabilidade_outras_centavos": 0,
+          "contabilidade_total_centavos": 18631049,
+          "nfe_saida_centavos": 15830824,
+          "nfe_saida_qtd": 8,
+          "vw_faturamento_centavos": 15830824,
+          "extrato_venda_numerario_centavos": 2011720,
+          "extrato_venda_cartao_centavos": 3042300,
+          "extrato_recebimento_cliente_centavos": 36672808,
+          "extrato_total_centavos": 41726828,
+          "enunciado_base_centavos": 20884844
+        }
+      },
+      "acumulados": {
+        "12m_ate_2026_08": {
+          "contabilidade_centavos": 246809633,
+          "contabilidade_b2b_centavos": 185593846,
+          "contabilidade_varejo_centavos": 61215787,
+          "nfe_saida_centavos": 185593846,
+          "extrato_total_centavos": 410557819,
+          "enunciado_base_centavos": 269689552
+        },
+        "ano_2026_jan_ago": {
+          "contabilidade_centavos": 185162120,
+          "contabilidade_b2b_centavos": 142159444,
+          "contabilidade_varejo_centavos": 43002676,
+          "nfe_saida_centavos": 142159444,
+          "extrato_total_centavos": 208211453,
+          "enunciado_base_centavos": 187369469
+        },
+        "total_periodo": {
+          "contabilidade_centavos": 377790889,
+          "contabilidade_b2b_centavos": 280786973,
+          "contabilidade_varejo_centavos": 97003916,
+          "nfe_saida_centavos": 280786973,
+          "extrato_total_centavos": 565799618,
+          "enunciado_base_centavos": 399798836
+        }
+      }
+    },
+    "meia_ponte": {
+      "empresa_id": 3,
+      "mensal": {
+        "2025-01": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2025-02": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2025-03": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2025-04": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2025-05": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2025-06": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2025-07": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2025-08": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2025-09": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2025-10": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2025-11": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2025-12": {
+          "nfe_saida_centavos": 0,
+          "nfe_saida_qtd": 0,
+          "vw_faturamento_centavos": 0,
+          "apuracao_pgdas_centavos": 7200000,
+          "apuracao_rbt12_centavos": 70115000,
+          "extrato_recebimento_cliente_centavos": 0
+        },
+        "2026-01": {
+          "nfe_saida_centavos": 33930595,
+          "nfe_saida_qtd": 17,
+          "vw_faturamento_centavos": 33930595,
+          "apuracao_pgdas_centavos": 24793500,
+          "apuracao_rbt12_centavos": 72515000,
+          "extrato_recebimento_cliente_centavos": 16608211
+        },
+        "2026-02": {
+          "nfe_saida_centavos": 34551903,
+          "nfe_saida_qtd": 19,
+          "vw_faturamento_centavos": 34551903,
+          "apuracao_pgdas_centavos": 26258400,
+          "apuracao_rbt12_centavos": 92208500,
+          "extrato_recebimento_cliente_centavos": 32157388
+        },
+        "2026-03": {
+          "nfe_saida_centavos": 37878485,
+          "nfe_saida_qtd": 26,
+          "vw_faturamento_centavos": 37878485,
+          "apuracao_pgdas_centavos": 28759000,
+          "apuracao_rbt12_centavos": 113516900,
+          "extrato_recebimento_cliente_centavos": 44702875
+        },
+        "2026-04": {
+          "nfe_saida_centavos": 40286468,
+          "nfe_saida_qtd": 25,
+          "vw_faturamento_centavos": 40286468,
+          "apuracao_pgdas_centavos": 29690400,
+          "apuracao_rbt12_centavos": 136955900,
+          "extrato_recebimento_cliente_centavos": 32616923
+        },
+        "2026-05": {
+          "nfe_saida_centavos": 41035521,
+          "nfe_saida_qtd": 26,
+          "vw_faturamento_centavos": 41035521,
+          "apuracao_pgdas_centavos": 31652800,
+          "apuracao_rbt12_centavos": 161366300,
+          "extrato_recebimento_cliente_centavos": 42727417
+        },
+        "2026-06": {
+          "nfe_saida_centavos": 43209535,
+          "nfe_saida_qtd": 24,
+          "vw_faturamento_centavos": 43209535,
+          "apuracao_pgdas_centavos": 32680550,
+          "apuracao_rbt12_centavos": 187409100,
+          "extrato_recebimento_cliente_centavos": 43574342
+        },
+        "2026-07": {
+          "nfe_saida_centavos": 43748563,
+          "nfe_saida_qtd": 24,
+          "vw_faturamento_centavos": 43748563,
+          "apuracao_pgdas_centavos": 32181150,
+          "apuracao_rbt12_centavos": 214249650,
+          "extrato_recebimento_cliente_centavos": 54336926
+        },
+        "2026-08": {
+          "nfe_saida_centavos": 43048235,
+          "nfe_saida_qtd": 22,
+          "vw_faturamento_centavos": 43048235,
+          "apuracao_pgdas_centavos": null,
+          "apuracao_rbt12_centavos": null,
+          "extrato_recebimento_cliente_centavos": 34461467
+        }
+      },
+      "acumulados": {
+        "12m_ate_2026_08": {
+          "nfe_saida_centavos": 317689305,
+          "vw_faturamento_centavos": 317689305,
+          "apuracao_pgdas_centavos": 213215800,
+          "extrato_recebimento_cliente_centavos": 301185549,
+          "observacao": "Sem NF-e de saída na base em 2025-09, 2025-10, 2025-11, 2025-12."
+        },
+        "ano_2026_jan_ago": {
+          "nfe_saida_centavos": 317689305,
+          "vw_faturamento_centavos": 317689305,
+          "apuracao_pgdas_centavos": 206015800,
+          "extrato_recebimento_cliente_centavos": 301185549,
+          "observacao": ""
+        },
+        "total_periodo": {
+          "nfe_saida_centavos": 317689305,
+          "vw_faturamento_centavos": 317689305,
+          "apuracao_pgdas_centavos": 213215800,
+          "extrato_recebimento_cliente_centavos": 301185549,
+          "observacao": ""
+        }
+      }
+    },
+    "conjunto": {
+      "acumulados": {
+        "12m_ate_2026_08": {
+          "contabil_e_nfe_centavos": 564498938,
+          "enunciado_base_centavos": 587378857,
+          "extrato_total_centavos": 711743368
+        },
+        "ano_2026_jan_ago": {
+          "contabil_e_nfe_centavos": 502851425,
+          "enunciado_base_centavos": 505058774,
+          "extrato_total_centavos": 509397002
+        }
+      }
+    }
+  },
+  "teto_simples": {
+    "teto_centavos": 480000000,
+    "fonte": "LC 123/2006, art. 3º, II",
+    "rotulo_projecao_anual": "projeção anual = média mensal × 12",
+    "isolado": {
+      "rota_sul": {
+        "base_principal": "contabilidade",
+        "acumulado_12m_centavos": 246809633,
+        "pct_teto_12m": "51.41867354166666666666666667",
+        "diferenca_teto_12m_centavos": -233190367,
+        "ultrapassa_12m": false,
+        "acumulado_2026_centavos": 185162120,
+        "pct_teto_2026": "38.57544166666666666666666667",
+        "diferenca_teto_2026_centavos": -294837880,
+        "ultrapassa_2026": false,
+        "media_mensal_2026_centavos": 23145265,
+        "projecao_anual_2026_centavos": 277743180,
+        "pct_teto_projecao_2026": "57.8631625",
+        "diferenca_teto_projecao_2026_centavos": -202256820,
+        "ultrapassa_projecao_2026": false,
+        "rotulo_projecao": "projeção anual = média mensal × 12",
+        "enunciado_base": {
+          "acumulado_12m_centavos": 269689552,
+          "pct_teto_12m": "56.18532333333333333333333333",
+          "diferenca_teto_12m_centavos": -210310448,
+          "ultrapassa_12m": false,
+          "acumulado_2026_centavos": 187369469,
+          "pct_teto_2026": "39.03530604166666666666666667",
+          "diferenca_teto_2026_centavos": -292630531,
+          "ultrapassa_2026": false,
+          "media_mensal_2026_centavos": 23421184,
+          "projecao_anual_2026_centavos": 281054208,
+          "pct_teto_projecao_2026": "58.55296",
+          "diferenca_teto_projecao_2026_centavos": -198945792,
+          "ultrapassa_projecao_2026": false,
+          "rotulo_projecao": "projeção anual = média mensal × 12"
+        }
+      },
+      "meia_ponte": {
+        "base_principal": "nfe_saida",
+        "acumulado_12m_centavos": 317689305,
+        "pct_teto_12m": "66.185271875",
+        "diferenca_teto_12m_centavos": -162310695,
+        "ultrapassa_12m": false,
+        "acumulado_2026_centavos": 317689305,
+        "pct_teto_2026": "66.185271875",
+        "diferenca_teto_2026_centavos": -162310695,
+        "ultrapassa_2026": false,
+        "media_mensal_2026_centavos": 39711163,
+        "projecao_anual_2026_centavos": 476533956,
+        "pct_teto_projecao_2026": "99.2779075",
+        "diferenca_teto_projecao_2026_centavos": -3466044,
+        "ultrapassa_projecao_2026": false,
+        "rotulo_projecao": "projeção anual = média mensal × 12"
+      }
+    },
+    "conjunto": {
+      "base_principal": "rota_sul_contabilidade + meia_ponte_nfe",
+      "acumulado_12m_centavos": 564498938,
+      "pct_teto_12m": "117.6039454166666666666666667",
+      "diferenca_teto_12m_centavos": 84498938,
+      "ultrapassa_12m": true,
+      "acumulado_2026_centavos": 502851425,
+      "pct_teto_2026": "104.7607135416666666666666667",
+      "diferenca_teto_2026_centavos": 22851425,
+      "ultrapassa_2026": true,
+      "media_mensal_2026_centavos": 62856428,
+      "projecao_anual_2026_centavos": 754277136,
+      "pct_teto_projecao_2026": "157.14107",
+      "diferenca_teto_projecao_2026_centavos": 274277136,
+      "ultrapassa_projecao_2026": true,
+      "rotulo_projecao": "projeção anual = média mensal × 12",
+      "enunciado_base": {
+        "acumulado_12m_centavos": 587378857,
+        "pct_teto_12m": "122.3705952083333333333333333",
+        "diferenca_teto_12m_centavos": 107378857,
+        "ultrapassa_12m": true,
+        "acumulado_2026_centavos": 505058774,
+        "pct_teto_2026": "105.2205779166666666666666667",
+        "diferenca_teto_2026_centavos": 25058774,
+        "ultrapassa_2026": true,
+        "media_mensal_2026_centavos": 63132347,
+        "projecao_anual_2026_centavos": 757588164,
+        "pct_teto_projecao_2026": "157.8308675",
+        "diferenca_teto_projecao_2026_centavos": 277588164,
+        "ultrapassa_projecao_2026": true,
+        "rotulo_projecao": "projeção anual = média mensal × 12"
+      }
+    },
+    "comparacao_carta": {
+      "citacoes": {
+        "rota_sul_12m": {
+          "empresa": "rota_sul",
+          "citacao": "R$ 2,4 milhões nos últimos 12 meses",
+          "valor_centavos": 240000000,
+          "fonte": "Carta dos sócios ao contador (14/09/2026), seção 3"
+        },
+        "meia_ponte_mensal": {
+          "empresa": "meia_ponte",
+          "citacao": "R$ 250 mil a R$ 330 mil por mês",
+          "faixa_min_centavos": 25000000,
+          "faixa_max_centavos": 33000000,
+          "fonte": "Carta dos sócios ao contador (14/09/2026), seção 2"
+        }
+      },
+      "rota_sul_12m": {
+        "citado_centavos": 240000000,
+        "apurado_contabilidade_centavos": 246809633,
+        "diferenca_contabilidade_centavos": 6809633,
+        "diferenca_contabilidade_pct": "2.837347083333333333333333333",
+        "apurado_enunciado_base_centavos": 269689552,
+        "apurado_extrato_centavos": 410557819
+      },
+      "meia_ponte_mensal": {
+        "faixa_min_centavos": 25000000,
+        "faixa_max_centavos": 33000000,
+        "nfe_2026_min_centavos": 33930595,
+        "nfe_2026_max_centavos": 43748563,
+        "nfe_2026_media_centavos": 39711163,
+        "meses_nfe_acima_faixa": [
+          "2026-01",
+          "2026-02",
+          "2026-03",
+          "2026-04",
+          "2026-05",
+          "2026-06",
+          "2026-07",
+          "2026-08"
+        ],
+        "pgdas_2026_min_centavos": 24793500,
+        "pgdas_2026_max_centavos": 32680550,
+        "pgdas_2026_media_centavos": 29430829
+      }
+    }
+  },
+  "matriz_filial_rota_sul": {
+    "contabilidade_separa_receita": false,
+    "observacao": "As contas contábeis de receita (4.1.01.001 e 4.1.01.002) não separam matriz e filial; a separação ocorre por estabelecimento_id nos documentos fiscais, pelas contas bancárias (1 = Matriz Joinville; 2 = Filial Itajaí) e pelas contas contábeis de banco (1.1.02.001 e 1.1.02.002).",
+    "contas_identificadoras": {
+      "matriz": {
+        "estabelecimento_id": 3,
+        "contas_bancarias_ids": [
+          1
+        ],
+        "conta_contabil_banco": "1.1.02.001"
+      },
+      "filial": {
+        "estabelecimento_id": 4,
+        "contas_bancarias_ids": [
+          2
+        ],
+        "conta_contabil_banco": "1.1.02.002"
+      }
+    },
+    "faturamento_nfe": {
+      "matriz_centavos": 280786973,
+      "matriz_pct": "100",
+      "matriz_qtd": 168,
+      "filial_centavos": 0,
+      "filial_pct": "0",
+      "filial_qtd": 0
+    },
+    "receita_extrato": {
+      "matriz_centavos": 565799618,
+      "matriz_pct": "100",
+      "filial_centavos": 0,
+      "filial_pct": "0"
+    },
+    "saidas_extrato_operacionais": {
+      "matriz_centavos": 473123625,
+      "matriz_pct": "94.27818159688253264310696899",
+      "filial_centavos": 28714252,
+      "filial_pct": "5.721818403117467356893031014"
+    },
+    "documentos_por_estabelecimento": {
+      "4": {
+        "Fatura_energia": {
+          "qtd": 20,
+          "valor_centavos": 1127696
+        },
+        "NFSe": {
+          "qtd": 27,
+          "valor_centavos": 5400280
+        },
+        "CTe": {
+          "qtd": 29,
+          "valor_centavos": 12415529
+        }
+      },
+      "3": {
+        "NFe": {
+          "qtd": 168,
+          "valor_centavos": 280786973
+        },
+        "Fatura_telecom": {
+          "qtd": 8,
+          "valor_centavos": 702492
+        },
+        "NFSe": {
+          "qtd": 35,
+          "valor_centavos": 13002456
+        },
+        "CTe": {
+          "qtd": 9,
+          "valor_centavos": 946078
+        },
+        "NFe_compra": {
+          "qtd": 6,
+          "valor_centavos": 362001
+        },
+        "Fatura_energia": {
+          "qtd": 9,
+          "valor_centavos": 861678
+        }
+      }
+    }
+  },
+  "interna_interestadual": {
+    "rota_sul": {
+      "uf_emitente": "SC",
+      "periodo_completo": {
+        "total_centavos": 280786973,
+        "interna_centavos": 0,
+        "interna_pct": "0",
+        "interna_qtd": 0,
+        "interestadual_centavos": 0,
+        "interestadual_pct": "0",
+        "interestadual_qtd": 0,
+        "sem_uf_destino_centavos": 280786973,
+        "sem_uf_destino_qtd": 168,
+        "por_uf_destino": {},
+        "por_cfop": {
+          "interna_centavos": 280786973,
+          "interna_pct": "100",
+          "interna_qtd": 168,
+          "interestadual_centavos": 0,
+          "interestadual_pct": "0",
+          "interestadual_qtd": 0
+        }
+      },
+      "ano_2026": {
+        "total_centavos": 142159444,
+        "interna_centavos": 0,
+        "interna_pct": "0",
+        "interna_qtd": 0,
+        "interestadual_centavos": 0,
+        "interestadual_pct": "0",
+        "interestadual_qtd": 0,
+        "sem_uf_destino_centavos": 142159444,
+        "sem_uf_destino_qtd": 68,
+        "por_uf_destino": {},
+        "por_cfop": {
+          "interna_centavos": 142159444,
+          "interna_pct": "100",
+          "interna_qtd": 68,
+          "interestadual_centavos": 0,
+          "interestadual_pct": "0",
+          "interestadual_qtd": 0
+        }
+      }
+    },
+    "meia_ponte": {
+      "uf_emitente": "GO",
+      "periodo_completo": {
+        "total_centavos": 317689305,
+        "interna_centavos": 119979773,
+        "interna_pct": "37.76638719392835714126416689",
+        "interna_qtd": 72,
+        "interestadual_centavos": 197709532,
+        "interestadual_pct": "62.23361280607164285873583311",
+        "interestadual_qtd": 111,
+        "sem_uf_destino_centavos": 0,
+        "sem_uf_destino_qtd": 0,
+        "por_uf_destino": {
+          "DF": {
+            "qtd": 46,
+            "valor_centavos": 70193246,
+            "pct": "22.09493517573718762738959689"
+          },
+          "ES": {
+            "qtd": 23,
+            "valor_centavos": 41344172,
+            "pct": "13.01402702240794665719074175"
+          },
+          "GO": {
+            "qtd": 72,
+            "valor_centavos": 119979773,
+            "pct": "37.76638719392835714126416689"
+          },
+          "MG": {
+            "qtd": 42,
+            "valor_centavos": 86172114,
+            "pct": "27.12465060792650857415549447"
+          }
+        },
+        "por_cfop": {
+          "interna_centavos": 119979773,
+          "interna_pct": "37.76638719392835714126416689",
+          "interna_qtd": 72,
+          "interestadual_centavos": 197709532,
+          "interestadual_pct": "62.23361280607164285873583311",
+          "interestadual_qtd": 111
+        }
+      },
+      "ano_2026": {
+        "total_centavos": 317689305,
+        "interna_centavos": 119979773,
+        "interna_pct": "37.76638719392835714126416689",
+        "interna_qtd": 72,
+        "interestadual_centavos": 197709532,
+        "interestadual_pct": "62.23361280607164285873583311",
+        "interestadual_qtd": 111,
+        "sem_uf_destino_centavos": 0,
+        "sem_uf_destino_qtd": 0,
+        "por_uf_destino": {
+          "DF": {
+            "qtd": 46,
+            "valor_centavos": 70193246,
+            "pct": "22.09493517573718762738959689"
+          },
+          "ES": {
+            "qtd": 23,
+            "valor_centavos": 41344172,
+            "pct": "13.01402702240794665719074175"
+          },
+          "GO": {
+            "qtd": 72,
+            "valor_centavos": 119979773,
+            "pct": "37.76638719392835714126416689"
+          },
+          "MG": {
+            "qtd": 42,
+            "valor_centavos": 86172114,
+            "pct": "27.12465060792650857415549447"
+          }
+        },
+        "por_cfop": {
+          "interna_centavos": 119979773,
+          "interna_pct": "37.76638719392835714126416689",
+          "interna_qtd": 72,
+          "interestadual_centavos": 197709532,
+          "interestadual_pct": "62.23361280607164285873583311",
+          "interestadual_qtd": 111
+        }
+      }
+    }
+  },
+  "b2b_b2c": {
+    "rota_sul": {
+      "criterio_b2c": "venda_numerario + venda_cartao do extrato da matriz (critério (i) do enunciado)",
+      "ano_2026": {
+        "b2b_centavos": 142159444,
+        "b2b_pct": "75.87118902493127095322023889",
+        "b2b_qtd_nfes": 68,
+        "b2c_centavos": 45210025,
+        "b2c_pct": "24.12881097506872904677976111",
+        "b2c_numerario_centavos": 22829939,
+        "b2c_cartao_centavos": 22380086,
+        "b2c_nfe_pf_centavos": 0,
+        "b2c_nfe_pf_qtd": 0,
+        "b2c_contabilidade_centavos": 43002676,
+        "total_centavos": 187369469
+      },
+      "periodo_completo": {
+        "b2b_centavos": 280786973,
+        "b2b_pct": "70.23206365713380916396665047",
+        "b2b_qtd_nfes": 168,
+        "b2c_centavos": 119011863,
+        "b2c_pct": "29.76793634286619083603334953",
+        "b2c_numerario_centavos": 54240958,
+        "b2c_cartao_centavos": 64770905,
+        "b2c_nfe_pf_centavos": 0,
+        "b2c_nfe_pf_qtd": 0,
+        "b2c_contabilidade_centavos": 97003916,
+        "total_centavos": 399798836
+      }
+    },
+    "meia_ponte": {
+      "criterio_b2c": "NF-e com destinatário CPF (ou PF / ind_ie_destinatario=9 sem CNPJ)",
+      "ano_2026": {
+        "b2b_centavos": 317082753,
+        "b2b_pct": "99.80907383709376052177771612",
+        "b2b_qtd_nfes": 167,
+        "b2c_centavos": 606552,
+        "b2c_pct": "0.1909261629062394782222838758",
+        "b2c_qtd_nfes": 16,
+        "total_centavos": 317689305
+      },
+      "periodo_completo": {
+        "b2b_centavos": 317082753,
+        "b2b_pct": "99.80907383709376052177771612",
+        "b2b_qtd_nfes": 167,
+        "b2c_centavos": 606552,
+        "b2c_pct": "0.1909261629062394782222838758",
+        "b2c_qtd_nfes": 16,
+        "total_centavos": 317689305
+      }
+    },
+    "conjunto_2026": {
+      "b2b_centavos": 459242197,
+      "b2b_pct": "90.92846627786729629213411111",
+      "b2c_centavos": 45816577,
+      "b2c_pct": "9.071533722132703707865888892",
+      "total_centavos": 505058774
+    }
+  },
+  "clientes": {
+    "rota_sul": {
+      "periodo_completo": {
+        "total_clientes": 12,
+        "total_vendas_centavos": 280786973,
+        "top_10": [
+          {
+            "pessoa_id": 80,
+            "nome": "Comercial Pneus Ipê Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "76.611.504/0001-01",
+            "qtd_nfes": 24,
+            "valor_centavos": 39837956,
+            "participacao_pct": "14.18796448224113303148148543"
+          },
+          {
+            "pessoa_id": 69,
+            "nome": "Moto Peças Goiás Norte",
+            "tipo_pessoa": "PJ",
+            "identificador": "30.667.788/0001-56",
+            "qtd_nfes": 20,
+            "valor_centavos": 31860371,
+            "participacao_pct": "11.34681237508835568379449000"
+          },
+          {
+            "pessoa_id": 71,
+            "nome": "Central Motos Aparecida",
+            "tipo_pessoa": "PJ",
+            "identificador": "30.889.900/0001-01",
+            "qtd_nfes": 18,
+            "valor_centavos": 31655453,
+            "participacao_pct": "11.27383249364634875707000837"
+          },
+          {
+            "pessoa_id": 78,
+            "nome": "Oficina Moto Centro",
+            "tipo_pessoa": "PJ",
+            "identificador": "30.223.344/0001-21",
+            "qtd_nfes": 18,
+            "valor_centavos": 28231430,
+            "participacao_pct": "10.05439451067411165118404549"
+          },
+          {
+            "pessoa_id": 75,
+            "nome": "Pneus & Cia Anápolis Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "75.525.865/0001-71",
+            "qtd_nfes": 14,
+            "valor_centavos": 26258188,
+            "participacao_pct": "9.351640398217477133456615169"
+          },
+          {
+            "pessoa_id": 68,
+            "nome": "Auto Peças Borborema Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "30.334.455/0001-05",
+            "qtd_nfes": 14,
+            "valor_centavos": 25017768,
+            "participacao_pct": "8.909874889388119868367255058"
+          },
+          {
+            "pessoa_id": 70,
+            "nome": "Locomotivas Peças Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "30.778.899/0001-30",
+            "qtd_nfes": 13,
+            "valor_centavos": 21419954,
+            "participacao_pct": "7.628542653223445661775769063"
+          },
+          {
+            "pessoa_id": 67,
+            "nome": "Oficina Turbo Moto",
+            "tipo_pessoa": "PJ",
+            "identificador": "30.990.011/0001-28",
+            "qtd_nfes": 13,
+            "valor_centavos": 20357321,
+            "participacao_pct": "7.250094540532690596012800067"
+          },
+          {
+            "pessoa_id": 66,
+            "nome": "Distribuidora Roda Livre Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "84.101.694/0001-44",
+            "qtd_nfes": 11,
+            "valor_centavos": 17034780,
+            "participacao_pct": "6.066798547666240912109551464"
+          },
+          {
+            "pessoa_id": 46,
+            "nome": "Borracharia Estrela Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "88.900.563/0001-88",
+            "qtd_nfes": 8,
+            "valor_centavos": 13522607,
+            "participacao_pct": "4.815966658111307749309295770"
+          }
+        ],
+        "top_1_pct": "14.18796448224113303148148543",
+        "top_5_pct": "56.21464425986742625698664446",
+        "hhi": "937.4990344214770030637748125"
+      },
+      "ano_2026": {
+        "total_clientes": 12,
+        "total_vendas_centavos": 142159444,
+        "top_10": [
+          {
+            "pessoa_id": 80,
+            "nome": "Comercial Pneus Ipê Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "76.611.504/0001-01",
+            "qtd_nfes": 12,
+            "valor_centavos": 25237875,
+            "participacao_pct": "17.75321729592583381234946304"
+          },
+          {
+            "pessoa_id": 71,
+            "nome": "Central Motos Aparecida",
+            "tipo_pessoa": "PJ",
+            "identificador": "30.889.900/0001-01",
+            "qtd_nfes": 10,
+            "valor_centavos": 21147821,
+            "participacao_pct": "14.87612810303337989982571963"
+          },
+          {
+            "pessoa_id": 75,
+            "nome": "Pneus & Cia Anápolis Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "75.525.865/0001-71",
+            "qtd_nfes": 8,
+            "valor_centavos": 17534262,
+            "participacao_pct": "12.33422241015517759059327778"
+          },
+          {
+            "pessoa_id": 78,
+            "nome": "Oficina Moto Centro",
+            "tipo_pessoa": "PJ",
+            "identificador": "30.223.344/0001-21",
+            "qtd_nfes": 7,
+            "valor_centavos": 14177950,
+            "participacao_pct": "9.973273390123838694810877285"
+          },
+          {
+            "pessoa_id": 69,
+            "nome": "Moto Peças Goiás Norte",
+            "tipo_pessoa": "PJ",
+            "identificador": "30.667.788/0001-56",
+            "qtd_nfes": 6,
+            "valor_centavos": 12250609,
+            "participacao_pct": "8.617513304286699376792722965"
+          },
+          {
+            "pessoa_id": 68,
+            "nome": "Auto Peças Borborema Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "30.334.455/0001-05",
+            "qtd_nfes": 5,
+            "valor_centavos": 10566231,
+            "participacao_pct": "7.432662018571203753441804401"
+          },
+          {
+            "pessoa_id": 70,
+            "nome": "Locomotivas Peças Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "30.778.899/0001-30",
+            "qtd_nfes": 4,
+            "valor_centavos": 8825586,
+            "participacao_pct": "6.208230527406958625977743695"
+          },
+          {
+            "pessoa_id": 82,
+            "nome": "Moto Speed Distribuição",
+            "tipo_pessoa": "PJ",
+            "identificador": "31.001.122/0001-27",
+            "qtd_nfes": 4,
+            "valor_centavos": 8770062,
+            "participacao_pct": "6.169172974536957249213777173"
+          },
+          {
+            "pessoa_id": 46,
+            "nome": "Borracharia Estrela Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "88.900.563/0001-88",
+            "qtd_nfes": 4,
+            "valor_centavos": 8035424,
+            "participacao_pct": "5.652402523465131166382445896"
+          },
+          {
+            "pessoa_id": 66,
+            "nome": "Distribuidora Roda Livre Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "84.101.694/0001-44",
+            "qtd_nfes": 4,
+            "valor_centavos": 7811292,
+            "participacao_pct": "5.494740117300965245756025889"
+          }
+        ],
+        "top_1_pct": "17.75321729592583381234946304",
+        "top_5_pct": "63.55435450352492937437206071",
+        "hhi": "1071.429904972085251461548008"
+      }
+    },
+    "meia_ponte": {
+      "periodo_completo": {
+        "total_clientes": 43,
+        "total_vendas_centavos": 317689305,
+        "top_10": [
+          {
+            "pessoa_id": 23,
+            "nome": "Centro do Pneu Planalto Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "72.129.727/0001-85",
+            "qtd_nfes": 8,
+            "valor_centavos": 17663032,
+            "participacao_pct": "5.559844704246496431474141064"
+          },
+          {
+            "pessoa_id": 30,
+            "nome": "Rodas & Cia Real Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "82.298.780/0001-63",
+            "qtd_nfes": 10,
+            "valor_centavos": 15697973,
+            "participacao_pct": "4.941297284149996802693751368"
+          },
+          {
+            "pessoa_id": 25,
+            "nome": "Borracharia Tigre Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "85.498.361/0001-63",
+            "qtd_nfes": 7,
+            "valor_centavos": 14072572,
+            "participacao_pct": "4.429665015005777421433812511"
+          },
+          {
+            "pessoa_id": 36,
+            "nome": "Auto Moto Sol Nascente Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "52.365.313/0001-48",
+            "qtd_nfes": 7,
+            "valor_centavos": 14060012,
+            "participacao_pct": "4.425711466742640266092684486"
+          },
+          {
+            "pessoa_id": 26,
+            "nome": "Moto Peças Brasil Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "76.644.121/0001-39",
+            "qtd_nfes": 6,
+            "valor_centavos": 13401722,
+            "participacao_pct": "4.218499580903423865653897288"
+          },
+          {
+            "pessoa_id": 27,
+            "nome": "Rodas & Cia Planalto Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "77.422.286/0001-29",
+            "qtd_nfes": 10,
+            "valor_centavos": 12825753,
+            "participacao_pct": "4.037200119154152828657546404"
+          },
+          {
+            "pessoa_id": 43,
+            "nome": "Auto Moto Premium Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "76.786.187/0001-63",
+            "qtd_nfes": 6,
+            "valor_centavos": 12340227,
+            "participacao_pct": "3.884369667401929063995402678"
+          },
+          {
+            "pessoa_id": 21,
+            "nome": "Rodas & Cia Estrela Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "76.962.645/0001-78",
+            "qtd_nfes": 5,
+            "valor_centavos": 11916935,
+            "participacao_pct": "3.751128795475189194675596649"
+          },
+          {
+            "pessoa_id": 51,
+            "nome": "Pit Stop Moto Tigre Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "84.326.267/0001-64",
+            "qtd_nfes": 5,
+            "valor_centavos": 11587934,
+            "participacao_pct": "3.647568179860508681587502607"
+          },
+          {
+            "pessoa_id": 35,
+            "nome": "Pneus Nova Era Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "83.019.839/0001-08",
+            "qtd_nfes": 5,
+            "valor_centavos": 11491800,
+            "participacao_pct": "3.617307796999965107418394208"
+          }
+        ],
+        "top_1_pct": "5.559844704246496431474141064",
+        "top_5_pct": "23.57501805104833478734828672",
+        "hhi": "318.7039404563706022523810339"
+      },
+      "ano_2026": {
+        "total_clientes": 43,
+        "total_vendas_centavos": 317689305,
+        "top_10": [
+          {
+            "pessoa_id": 23,
+            "nome": "Centro do Pneu Planalto Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "72.129.727/0001-85",
+            "qtd_nfes": 8,
+            "valor_centavos": 17663032,
+            "participacao_pct": "5.559844704246496431474141064"
+          },
+          {
+            "pessoa_id": 30,
+            "nome": "Rodas & Cia Real Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "82.298.780/0001-63",
+            "qtd_nfes": 10,
+            "valor_centavos": 15697973,
+            "participacao_pct": "4.941297284149996802693751368"
+          },
+          {
+            "pessoa_id": 25,
+            "nome": "Borracharia Tigre Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "85.498.361/0001-63",
+            "qtd_nfes": 7,
+            "valor_centavos": 14072572,
+            "participacao_pct": "4.429665015005777421433812511"
+          },
+          {
+            "pessoa_id": 36,
+            "nome": "Auto Moto Sol Nascente Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "52.365.313/0001-48",
+            "qtd_nfes": 7,
+            "valor_centavos": 14060012,
+            "participacao_pct": "4.425711466742640266092684486"
+          },
+          {
+            "pessoa_id": 26,
+            "nome": "Moto Peças Brasil Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "76.644.121/0001-39",
+            "qtd_nfes": 6,
+            "valor_centavos": 13401722,
+            "participacao_pct": "4.218499580903423865653897288"
+          },
+          {
+            "pessoa_id": 27,
+            "nome": "Rodas & Cia Planalto Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "77.422.286/0001-29",
+            "qtd_nfes": 10,
+            "valor_centavos": 12825753,
+            "participacao_pct": "4.037200119154152828657546404"
+          },
+          {
+            "pessoa_id": 43,
+            "nome": "Auto Moto Premium Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "76.786.187/0001-63",
+            "qtd_nfes": 6,
+            "valor_centavos": 12340227,
+            "participacao_pct": "3.884369667401929063995402678"
+          },
+          {
+            "pessoa_id": 21,
+            "nome": "Rodas & Cia Estrela Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "76.962.645/0001-78",
+            "qtd_nfes": 5,
+            "valor_centavos": 11916935,
+            "participacao_pct": "3.751128795475189194675596649"
+          },
+          {
+            "pessoa_id": 51,
+            "nome": "Pit Stop Moto Tigre Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "84.326.267/0001-64",
+            "qtd_nfes": 5,
+            "valor_centavos": 11587934,
+            "participacao_pct": "3.647568179860508681587502607"
+          },
+          {
+            "pessoa_id": 35,
+            "nome": "Pneus Nova Era Ltda",
+            "tipo_pessoa": "PJ",
+            "identificador": "83.019.839/0001-08",
+            "qtd_nfes": 5,
+            "valor_centavos": 11491800,
+            "participacao_pct": "3.617307796999965107418394208"
+          }
+        ],
+        "top_1_pct": "5.559844704246496431474141064",
+        "top_5_pct": "23.57501805104833478734828672",
+        "hhi": "318.7039404563706022523810339"
+      }
+    }
+  },
+  "aquisicoes": {
+    "rota_sul": {
+      "importacao": {
+        "nfe_importacao_qtd": 0,
+        "nfe_importacao_centavos": 0,
+        "cambio_2025_qtd": 16,
+        "cambio_2025_principal_centavos": 175806951,
+        "cambio_2025_total_centavos": 176639408,
+        "cambio_2026_qtd": 13,
+        "cambio_2026_principal_centavos": 157424025,
+        "cambio_2026_total_centavos": 158158162,
+        "extrato_cambio_2025_centavos": 176639408,
+        "extrato_cambio_2026_centavos": 158158162,
+        "guias_por_tipo": {
+          "DARE_SC": {
+            "qtd": 19,
+            "valor_centavos": 10834140,
+            "qtd_2026": 3,
+            "valor_2026_centavos": 1824749
+          },
+          "DAS": {
+            "qtd": 14,
+            "valor_centavos": 41508984,
+            "qtd_2026": 2,
+            "valor_2026_centavos": 6217683
+          }
+        },
+        "extrato_tributos_aduaneiros_afrmm_2026_centavos": 0,
+        "por_produto": []
+      },
+      "compras_nacionais": {
+        "nfe_compra_total_qtd": 6,
+        "nfe_compra_total_centavos": 362001,
+        "nfe_compra_2026_qtd": 5,
+        "nfe_compra_2026_centavos": 346084,
+        "nfe_compra_revenda_2026_qtd": 0,
+        "nfe_compra_revenda_2026_centavos": 0,
+        "nfe_compra_material_consumo_2026_qtd": 5,
+        "nfe_compra_material_consumo_2026_centavos": 346084,
+        "extrato_compra_mercadoria_2026_centavos": 0,
+        "por_produto": [
+          {
+            "descricao": "Cartucho de toner compatível",
+            "ncm_hs": "8443.99.33",
+            "qtd_documentos": 2,
+            "quantidade_micro": 8000000,
+            "valor_centavos": 111200
+          },
+          {
+            "descricao": "Pasta suspensa – cx 25 un",
+            "ncm_hs": "4820.10.00",
+            "qtd_documentos": 4,
+            "quantidade_micro": 20000000,
+            "valor_centavos": 109800
+          },
+          {
+            "descricao": "Envelopes ofício – cx 100 un",
+            "ncm_hs": "4817.10.00",
+            "qtd_documentos": 4,
+            "quantidade_micro": 26000000,
+            "valor_centavos": 56940
+          },
+          {
+            "descricao": "Bloco de recibos 50 fls",
+            "ncm_hs": "4820.10.00",
+            "qtd_documentos": 2,
+            "quantidade_micro": 19000000,
+            "valor_centavos": 23750
+          },
+          {
+            "descricao": "Caneta esferográfica azul – cx 50 un",
+            "ncm_hs": "9608.10.00",
+            "qtd_documentos": 1,
+            "quantidade_micro": 7000000,
+            "valor_centavos": 22400
+          },
+          {
+            "descricao": "Grampos 26/6 – cx 5.000 un",
+            "ncm_hs": "8305.20.00",
+            "qtd_documentos": 2,
+            "quantidade_micro": 14000000,
+            "valor_centavos": 20300
+          },
+          {
+            "descricao": "Papel sulfite A4 75g – resma 500 fls",
+            "ncm_hs": "4802.56.10",
+            "qtd_documentos": 2,
+            "quantidade_micro": 4000000,
+            "valor_centavos": 11560
+          },
+          {
+            "descricao": "Fita adesiva transparente 45mm",
+            "ncm_hs": "3919.10.20",
+            "qtd_documentos": 2,
+            "quantidade_micro": 10000000,
+            "valor_centavos": 6900
+          },
+          {
+            "descricao": "Clips galvanizado nº 2/0 – cx 100",
+            "ncm_hs": "8305.90.00",
+            "qtd_documentos": 1,
+            "quantidade_micro": 11000000,
+            "valor_centavos": 5280
+          },
+          {
+            "descricao": "(–) Desconto comercial",
+            "ncm_hs": null,
+            "qtd_documentos": 6,
+            "quantidade_micro": 0,
+            "valor_centavos": -6129
+          }
+        ]
+      }
+    },
+    "meia_ponte": {
+      "importacao": {
+        "nfe_importacao_qtd": 4,
+        "nfe_importacao_centavos": 195446361,
+        "cambio_2025_qtd": 0,
+        "cambio_2025_principal_centavos": 0,
+        "cambio_2025_total_centavos": 0,
+        "cambio_2026_qtd": 4,
+        "cambio_2026_principal_centavos": 109496397,
+        "cambio_2026_total_centavos": 109956057,
+        "extrato_cambio_2025_centavos": 0,
+        "extrato_cambio_2026_centavos": 109956057,
+        "guias_por_tipo": {
+          "AFRMM": {
+            "qtd": 4,
+            "valor_centavos": 3583140,
+            "qtd_2026": 4,
+            "valor_2026_centavos": 3583140
+          },
+          "DARE_GO_ICMS_IMP": {
+            "qtd": 4,
+            "valor_centavos": 34000480,
+            "qtd_2026": 4,
+            "valor_2026_centavos": 34000480
+          },
+          "DARE_GO_ST": {
+            "qtd": 8,
+            "valor_centavos": 9112467,
+            "qtd_2026": 8,
+            "valor_2026_centavos": 9112467
+          },
+          "DARF_IPI": {
+            "qtd": 7,
+            "valor_centavos": 17542105,
+            "qtd_2026": 7,
+            "valor_2026_centavos": 17542105
+          },
+          "DAS": {
+            "qtd": 8,
+            "valor_centavos": 19177581,
+            "qtd_2026": 8,
+            "valor_2026_centavos": 19177581
+          },
+          "GNRE_DF": {
+            "qtd": 46,
+            "valor_centavos": 13507114,
+            "qtd_2026": 46,
+            "valor_2026_centavos": 13507114
+          },
+          "GNRE_ES": {
+            "qtd": 21,
+            "valor_centavos": 7070365,
+            "qtd_2026": 21,
+            "valor_2026_centavos": 7070365
+          },
+          "GNRE_MG": {
+            "qtd": 42,
+            "valor_centavos": 16678072,
+            "qtd_2026": 42,
+            "valor_2026_centavos": 16678072
+          }
+        },
+        "extrato_tributos_aduaneiros_afrmm_2026_centavos": 50718134,
+        "por_produto": [
+          {
+            "descricao": "Pneu moto 110/90-17 TL",
+            "ncm_hs": "4011.40.00",
+            "qtd_documentos": 4,
+            "quantidade_micro": 3276000000,
+            "valor_centavos": 26432258
+          },
+          {
+            "descricao": "Pneu moto 80/100-18 TL",
+            "ncm_hs": "4011.40.00",
+            "qtd_documentos": 4,
+            "quantidade_micro": 4672000000,
+            "valor_centavos": 26073789
+          },
+          {
+            "descricao": "Pneu moto 140/70-17 TL",
+            "ncm_hs": "4011.40.00",
+            "qtd_documentos": 4,
+            "quantidade_micro": 2200000000,
+            "valor_centavos": 24176364
+          },
+          {
+            "descricao": "Pneu moto 90/90-18 TL",
+            "ncm_hs": "4011.40.00",
+            "qtd_documentos": 4,
+            "quantidade_micro": 3628000000,
+            "valor_centavos": 22291458
+          },
+          {
+            "descricao": "Câmara de ar moto aro 18",
+            "ncm_hs": "4013.90.00",
+            "qtd_documentos": 4,
+            "quantidade_micro": 4630000000,
+            "valor_centavos": 6238526
+          },
+          {
+            "descricao": "Câmara de ar moto aro 17",
+            "ncm_hs": "4013.90.00",
+            "qtd_documentos": 4,
+            "quantidade_micro": 3940000000,
+            "valor_centavos": 5099265
+          }
+        ]
+      },
+      "compras_nacionais": {
+        "nfe_compra_total_qtd": 8,
+        "nfe_compra_total_centavos": 4188800,
+        "nfe_compra_2026_qtd": 8,
+        "nfe_compra_2026_centavos": 4188800,
+        "nfe_compra_revenda_2026_qtd": 8,
+        "nfe_compra_revenda_2026_centavos": 4188800,
+        "nfe_compra_material_consumo_2026_qtd": 0,
+        "nfe_compra_material_consumo_2026_centavos": 0,
+        "extrato_compra_mercadoria_2026_centavos": 4188800,
+        "por_produto": [
+          {
+            "descricao": "Capacete aberto p/ motociclista",
+            "ncm_hs": "6506.10.00",
+            "qtd_documentos": 8,
+            "quantidade_micro": 288000000,
+            "valor_centavos": 2419200
+          },
+          {
+            "descricao": "Capacete fechado integral p/ motociclista",
+            "ncm_hs": "6506.10.00",
+            "qtd_documentos": 8,
+            "quantidade_micro": 158000000,
+            "valor_centavos": 1769600
+          }
+        ]
+      }
+    }
+  },
+  "despesas_creditaveis": {
+    "rota_sul": {
+      "ano_2026": {
+        "fretes": {
+          "cte_qtd": 11,
+          "cte_total_centavos": 4844355,
+          "cte_importacao_transferencia_centavos": 4844355,
+          "cte_vendas_centavos": 0,
+          "extrato_total_centavos": 4844355,
+          "extrato_importacao_transferencia_centavos": 4844355,
+          "extrato_vendas_centavos": 0
+        },
+        "armazenagem_despacho": {
+          "nfse_qtd": 25,
+          "nfse_total_centavos": 8341551,
+          "extrato_total_centavos": 8341551
+        },
+        "outras_creditaveis": {
+          "extrato_enunciado_total_centavos": 11307416,
+          "por_categoria_extrato": {
+            "aluguel": {
+              "valor_centavos": 9040000,
+              "creditavel_ibs_cbs": "verificar"
+            },
+            "energia": {
+              "valor_centavos": 904597,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "telecom": {
+              "valor_centavos": 515046,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "agua": {
+              "valor_centavos": 246047,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "manutencao_material": {
+              "valor_centavos": 601726,
+              "creditavel_ibs_cbs": "verificar"
+            }
+          },
+          "outras_a_verificar_total_centavos": 0,
+          "por_categoria_a_verificar": {
+            "honorarios_contabeis": {
+              "valor_centavos": 0,
+              "creditavel_ibs_cbs": "verificar"
+            },
+            "servico_autonomo": {
+              "valor_centavos": 0,
+              "creditavel_ibs_cbs": "verificar"
+            }
+          },
+          "documentos_por_tipo": {
+            "Fatura_energia": {
+              "qtd": 12,
+              "valor_centavos": 904597
+            },
+            "Fatura_telecom": {
+              "qtd": 4,
+              "valor_centavos": 515046
+            },
+            "NFSe_outros": {
+              "qtd": 2,
+              "valor_centavos": 255642
+            }
+          },
+          "recibos_aluguel_centavos": 9040000
+        }
+      },
+      "periodo_completo": {
+        "fretes": {
+          "cte_qtd": 38,
+          "cte_total_centavos": 13361607,
+          "cte_importacao_transferencia_centavos": 12415529,
+          "cte_vendas_centavos": 946078,
+          "extrato_total_centavos": 13361607,
+          "extrato_importacao_transferencia_centavos": 12415529,
+          "extrato_vendas_centavos": 946078
+        },
+        "armazenagem_despacho": {
+          "nfse_qtd": 56,
+          "nfse_total_centavos": 17905713,
+          "extrato_total_centavos": 17905713
+        },
+        "outras_creditaveis": {
+          "extrato_enunciado_total_centavos": 26709062,
+          "por_categoria_extrato": {
+            "aluguel": {
+              "valor_centavos": 22600000,
+              "creditavel_ibs_cbs": "verificar"
+            },
+            "energia": {
+              "valor_centavos": 1989374,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "telecom": {
+              "valor_centavos": 702492,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "agua": {
+              "valor_centavos": 558172,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "manutencao_material": {
+              "valor_centavos": 859024,
+              "creditavel_ibs_cbs": "verificar"
+            }
+          },
+          "outras_a_verificar_total_centavos": 0,
+          "por_categoria_a_verificar": {
+            "honorarios_contabeis": {
+              "valor_centavos": 0,
+              "creditavel_ibs_cbs": "verificar"
+            },
+            "servico_autonomo": {
+              "valor_centavos": 0,
+              "creditavel_ibs_cbs": "verificar"
+            }
+          },
+          "documentos_por_tipo": {
+            "Fatura_energia": {
+              "qtd": 29,
+              "valor_centavos": 1989374
+            },
+            "Fatura_telecom": {
+              "qtd": 8,
+              "valor_centavos": 702492
+            },
+            "NFSe_outros": {
+              "qtd": 6,
+              "valor_centavos": 497023
+            }
+          },
+          "recibos_aluguel_centavos": 22600000
+        }
+      }
+    },
+    "meia_ponte": {
+      "ano_2026": {
+        "fretes": {
+          "cte_qtd": 12,
+          "cte_total_centavos": 19122353,
+          "cte_importacao_transferencia_centavos": 10641238,
+          "cte_vendas_centavos": 8481115,
+          "extrato_total_centavos": 19122353,
+          "extrato_importacao_transferencia_centavos": 10641238,
+          "extrato_vendas_centavos": 8481115
+        },
+        "armazenagem_despacho": {
+          "nfse_qtd": 8,
+          "nfse_total_centavos": 10932348,
+          "extrato_total_centavos": 10932348
+        },
+        "outras_creditaveis": {
+          "extrato_enunciado_total_centavos": 16896719,
+          "por_categoria_extrato": {
+            "aluguel": {
+              "valor_centavos": 13440000,
+              "creditavel_ibs_cbs": "verificar"
+            },
+            "energia": {
+              "valor_centavos": 3015105,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "telecom": {
+              "valor_centavos": 441614,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "agua": {
+              "valor_centavos": 0,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "manutencao_material": {
+              "valor_centavos": 0,
+              "creditavel_ibs_cbs": "verificar"
+            }
+          },
+          "outras_a_verificar_total_centavos": 4040000,
+          "por_categoria_a_verificar": {
+            "honorarios_contabeis": {
+              "valor_centavos": 1480000,
+              "creditavel_ibs_cbs": "verificar"
+            },
+            "servico_autonomo": {
+              "valor_centavos": 2560000,
+              "creditavel_ibs_cbs": "verificar"
+            }
+          },
+          "documentos_por_tipo": {
+            "Fatura_energia": {
+              "qtd": 8,
+              "valor_centavos": 3015105
+            },
+            "Fatura_telecom": {
+              "qtd": 8,
+              "valor_centavos": 441614
+            },
+            "NFSe_outros": {
+              "qtd": 8,
+              "valor_centavos": 1480000
+            }
+          },
+          "recibos_aluguel_centavos": 0
+        }
+      },
+      "periodo_completo": {
+        "fretes": {
+          "cte_qtd": 12,
+          "cte_total_centavos": 19122353,
+          "cte_importacao_transferencia_centavos": 10641238,
+          "cte_vendas_centavos": 8481115,
+          "extrato_total_centavos": 19122353,
+          "extrato_importacao_transferencia_centavos": 10641238,
+          "extrato_vendas_centavos": 8481115
+        },
+        "armazenagem_despacho": {
+          "nfse_qtd": 8,
+          "nfse_total_centavos": 10932348,
+          "extrato_total_centavos": 10932348
+        },
+        "outras_creditaveis": {
+          "extrato_enunciado_total_centavos": 16896719,
+          "por_categoria_extrato": {
+            "aluguel": {
+              "valor_centavos": 13440000,
+              "creditavel_ibs_cbs": "verificar"
+            },
+            "energia": {
+              "valor_centavos": 3015105,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "telecom": {
+              "valor_centavos": 441614,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "agua": {
+              "valor_centavos": 0,
+              "creditavel_ibs_cbs": "sim"
+            },
+            "manutencao_material": {
+              "valor_centavos": 0,
+              "creditavel_ibs_cbs": "verificar"
+            }
+          },
+          "outras_a_verificar_total_centavos": 4040000,
+          "por_categoria_a_verificar": {
+            "honorarios_contabeis": {
+              "valor_centavos": 1480000,
+              "creditavel_ibs_cbs": "verificar"
+            },
+            "servico_autonomo": {
+              "valor_centavos": 2560000,
+              "creditavel_ibs_cbs": "verificar"
+            }
+          },
+          "documentos_por_tipo": {
+            "Fatura_energia": {
+              "qtd": 8,
+              "valor_centavos": 3015105
+            },
+            "Fatura_telecom": {
+              "qtd": 8,
+              "valor_centavos": 441614
+            },
+            "NFSe_outros": {
+              "qtd": 8,
+              "valor_centavos": 1480000
+            }
+          },
+          "recibos_aluguel_centavos": 0
+        }
+      }
+    }
+  },
+  "transferencias_matriz_filial": {
+    "nfe_transferencia_cfop_5152_6152": {
+      "status": "não localizado",
+      "qtd": 0,
+      "documentos": []
+    },
+    "fretes_filial_matriz_cte": {
+      "qtd": 29,
+      "valor_total_centavos": 12415529,
+      "qtd_2026": 11,
+      "valor_2026_centavos": 4844355
+    },
+    "transferencias_financeiras_entre_contas": {
+      "qtd_movimentos": 50,
+      "valor_enviado_matriz_centavos": 39197449,
+      "valor_recebido_filial_centavos": 39197449,
+      "valor_enviado_matriz_2026_centavos": 13007970,
+      "qtd_lancamentos_historicos": 24
+    }
+  },
+  "estoque": {
+    "rota_sul": {
+      "status": "localizado",
+      "estoque_movimento": {
+        "abertura_qtd_itens": 10,
+        "abertura_qtd_unidades": 6396,
+        "abertura_valor_centavos": 20500000,
+        "entradas_importacao_qtd_movs": 173,
+        "entradas_importacao_qtd_unidades": 87345,
+        "ultimo_saldo_data": "2026-08-28",
+        "ultimo_saldo_qtd_unidades": 61015,
+        "ultimo_saldo_valor_centavos": null
+      },
+      "ficha_abertura_acervo": {
+        "qtd_itens": 10,
+        "qtd_unidades": 6396,
+        "valor_total_centavos": 20500000,
+        "coerencia_saldo_final_qtd_unidades": 61015,
+        "coerencia_saldo_final_valor_centavos": 299232919,
+        "itens": [
+          {
+            "produto_codigo": "PN-9018",
+            "descricao": "Pneu moto 90/90-18 TL",
+            "quantidade_inicial": 1380,
+            "valor_total_centavos": 8498040
+          },
+          {
+            "produto_codigo": "PN-14017",
+            "descricao": "Pneu moto 140/70-17 TL",
+            "quantidade_inicial": 60,
+            "valor_total_centavos": 766620
+          },
+          {
+            "produto_codigo": "PN-11017",
+            "descricao": "Pneu moto 110/90-17 TL",
+            "quantidade_inicial": 230,
+            "valor_total_centavos": 2153950
+          },
+          {
+            "produto_codigo": "CA-18",
+            "descricao": "Câmara de ar moto aro 18",
+            "quantidade_inicial": 1729,
+            "valor_total_centavos": 2335879
+          },
+          {
+            "produto_codigo": "CA-17",
+            "descricao": "Câmara de ar moto aro 17",
+            "quantidade_inicial": 350,
+            "valor_total_centavos": 520800
+          },
+          {
+            "produto_codigo": "CT-520",
+            "descricao": "Corrente de transmissão 520H 120L",
+            "quantidade_inicial": 1440,
+            "valor_total_centavos": 4953600
+          },
+          {
+            "produto_codigo": "PF-01",
+            "descricao": "Jogo de pastilhas de freio p/ moto",
+            "quantidade_inicial": 330,
+            "valor_total_centavos": 562980
+          },
+          {
+            "produto_codigo": "CB-AC",
+            "descricao": "Cabo de acelerador p/ moto",
+            "quantidade_inicial": 427,
+            "valor_total_centavos": 449631
+          },
+          {
+            "produto_codigo": "KR-01",
+            "descricao": "Kit remendo a frio p/ câmara de ar",
+            "quantidade_inicial": 200,
+            "valor_total_centavos": 136000
+          },
+          {
+            "produto_codigo": "FL-17",
+            "descricao": "Protetor de câmara (fita de aro)",
+            "quantidade_inicial": 250,
+            "valor_total_centavos": 122500
+          }
+        ]
+      },
+      "saldo_contabil_estoques": {
+        "abertura_2024_12_centavos": 20500000,
+        "fechamento_2025_12_centavos": 155030788,
+        "ultimo_2026_08_centavos": 265749910
+      }
+    },
+    "meia_ponte": {
+      "status": "não localizado",
+      "estoque_movimento_qtd": 0,
+      "ficha_abertura_qtd": 0
+    }
+  },
+  "premissas_apuradas": {
+    "fonte": "Apuração automática (2026-01..2026-08, 8 meses) sobre base D4",
+    "provisorio_ate": "PB-T04-1",
+    "rota_sul": {
+      "receita_bruta": 23421184,
+      "vendas_b2b": 17769931,
+      "vendas_b2c": 5651253,
+      "pct_interestadual": "0",
+      "importados": 19769770,
+      "compras_nacionais": 0,
+      "servicos_logisticos_aduaneiros": 1648238,
+      "fretes_sobre_vendas": 0,
+      "outras_creditaveis": 1413427,
+      "total_creditaveis": 22831436
+    },
+    "meia_ponte": {
+      "receita_bruta": 39711163,
+      "vendas_b2b": 39635344,
+      "vendas_b2c": 75819,
+      "pct_interestadual": "62.23361280607164285873583311",
+      "importados": 13744507,
+      "compras_nacionais": 523600,
+      "servicos_logisticos_aduaneiros": 2696698,
+      "fretes_sobre_vendas": 1060139,
+      "outras_creditaveis": 2112090,
+      "total_creditaveis": 20137035
+    }
+  },
+  "comparacao_premissas": {
+    "rota_sul": [
+      {
+        "campo": "receita_bruta",
+        "enunciado": 23421184,
+        "apurado": 23421184,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "vendas_b2b",
+        "enunciado": 17769931,
+        "apurado": 17769931,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "vendas_b2c",
+        "enunciado": 5651253,
+        "apurado": 5651253,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "importados",
+        "enunciado": 19769770,
+        "apurado": 19769770,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "compras_nacionais",
+        "enunciado": 0,
+        "apurado": 0,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "servicos_logisticos_aduaneiros",
+        "enunciado": 1648238,
+        "apurado": 1648238,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "fretes_sobre_vendas",
+        "enunciado": 0,
+        "apurado": 0,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "outras_creditaveis",
+        "enunciado": 1413427,
+        "apurado": 1413427,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "total_creditaveis",
+        "enunciado": 22831436,
+        "apurado": 22831436,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "pct_interestadual",
+        "enunciado": "0.00",
+        "apurado": "0",
+        "diferenca": "0.00",
+        "diferenca_pct": "0"
+      }
+    ],
+    "meia_ponte": [
+      {
+        "campo": "receita_bruta",
+        "enunciado": 39711163,
+        "apurado": 39711163,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "vendas_b2b",
+        "enunciado": 39635344,
+        "apurado": 39635344,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "vendas_b2c",
+        "enunciado": 75819,
+        "apurado": 75819,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "importados",
+        "enunciado": 13744507,
+        "apurado": 13744507,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "compras_nacionais",
+        "enunciado": 523600,
+        "apurado": 523600,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "servicos_logisticos_aduaneiros",
+        "enunciado": 2696698,
+        "apurado": 2696698,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "fretes_sobre_vendas",
+        "enunciado": 1060139,
+        "apurado": 1060139,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "outras_creditaveis",
+        "enunciado": 2112090,
+        "apurado": 2112090,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "total_creditaveis",
+        "enunciado": 20137035,
+        "apurado": 20137035,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "pct_interestadual",
+        "enunciado": "62.23",
+        "apurado": "62.23361280607164285873583311",
+        "diferenca": "0.00361280607164285873583311",
+        "diferenca_pct": "0.005805569776061158180673485457"
+      }
+    ],
+    "conjunto": [
+      {
+        "campo": "receita_bruta",
+        "enunciado": 63132347,
+        "apurado": 63132347,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "vendas_b2b",
+        "enunciado": 57405275,
+        "apurado": 57405275,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "vendas_b2c",
+        "enunciado": 5727072,
+        "apurado": 5727072,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "importados",
+        "enunciado": 33514277,
+        "apurado": 33514277,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "compras_nacionais",
+        "enunciado": 523600,
+        "apurado": 523600,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "servicos_logisticos_aduaneiros",
+        "enunciado": 4344936,
+        "apurado": 4344936,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "fretes_sobre_vendas",
+        "enunciado": 1060139,
+        "apurado": 1060139,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "outras_creditaveis",
+        "enunciado": 3525517,
+        "apurado": 3525517,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "total_creditaveis",
+        "enunciado": 42968471,
+        "apurado": 42968471,
+        "diferenca": 0,
+        "diferenca_pct": "0"
+      },
+      {
+        "campo": "pct_interestadual",
+        "enunciado": "39.14357363413085212878273003",
+        "apurado": "39.14584614161102547385169512",
+        "diferenca": "0.00227250748017334506896509",
+        "diferenca_pct": "0.005805569776061158180673502484"
+      }
+    ]
+  },
+  "divergencias": [
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-01",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 17666521,
+      "valor_b": 16438828,
+      "diferenca": 1227693,
+      "evidencia": "Diferença mensal em 2025-01 entre receita contábil (17666521) e ingressos de vendas/clientes no extrato (16438828)."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-02",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 15760286,
+      "valor_b": 15710991,
+      "diferenca": 49295,
+      "evidencia": "Diferença mensal em 2025-02 entre receita contábil (15760286) e ingressos de vendas/clientes no extrato (15710991)."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-03",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 14857377,
+      "valor_b": 15561519,
+      "diferenca": -704142,
+      "evidencia": "Diferença mensal em 2025-03 entre receita contábil (14857377) e ingressos de vendas/clientes no extrato (15561519)."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-04",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 14418498,
+      "valor_b": 15602848,
+      "diferenca": -1184350,
+      "evidencia": "Diferença mensal em 2025-04 entre receita contábil (14418498) e ingressos de vendas/clientes no extrato (15602848)."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-05",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 17452769,
+      "valor_b": 16173838,
+      "diferenca": 1278931,
+      "evidencia": "Diferença mensal em 2025-05 entre receita contábil (17452769) e ingressos de vendas/clientes no extrato (16173838)."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-06",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 15892043,
+      "valor_b": 15656527,
+      "diferenca": 235516,
+      "evidencia": "Diferença mensal em 2025-06 entre receita contábil (15892043) e ingressos de vendas/clientes no extrato (15656527)."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-07",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 20168856,
+      "valor_b": 20384167,
+      "diferenca": -215311,
+      "evidencia": "Diferença mensal em 2025-07 entre receita contábil (20168856) e ingressos de vendas/clientes no extrato (20384167)."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-08",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 14764906,
+      "valor_b": 39713081,
+      "diferenca": -24948175,
+      "evidencia": "Diferença mensal em 2025-08 entre receita contábil (14764906) e ingressos de vendas/clientes no extrato (39713081)."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-09",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 19075145,
+      "valor_b": 15984560,
+      "diferenca": 3090585,
+      "evidencia": "Diferença mensal em 2025-09 entre receita contábil (19075145) e ingressos de vendas/clientes no extrato (15984560)."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-10",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 14609381,
+      "valor_b": 29462098,
+      "diferenca": -14852717,
+      "evidencia": "Diferença mensal em 2025-10 entre receita contábil (14609381) e ingressos de vendas/clientes no extrato (29462098)."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-11",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 14261565,
+      "valor_b": 25734661,
+      "diferenca": -11473096,
+      "evidencia": "Diferença mensal em 2025-11 entre receita contábil (14261565) e ingressos de vendas/clientes no extrato (25734661)."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2025-12",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 13701422,
+      "valor_b": 131165047,
+      "diferenca": -117463625,
+      "evidencia": "Diferença mensal em 2025-12 entre receita contábil (13701422) e ingressos de vendas/clientes no extrato (131165047)."
+    },
+    {
+      "codigo": "meia_ponte_pgdas_vs_nfe",
+      "empresa": "meia_ponte",
+      "periodo": "2025-12",
+      "fonte_a": "erp.apuracao (PGDAS-D)",
+      "fonte_b": "erp.documento_fiscal (NFe saída)",
+      "valor_a": 7200000,
+      "valor_b": 0,
+      "diferenca": 7200000,
+      "evidencia": "Receita declarada no PGDAS-D (DAS415080) em 2025-12 diverge da soma das NF-e emitidas."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2026-01",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 25268306,
+      "valor_b": 23832901,
+      "diferenca": 1435405,
+      "evidencia": "Diferença mensal em 2026-01 entre receita contábil (25268306) e ingressos de vendas/clientes no extrato (23832901)."
+    },
+    {
+      "codigo": "meia_ponte_pgdas_vs_nfe",
+      "empresa": "meia_ponte",
+      "periodo": "2026-01",
+      "fonte_a": "erp.apuracao (PGDAS-D)",
+      "fonte_b": "erp.documento_fiscal (NFe saída)",
+      "valor_a": 24793500,
+      "valor_b": 33930595,
+      "diferenca": -9137095,
+      "evidencia": "Receita declarada no PGDAS-D (DAS864351) em 2026-01 diverge da soma das NF-e emitidas."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2026-02",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 22832749,
+      "valor_b": 23758567,
+      "diferenca": -925818,
+      "evidencia": "Diferença mensal em 2026-02 entre receita contábil (22832749) e ingressos de vendas/clientes no extrato (23758567)."
+    },
+    {
+      "codigo": "meia_ponte_pgdas_vs_nfe",
+      "empresa": "meia_ponte",
+      "periodo": "2026-02",
+      "fonte_a": "erp.apuracao (PGDAS-D)",
+      "fonte_b": "erp.documento_fiscal (NFe saída)",
+      "valor_a": 26258400,
+      "valor_b": 34551903,
+      "diferenca": -8293503,
+      "evidencia": "Receita declarada no PGDAS-D (DAS246447) em 2026-02 diverge da soma das NF-e emitidas."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2026-03",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 25424070,
+      "valor_b": 23841859,
+      "diferenca": 1582211,
+      "evidencia": "Diferença mensal em 2026-03 entre receita contábil (25424070) e ingressos de vendas/clientes no extrato (23841859)."
+    },
+    {
+      "codigo": "meia_ponte_pgdas_vs_nfe",
+      "empresa": "meia_ponte",
+      "periodo": "2026-03",
+      "fonte_a": "erp.apuracao (PGDAS-D)",
+      "fonte_b": "erp.documento_fiscal (NFe saída)",
+      "valor_a": 28759000,
+      "valor_b": 37878485,
+      "diferenca": -9119485,
+      "evidencia": "Receita declarada no PGDAS-D (DAS620026) em 2026-03 diverge da soma das NF-e emitidas."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2026-04",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 23549239,
+      "valor_b": 23517113,
+      "diferenca": 32126,
+      "evidencia": "Diferença mensal em 2026-04 entre receita contábil (23549239) e ingressos de vendas/clientes no extrato (23517113)."
+    },
+    {
+      "codigo": "meia_ponte_pgdas_vs_nfe",
+      "empresa": "meia_ponte",
+      "periodo": "2026-04",
+      "fonte_a": "erp.apuracao (PGDAS-D)",
+      "fonte_b": "erp.documento_fiscal (NFe saída)",
+      "valor_a": 29690400,
+      "valor_b": 40286468,
+      "diferenca": -10596068,
+      "evidencia": "Receita declarada no PGDAS-D (DAS414746) em 2026-04 diverge da soma das NF-e emitidas."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2026-05",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 22473328,
+      "valor_b": 23848849,
+      "diferenca": -1375521,
+      "evidencia": "Diferença mensal em 2026-05 entre receita contábil (22473328) e ingressos de vendas/clientes no extrato (23848849)."
+    },
+    {
+      "codigo": "meia_ponte_pgdas_vs_nfe",
+      "empresa": "meia_ponte",
+      "periodo": "2026-05",
+      "fonte_a": "erp.apuracao (PGDAS-D)",
+      "fonte_b": "erp.documento_fiscal (NFe saída)",
+      "valor_a": 31652800,
+      "valor_b": 41035521,
+      "diferenca": -9382721,
+      "evidencia": "Receita declarada no PGDAS-D (DAS259699) em 2026-05 diverge da soma das NF-e emitidas."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2026-06",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 24340855,
+      "valor_b": 23647681,
+      "diferenca": 693174,
+      "evidencia": "Diferença mensal em 2026-06 entre receita contábil (24340855) e ingressos de vendas/clientes no extrato (23647681)."
+    },
+    {
+      "codigo": "meia_ponte_pgdas_vs_nfe",
+      "empresa": "meia_ponte",
+      "periodo": "2026-06",
+      "fonte_a": "erp.apuracao (PGDAS-D)",
+      "fonte_b": "erp.documento_fiscal (NFe saída)",
+      "valor_a": 32680550,
+      "valor_b": 43209535,
+      "diferenca": -10528985,
+      "evidencia": "Receita declarada no PGDAS-D (DAS136043) em 2026-06 diverge da soma das NF-e emitidas."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2026-07",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 22642524,
+      "valor_b": 24037655,
+      "diferenca": -1395131,
+      "evidencia": "Diferença mensal em 2026-07 entre receita contábil (22642524) e ingressos de vendas/clientes no extrato (24037655)."
+    },
+    {
+      "codigo": "meia_ponte_pgdas_vs_nfe",
+      "empresa": "meia_ponte",
+      "periodo": "2026-07",
+      "fonte_a": "erp.apuracao (PGDAS-D)",
+      "fonte_b": "erp.documento_fiscal (NFe saída)",
+      "valor_a": 32181150,
+      "valor_b": 43748563,
+      "diferenca": -11567413,
+      "evidencia": "Receita declarada no PGDAS-D (DAS906627) em 2026-07 diverge da soma das NF-e emitidas."
+    },
+    {
+      "codigo": "rota_sul_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2026-08",
+      "fonte_a": "Contabilidade (contas de receita)",
+      "fonte_b": "Extrato bancário classificado (vendas + recebimentos)",
+      "valor_a": 18631049,
+      "valor_b": 41726828,
+      "diferenca": -23095779,
+      "evidencia": "Diferença mensal em 2026-08 entre receita contábil (18631049) e ingressos de vendas/clientes no extrato (41726828)."
+    },
+    {
+      "codigo": "meia_ponte_pgdas_ausente",
+      "empresa": "meia_ponte",
+      "periodo": "2026-08",
+      "fonte_a": "erp.apuracao (PGDAS-D)",
+      "fonte_b": "erp.documento_fiscal (NFe saída)",
+      "valor_a": 0,
+      "valor_b": 43048235,
+      "diferenca": -43048235,
+      "evidencia": "Não há PGDAS-D na base para 2026-08, mas constam 22 NF-e emitidas."
+    },
+    {
+      "codigo": "meia_ponte_extrato_vs_nfe",
+      "empresa": "meia_ponte",
+      "periodo": "2026-01..2026-08",
+      "fonte_a": "Extrato bancário (recebimento_cliente)",
+      "fonte_b": "erp.documento_fiscal (NFe saída)",
+      "valor_a": 301185549,
+      "valor_b": 317689305,
+      "diferenca": -16503756,
+      "evidencia": "Diferença entre recebimentos de clientes no extrato (caixa) e NF-e emitidas (competência) em jan–ago/2026."
+    },
+    {
+      "codigo": "carta_rota_sul_12m",
+      "empresa": "rota_sul",
+      "periodo": "2025-09..2026-08",
+      "fonte_a": "Carta dos sócios ao contador (14/09/2026), seção 3",
+      "fonte_b": "Contabilidade (contas de receita 12m)",
+      "valor_a": 240000000,
+      "valor_b": 246809633,
+      "diferenca": -6809633,
+      "evidencia": "Carta cita ~R$ 2,4 milhões nos últimos 12 meses para a Rota Sul; contabilidade apura valor distinto."
+    },
+    {
+      "codigo": "carta_meia_ponte_mensal",
+      "empresa": "meia_ponte",
+      "periodo": "2026-01..2026-08",
+      "fonte_a": "Carta dos sócios ao contador (14/09/2026), seção 2",
+      "fonte_b": "erp.documento_fiscal (NFe saída mensal 2026)",
+      "valor_a": 33000000,
+      "valor_b": 39711163,
+      "diferenca": -6711163,
+      "evidencia": "Carta cita R$ 250 mil a R$ 330 mil/mês, mas NF-e da Meia Ponte superam R$ 330 mil em 8 mês(es): 2026-01, 2026-02, 2026-03, 2026-04, 2026-05, 2026-06, 2026-07, 2026-08."
+    },
+    {
+      "codigo": "rota_sul_nfe_sem_uf_destino",
+      "empresa": "rota_sul",
+      "periodo": "2025-01..2026-08",
+      "fonte_a": "erp.documento_fiscal.uf_destino",
+      "fonte_b": "erp.documento_fiscal_item.cfop",
+      "valor_a": 168,
+      "valor_b": 168,
+      "diferenca": 0,
+      "evidencia": "168 NF-e da Rota Sul não têm uf_destino preenchido; CFOP dos itens indica 168 internas (5xxx) e 0 interestaduais (6xxx)."
+    },
+    {
+      "codigo": "rota_sul_b2c_contab_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2026-01..2026-08",
+      "fonte_a": "Extrato matriz (venda_numerario + venda_cartao)",
+      "fonte_b": "Contabilidade (4.1.01.002 Receita varejo)",
+      "valor_a": 45210025,
+      "valor_b": 43002676,
+      "diferenca": 2207349,
+      "evidencia": "Diferença entre B2C pelo critério (i) do extrato (caixa) e receita de varejo contábil (competência) em jan–ago/2026."
+    },
+    {
+      "codigo": "nfe_compra_vs_extrato",
+      "empresa": "rota_sul",
+      "periodo": "2026-01..2026-08",
+      "fonte_a": "erp.documento_fiscal (NFe_compra 2026)",
+      "fonte_b": "Extrato bancário (compra_mercadoria 2026)",
+      "valor_a": 346084,
+      "valor_b": 0,
+      "diferenca": 346084,
+      "evidencia": "Diferença entre total de NFe_compra e categoria compra_mercadoria no extrato (rota_sul); parte refere-se a material de consumo/escritório (346084 centavos)."
+    },
+    {
+      "codigo": "nfe_importacao_vs_cambio",
+      "empresa": "meia_ponte",
+      "periodo": "2026-01..2026-08",
+      "fonte_a": "erp.documento_fiscal (NFe_entrada_importacao)",
+      "fonte_b": "erp.cambio (valor_total_brl_centavos 2026)",
+      "valor_a": 195446361,
+      "valor_b": 109956057,
+      "diferenca": 85490304,
+      "evidencia": "Valor total das NF-e de entrada de importação inclui tributos aduaneiros/despesas de nacionalização além do câmbio (meia_ponte)."
+    },
+    {
+      "codigo": "estoque_ficha_vs_contabil",
+      "empresa": "rota_sul",
+      "periodo": "2026-08",
+      "fonte_a": "acervo.ext_estoque_linha (Coerência 2025-2026)",
+      "fonte_b": "erp.saldo (1.1.05.001 Estoques de mercadorias)",
+      "valor_a": 299232919,
+      "valor_b": 265749910,
+      "diferenca": 33483009,
+      "evidencia": "Valor do saldo final de estoque em 31/08/2026 na planilha de coerência difere do saldo contábil de Estoques de mercadorias."
+    }
+  ]
+}

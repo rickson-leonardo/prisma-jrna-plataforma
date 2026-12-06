@@ -1,0 +1,528 @@
+{
+  "enunciado": {
+    "fonte": "Atividade D4 Doc 1, seção 4 (média mensal jan–ago/2026)",
+    "parametros": {
+      "aliquota_regular": "0.10",
+      "percentual_das": "0.035",
+      "nota": "premissa didática; não é alíquota oficial"
+    },
+    "rota_sul": {
+      "premissas": {
+        "receita_bruta": 23421184,
+        "vendas_b2b": 17769931,
+        "vendas_b2c": 5651253,
+        "importados": 19769770,
+        "compras_nacionais": 0,
+        "servicos_logisticos_aduaneiros": 1648238,
+        "fretes_sobre_vendas": 0,
+        "outras_creditaveis": 1413427,
+        "total_creditaveis": 22831436,
+        "pct_interestadual": "0.00"
+      },
+      "mensal": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 819741,
+          "credito_clientes_b2b": 621948,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 2342118,
+          "credito_aquisicoes": 2283144,
+          "liquido": 58974,
+          "credito_clientes_b2b": 1776993
+        },
+        "comparacao": {
+          "diferenca_recolhimento": -760767,
+          "ganho_credito_clientes": 1155045,
+          "participacao_b2b": "0.7587118994496606149373148685"
+        }
+      },
+      "anual": {
+        "rotulo": "projeção anual = média mensal × 12",
+        "modelo_a": {
+          "ibs_cbs_no_das": 9836892,
+          "credito_clientes_b2b": 7463376,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 28105416,
+          "credito_aquisicoes": 27397728,
+          "liquido": 707688,
+          "credito_clientes_b2b": 21323916
+        },
+        "comparacao": {
+          "diferenca_recolhimento": -9129204,
+          "ganho_credito_clientes": 13860540,
+          "participacao_b2b": "0.7587118994496606149373148685"
+        }
+      }
+    },
+    "meia_ponte": {
+      "premissas": {
+        "receita_bruta": 39711163,
+        "vendas_b2b": 39635344,
+        "vendas_b2c": 75819,
+        "importados": 13744507,
+        "compras_nacionais": 523600,
+        "servicos_logisticos_aduaneiros": 2696698,
+        "fretes_sobre_vendas": 1060139,
+        "outras_creditaveis": 2112090,
+        "total_creditaveis": 20137035,
+        "pct_interestadual": "62.23"
+      },
+      "mensal": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 1389891,
+          "credito_clientes_b2b": 1387237,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 3971116,
+          "credito_aquisicoes": 2013704,
+          "liquido": 1957412,
+          "credito_clientes_b2b": 3963534
+        },
+        "comparacao": {
+          "diferenca_recolhimento": 567521,
+          "ganho_credito_clientes": 2576297,
+          "participacao_b2b": "0.9980907383649277660289123237"
+        }
+      },
+      "anual": {
+        "rotulo": "projeção anual = média mensal × 12",
+        "modelo_a": {
+          "ibs_cbs_no_das": 16678692,
+          "credito_clientes_b2b": 16646844,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 47653392,
+          "credito_aquisicoes": 24164448,
+          "liquido": 23488944,
+          "credito_clientes_b2b": 47562408
+        },
+        "comparacao": {
+          "diferenca_recolhimento": 6810252,
+          "ganho_credito_clientes": 30915564,
+          "participacao_b2b": "0.9980907383649277660289123237"
+        }
+      }
+    },
+    "conjunto": {
+      "premissas": {
+        "receita_bruta": 63132347,
+        "vendas_b2b": 57405275,
+        "vendas_b2c": 5727072,
+        "importados": 33514277,
+        "compras_nacionais": 523600,
+        "servicos_logisticos_aduaneiros": 4344936,
+        "fretes_sobre_vendas": 1060139,
+        "outras_creditaveis": 3525517,
+        "total_creditaveis": 42968471
+      },
+      "mensal": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 2209632,
+          "credito_clientes_b2b": 2009185,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 6313234,
+          "credito_aquisicoes": 4296848,
+          "liquido": 2016386,
+          "credito_clientes_b2b": 5740527
+        },
+        "comparacao": {
+          "diferenca_recolhimento": -193246,
+          "ganho_credito_clientes": 3731342,
+          "participacao_b2b": "0.9092846651178673905470360543"
+        }
+      },
+      "anual": {
+        "rotulo": "projeção anual = média mensal × 12",
+        "modelo_a": {
+          "ibs_cbs_no_das": 26515584,
+          "credito_clientes_b2b": 24110220,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 75758808,
+          "credito_aquisicoes": 51562176,
+          "liquido": 24196632,
+          "credito_clientes_b2b": 68886324
+        },
+        "comparacao": {
+          "diferenca_recolhimento": -2318952,
+          "ganho_credito_clientes": 44776104,
+          "participacao_b2b": "0.9092846651178673905470360543"
+        }
+      }
+    },
+    "alertas": [
+      {
+        "empresa": "rota_sul",
+        "codigo": "soma_total_creditaveis",
+        "campo": "total_creditaveis",
+        "total_informado": 22831436,
+        "soma_componentes": 22831435,
+        "diferenca": 1,
+        "mensagem": "rota_sul: total_creditaveis (22831436) diverge da soma dos componentes (22831435); diferença de 1 centavo(s). Valor informado mantido sem ajuste."
+      },
+      {
+        "empresa": "meia_ponte",
+        "codigo": "soma_total_creditaveis",
+        "campo": "total_creditaveis",
+        "total_informado": 20137035,
+        "soma_componentes": 20137034,
+        "diferenca": 1,
+        "mensagem": "meia_ponte: total_creditaveis (20137035) diverge da soma dos componentes (20137034); diferença de 1 centavo(s). Valor informado mantido sem ajuste."
+      }
+    ]
+  },
+  "apurado": {
+    "fonte": "Apuração automática (2026-01..2026-08, 8 meses) sobre base D4",
+    "parametros": {
+      "aliquota_regular": "0.10",
+      "percentual_das": "0.035",
+      "nota": "premissa didática; não é alíquota oficial"
+    },
+    "rota_sul": {
+      "premissas": {
+        "receita_bruta": 23421184,
+        "vendas_b2b": 17769931,
+        "vendas_b2c": 5651253,
+        "importados": 19769770,
+        "compras_nacionais": 0,
+        "servicos_logisticos_aduaneiros": 1648238,
+        "fretes_sobre_vendas": 0,
+        "outras_creditaveis": 1413427,
+        "total_creditaveis": 22831436,
+        "pct_interestadual": "0"
+      },
+      "mensal": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 819741,
+          "credito_clientes_b2b": 621948,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 2342118,
+          "credito_aquisicoes": 2283144,
+          "liquido": 58974,
+          "credito_clientes_b2b": 1776993
+        },
+        "comparacao": {
+          "diferenca_recolhimento": -760767,
+          "ganho_credito_clientes": 1155045,
+          "participacao_b2b": "0.7587118994496606149373148685"
+        }
+      },
+      "anual": {
+        "rotulo": "projeção anual = média mensal × 12",
+        "modelo_a": {
+          "ibs_cbs_no_das": 9836892,
+          "credito_clientes_b2b": 7463376,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 28105416,
+          "credito_aquisicoes": 27397728,
+          "liquido": 707688,
+          "credito_clientes_b2b": 21323916
+        },
+        "comparacao": {
+          "diferenca_recolhimento": -9129204,
+          "ganho_credito_clientes": 13860540,
+          "participacao_b2b": "0.7587118994496606149373148685"
+        }
+      }
+    },
+    "meia_ponte": {
+      "premissas": {
+        "receita_bruta": 39711163,
+        "vendas_b2b": 39635344,
+        "vendas_b2c": 75819,
+        "importados": 13744507,
+        "compras_nacionais": 523600,
+        "servicos_logisticos_aduaneiros": 2696698,
+        "fretes_sobre_vendas": 1060139,
+        "outras_creditaveis": 2112090,
+        "total_creditaveis": 20137035,
+        "pct_interestadual": "62.23361280607164285873583311"
+      },
+      "mensal": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 1389891,
+          "credito_clientes_b2b": 1387237,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 3971116,
+          "credito_aquisicoes": 2013704,
+          "liquido": 1957412,
+          "credito_clientes_b2b": 3963534
+        },
+        "comparacao": {
+          "diferenca_recolhimento": 567521,
+          "ganho_credito_clientes": 2576297,
+          "participacao_b2b": "0.9980907383649277660289123237"
+        }
+      },
+      "anual": {
+        "rotulo": "projeção anual = média mensal × 12",
+        "modelo_a": {
+          "ibs_cbs_no_das": 16678692,
+          "credito_clientes_b2b": 16646844,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 47653392,
+          "credito_aquisicoes": 24164448,
+          "liquido": 23488944,
+          "credito_clientes_b2b": 47562408
+        },
+        "comparacao": {
+          "diferenca_recolhimento": 6810252,
+          "ganho_credito_clientes": 30915564,
+          "participacao_b2b": "0.9980907383649277660289123237"
+        }
+      }
+    },
+    "conjunto": {
+      "premissas": {
+        "receita_bruta": 63132347,
+        "vendas_b2b": 57405275,
+        "vendas_b2c": 5727072,
+        "importados": 33514277,
+        "compras_nacionais": 523600,
+        "servicos_logisticos_aduaneiros": 4344936,
+        "fretes_sobre_vendas": 1060139,
+        "outras_creditaveis": 3525517,
+        "total_creditaveis": 42968471
+      },
+      "mensal": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 2209632,
+          "credito_clientes_b2b": 2009185,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 6313234,
+          "credito_aquisicoes": 4296848,
+          "liquido": 2016386,
+          "credito_clientes_b2b": 5740527
+        },
+        "comparacao": {
+          "diferenca_recolhimento": -193246,
+          "ganho_credito_clientes": 3731342,
+          "participacao_b2b": "0.9092846651178673905470360543"
+        }
+      },
+      "anual": {
+        "rotulo": "projeção anual = média mensal × 12",
+        "modelo_a": {
+          "ibs_cbs_no_das": 26515584,
+          "credito_clientes_b2b": 24110220,
+          "credito_proprio": 0,
+          "observacao": "no Simples integral a empresa não apropria crédito"
+        },
+        "modelo_b": {
+          "debito": 75758808,
+          "credito_aquisicoes": 51562176,
+          "liquido": 24196632,
+          "credito_clientes_b2b": 68886324
+        },
+        "comparacao": {
+          "diferenca_recolhimento": -2318952,
+          "ganho_credito_clientes": 44776104,
+          "participacao_b2b": "0.9092846651178673905470360543"
+        }
+      }
+    },
+    "alertas": [
+      {
+        "empresa": "rota_sul",
+        "codigo": "soma_total_creditaveis",
+        "campo": "total_creditaveis",
+        "total_informado": 22831436,
+        "soma_componentes": 22831435,
+        "diferenca": 1,
+        "mensagem": "rota_sul: total_creditaveis (22831436) diverge da soma dos componentes (22831435); diferença de 1 centavo(s). Valor informado mantido sem ajuste."
+      },
+      {
+        "empresa": "meia_ponte",
+        "codigo": "soma_total_creditaveis",
+        "campo": "total_creditaveis",
+        "total_informado": 20137035,
+        "soma_componentes": 20137034,
+        "diferenca": 1,
+        "mensagem": "meia_ponte: total_creditaveis (20137035) diverge da soma dos componentes (20137034); diferença de 1 centavo(s). Valor informado mantido sem ajuste."
+      }
+    ]
+  },
+  "diferencas": {
+    "rota_sul": {
+      "premissas": {
+        "receita_bruta": 0,
+        "vendas_b2b": 0,
+        "vendas_b2c": 0,
+        "importados": 0,
+        "compras_nacionais": 0,
+        "servicos_logisticos_aduaneiros": 0,
+        "fretes_sobre_vendas": 0,
+        "outras_creditaveis": 0,
+        "total_creditaveis": 0,
+        "pct_interestadual": "0.00"
+      },
+      "mensal": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 0,
+          "credito_clientes_b2b": 0,
+          "credito_proprio": 0
+        },
+        "modelo_b": {
+          "debito": 0,
+          "credito_aquisicoes": 0,
+          "liquido": 0,
+          "credito_clientes_b2b": 0
+        },
+        "comparacao": {
+          "diferenca_recolhimento": 0,
+          "ganho_credito_clientes": 0,
+          "participacao_b2b": "0E-28"
+        }
+      },
+      "anual": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 0,
+          "credito_clientes_b2b": 0,
+          "credito_proprio": 0
+        },
+        "modelo_b": {
+          "debito": 0,
+          "credito_aquisicoes": 0,
+          "liquido": 0,
+          "credito_clientes_b2b": 0
+        },
+        "comparacao": {
+          "diferenca_recolhimento": 0,
+          "ganho_credito_clientes": 0,
+          "participacao_b2b": "0E-28"
+        },
+        "rotulo": "projeção anual = média mensal × 12"
+      }
+    },
+    "meia_ponte": {
+      "premissas": {
+        "receita_bruta": 0,
+        "vendas_b2b": 0,
+        "vendas_b2c": 0,
+        "importados": 0,
+        "compras_nacionais": 0,
+        "servicos_logisticos_aduaneiros": 0,
+        "fretes_sobre_vendas": 0,
+        "outras_creditaveis": 0,
+        "total_creditaveis": 0,
+        "pct_interestadual": "0.00361280607164285873583311"
+      },
+      "mensal": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 0,
+          "credito_clientes_b2b": 0,
+          "credito_proprio": 0
+        },
+        "modelo_b": {
+          "debito": 0,
+          "credito_aquisicoes": 0,
+          "liquido": 0,
+          "credito_clientes_b2b": 0
+        },
+        "comparacao": {
+          "diferenca_recolhimento": 0,
+          "ganho_credito_clientes": 0,
+          "participacao_b2b": "0E-28"
+        }
+      },
+      "anual": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 0,
+          "credito_clientes_b2b": 0,
+          "credito_proprio": 0
+        },
+        "modelo_b": {
+          "debito": 0,
+          "credito_aquisicoes": 0,
+          "liquido": 0,
+          "credito_clientes_b2b": 0
+        },
+        "comparacao": {
+          "diferenca_recolhimento": 0,
+          "ganho_credito_clientes": 0,
+          "participacao_b2b": "0E-28"
+        },
+        "rotulo": "projeção anual = média mensal × 12"
+      }
+    },
+    "conjunto": {
+      "premissas": {
+        "receita_bruta": 0,
+        "vendas_b2b": 0,
+        "vendas_b2c": 0,
+        "importados": 0,
+        "compras_nacionais": 0,
+        "servicos_logisticos_aduaneiros": 0,
+        "fretes_sobre_vendas": 0,
+        "outras_creditaveis": 0,
+        "total_creditaveis": 0
+      },
+      "mensal": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 0,
+          "credito_clientes_b2b": 0,
+          "credito_proprio": 0
+        },
+        "modelo_b": {
+          "debito": 0,
+          "credito_aquisicoes": 0,
+          "liquido": 0,
+          "credito_clientes_b2b": 0
+        },
+        "comparacao": {
+          "diferenca_recolhimento": 0,
+          "ganho_credito_clientes": 0,
+          "participacao_b2b": "0E-28"
+        }
+      },
+      "anual": {
+        "modelo_a": {
+          "ibs_cbs_no_das": 0,
+          "credito_clientes_b2b": 0,
+          "credito_proprio": 0
+        },
+        "modelo_b": {
+          "debito": 0,
+          "credito_aquisicoes": 0,
+          "liquido": 0,
+          "credito_clientes_b2b": 0
+        },
+        "comparacao": {
+          "diferenca_recolhimento": 0,
+          "ganho_credito_clientes": 0,
+          "participacao_b2b": "0E-28"
+        },
+        "rotulo": "projeção anual = média mensal × 12"
+      }
+    }
+  }
+}
