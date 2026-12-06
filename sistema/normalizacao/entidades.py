@@ -340,7 +340,7 @@ def normalizar_cadastro_e_historia(conn: sqlite3.Connection) -> ContextoEntidade
         ("est:rota_sul_d2:matriz", "emp:rota_sul_d2", "matriz", "11.222.333/0001-81", "GO", "Goiânia", "Sede conforme D2", None, arq_d2_caso),
         ("est:rota_sul_d2:filial_itajai", "emp:rota_sul_d2", "filial", "11.222.333/0002-62", "SC", "Itajaí", "Filial Itajaí conforme D2 (NIRE 42900000012)", None, arq_d2_caso),
         ("est:rota_sul_d4:matriz", "emp:rota_sul_d4", "matriz", "12.345.678/0001-90", "SC", "Joinville", "Rua das Hortênsias, 1.250 – Distrito Industrial", "M", arq_carta_g),
-        ("est:rota_sul_d4:filial_itajai", "emp:rota_sul_d4", "filial", "12.345.678/0002-71", "SC", "Itajaí", "Filial Portuária Itajaí/SC", "F", arq_carta_g),
+        ("est:rota_sul_d4:filial_itajai", "emp:rota_sul_d4", "filial", "12.345.678/0002-77", "SC", "Itajaí", "Filial Portuária Itajaí/SC", "F", arq_carta_g),
         ("est:meia_ponte:matriz", "emp:meia_ponte", "unico", "41.234.567/0001-01", "GO", "Goiânia", "Av. Independência, 3.420 – Setor Leste Universitário", "G", arq_carta_g),
         ("est:horizonte:matriz", "emp:horizonte", "unico", "48.321.765/0001-20", "GO", "Goiânia", "Goiânia/GO", None, arq_d3_nfse),
     ]

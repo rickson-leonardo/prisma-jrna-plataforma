@@ -153,6 +153,7 @@ Uma conferência por script achou erros da importação antiga (feita com extra�
 - **E-05/E-06:** 40 recibos de aluguel e 8 de autônomo com o pagador no lugar do beneficiário.
 - **E-07:** CNPJ da filial no cadastro é 0002-71; os documentos dizem 0002-77 (`sistema/normalizacao/entidades.py`).
 - **E-08:** nomes de pessoa com CNPJ, endereço ou "(fictitious)".
+- **Correção na raiz (código):** `sistema/extracao/motor.py` passa a ler o prefixo "NF" como "G" (as 183 NF-e estão todas na pasta de Goiânia), e `entidades.py` usa o CNPJ 0002-77 (nenhum PDF do D3 ou do D4 tem 0002-71). As trocas de partes (E-02 a E-06) dependem do layout de cada modelo e ficam só no SQL 15: a plataforma é a fonte de verdade e não há reimportação prevista.
 - **Achados do validador (lote raiz):** desconto comercial gravado como item positivo nas NF-e; tributos informativos da fatura de energia gravados como itens; NFS-e sem valor e sem itens; invoice em USD no campo em centavos de R$; banco no lugar do exportador no câmbio.
 
 ### F7 — Fechamento (sistema pronto; roteiro de 02/2026 depois do SQL 15)

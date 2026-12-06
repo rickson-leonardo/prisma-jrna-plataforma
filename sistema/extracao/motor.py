@@ -53,6 +53,9 @@ def parse_nome_arquivo_d4(nome: str) -> tuple[str, str | None, str | None, str |
     if not m:
         raise ValueError(f"Nome de arquivo D4 fora do padrao esperado: {nome}")
     est_prefixo, data_ref, doc_ref, _, tail = m.groups()
+    # As 183 NF-e de venda "NFnnnn_" estao todas em Goiania_PDFs_individuais: sao da Meia Ponte (prefixo G).
+    if est_prefixo == "NF":
+        est_prefixo = "G"
     modelo = re.sub(r"-(?:\d[\d\-A-Za-z]*|202\d.*)$", "", tail)
     return modelo, est_prefixo, data_ref, doc_ref
 

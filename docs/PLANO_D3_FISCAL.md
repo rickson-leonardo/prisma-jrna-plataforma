@@ -47,7 +47,7 @@ Cada produto vira critérios em `auditoria.criterio_conformidade` (`dossie='D3'`
 | Documentos fiscais | 551 (NF-e, NFS-e, CT-e, faturas) com 2.331 itens e 1.668 tributos, todos do acervo do **D4** |
 | Importação | 4 DIs e 4 NF-e de entrada de importação (fev–ago/2026), **todas do estabelecimento 5 = Meia Ponte Pneus**; nenhuma da Rota Sul |
 | Apurações e guias | 8 PGDAS-D (Meia Ponte, 12/2025–07/2026) e 173 guias (DAS, DARE, GNRE, DARF IPI, AFRMM) |
-| Estabelecimentos | Rota Sul do D2 (empresa 1: Goiânia 11.222.333/0001-81 e Itajaí /0002-62) **e** "Rota Sul" do D4 (empresa 2: Joinville 12.345.678/0001-90 e Itajaí /0002-71). A divergência é do próprio caso (a NF-e 1.243 sai com o CNPJ de Joinville) e precisa ser tratada como achado, não "corrigida" no cadastro |
+| Estabelecimentos | Rota Sul do D2 (empresa 1: Goiânia 11.222.333/0001-81 e Itajaí /0002-62) **e** "Rota Sul" do D4 (empresa 2: Joinville 12.345.678/0001-90 e Itajaí /0002-77; o cadastro antigo dizia /0002-71, que não aparece em nenhum documento — erro E-07). A divergência é do próprio caso (a NF-e 1.243 sai com o CNPJ de Joinville) e precisa ser tratada como achado, não "corrigida" no cadastro |
 | Parâmetros legais | `erp.parametro_legal` aceita só categorias trabalhistas (`inss`, `irrf`, `fgts`…): **não há como cadastrar alíquota fiscal** hoje |
 | Código | Não há nada de D3: `DOSSIES_VALIDOS = ("D1", "D2")`, sem telas fiscais, sem motor fiscal e sem emissor do D3. Reaproveitáveis: `bpmn.py` (fluxo do D1), `emissor_dossie2.py` + `d2_doc.html`, `planilha_dossie2.py`, a tela de sustentação (premissas, régua, IA) e o padrão de quarentena |
 

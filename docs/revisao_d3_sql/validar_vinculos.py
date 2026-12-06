@@ -16,7 +16,8 @@ EST = {
     "11.222.333/0001-81": "rota_sul_d2:matriz",
     "11.222.333/0002-62": "rota_sul_d2:filial_itajai",
     "12.345.678/0001-90": "rota_sul_d4:matriz",
-    "12.345.678/0002-71": "rota_sul_d4:filial_itajai",
+    "12.345.678/0002-71": "rota_sul_d4:filial_itajai",  # cadastro antigo (E-07)
+    "12.345.678/0002-77": "rota_sul_d4:filial_itajai",
     "41.234.567/0001-01": "meia_ponte:matriz",
     "48.321.765/0001-20": "horizonte:matriz",
     "48.123.456/0001-90": "prisma_jrna:matriz",
