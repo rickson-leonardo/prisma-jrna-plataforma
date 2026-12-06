@@ -220,4 +220,20 @@ Uma conferência por script achou erros da importação antiga (feita com extra�
 
 ### Régua P1–P10
 
-_A avaliar depois do SQL 15 e do roteiro da F7._
+Autoavaliação dos 19 critérios (`19_regua_p1_p10.sql`), na escala 0–4 do D2. Não há devolutiva do D3: é a nota do grupo sobre os documentos emitidos.
+
+| Produto | Critérios | Nota | Lacuna |
+|---|---|---|---|
+| P1 Fluxo | F-01, F-02 | 4, 4 | — |
+| P2 Obrigações | F-03, F-04 | 4, 4 | DIFAL ainda pendente na F2 (mérito no STF) |
+| P3 Parametrização | F-05, F-06 | 4, 4 | — |
+| P4 Produto e TI | F-07, F-08 | 4, 4 | — |
+| P5 NF-e de entrada | F-09 | 4 | — |
+| P6 Importação | F-10, F-11 | 4, 4 | — |
+| P7 Vendas | F-12, F-13 | 3, 3 | PIS/Cofins monofásico é dúvida aberta; o motor não o tira do DAS |
+| P8 Fechamento | F-14, F-15 | 3, 4 | conciliação com o banco fica para o D4 |
+| P9 NFS-e | F-16, F-17 | 4, 4 | — |
+| P10 Sustentação | F-18, F-19 | 4, 4 | — |
+
+- Status `pendente_revisao`: a RT homologa na tela de sustentação.
+- Para virar 4 em P7: fechar a Dúvida 2 (monofásico) e levar a segregação ao motor. Em P8: conciliar o extrato no D4.
