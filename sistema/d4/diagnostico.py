@@ -220,22 +220,14 @@ def _montar_lacunas(
         emp for emp in EMPRESAS_D4 if totais[emp]["nfe_saida"] == 0
     ]
 
-    contas_por_emp = {emp: 0 for emp in EMPRESAS_D4}
-    for row in base.get("conta_contabil", ()):
-        emp = row.get("empresa_id")
-        if emp in contas_por_emp:
-            contas_por_emp[emp] += 1
-    saldos_por_emp = {emp: 0 for emp in EMPRESAS_D4}
-    for row in base.get("saldo", ()):
-        emp = row.get("empresa_id")
-        if emp in saldos_por_emp:
-            saldos_por_emp[emp] += 1
+    emps_com_conta = {row.get("empresa_id") for row in base.get("conta_contabil", ())}
+    emps_com_saldo = {row.get("empresa_id") for row in base.get("saldo", ())}
     empresas_sem_contabilidade = [
         emp
         for emp in EMPRESAS_D4
         if totais[emp]["lancamentos"] == 0
-        and contas_por_emp[emp] == 0
-        and saldos_por_emp[emp] == 0
+        and emp not in emps_com_conta
+        and emp not in emps_com_saldo
     ]
 
     contas_com_saldo_inicial = {

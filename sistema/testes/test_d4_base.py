@@ -33,6 +33,9 @@ CHAVES_ERP_ESPERADAS = {
     "fechamento_caixa",
     "contrato_credito",
     "parcela",
+    "d4_classificacao_bancaria",
+    "d4_premissas_apuradas",
+    "d4_evidencia_documental",
     "vw_d4_faturamento_grupo_economico",
 }
 
@@ -48,8 +51,13 @@ CHAVES_ACERVO_ESPERADAS = {
 
 
 class _FakeCursor:
-    def __init__(self, respostas: dict[str, list[dict]]):
+    def __init__(self, respostas: dict[str, list[dict]], opcionais_presentes: tuple[str, ...] | None = None):
         self._respostas = respostas
+        self._opcionais_presentes = (
+            tuple(base.TABELAS_OPCIONAIS_D4)
+            if opcionais_presentes is None
+            else opcionais_presentes
+        )
         self.comandos: list[str] = []
         self._atual: list[dict] = []
 
@@ -61,6 +69,9 @@ class _FakeCursor:
 
     def execute(self, sql: str):
         self.comandos.append(sql)
+        if sql == base._SQL_EXISTENCIA_OPCIONAIS:
+            self._atual = [{"table_name": n} for n in self._opcionais_presentes]
+            return
         chave_por_sql = {q: c for c, q in base.TABELAS_D4}
         chave = chave_por_sql.get(sql)
         self._atual = list(self._respostas.get(chave, [])) if chave else []
@@ -70,8 +81,8 @@ class _FakeCursor:
 
 
 class _FakeConn:
-    def __init__(self, respostas: dict[str, list[dict]]):
-        self.cur = _FakeCursor(respostas)
+    def __init__(self, respostas: dict[str, list[dict]], opcionais_presentes: tuple[str, ...] | None = None):
+        self.cur = _FakeCursor(respostas, opcionais_presentes)
         self.fechada = False
         self.rollbacks = 0
 
@@ -190,7 +201,7 @@ def test_carregar_base_usa_read_only_ordena_por_id_e_monta_meta(tmp_path):
     res = base.carregar_base(conn, tmp_path)
 
     assert conn.cur.comandos[0] == "SET TRANSACTION READ ONLY"
-    assert len(conn.cur.comandos) == 1 + len(base.TABELAS_D4)
+    assert len(conn.cur.comandos) == 2 + len(base.TABELAS_D4)
     assert conn.rollbacks == 1
     assert [r["id"] for r in res["empresa"]] == [2, 3]
     assert res["vw_d4_faturamento_grupo_economico"][0]["faturamento_centavos"] == 33930595
@@ -208,3 +219,14 @@ def test_carregar_abre_e_fecha_conexao_da_caixa(tmp_path, monkeypatch):
 
     assert conn.fechada is True
     assert res["empresa"] == [{"id": 2}]
+
+
+def test_carregar_base_ignora_tabelas_opcionais_ausentes(tmp_path):
+    conn = _FakeConn(
+        {"d4_classificacao_bancaria": [{"id": 1, "categoria": "x"}]},
+        opcionais_presentes=(),
+    )
+    res = base.carregar_base(conn, tmp_path)
+    assert res["d4_classificacao_bancaria"] == []
+    assert res["d4_premissas_apuradas"] == []
+    assert res["d4_evidencia_documental"] == []

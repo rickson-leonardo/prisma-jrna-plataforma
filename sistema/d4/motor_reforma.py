@@ -118,6 +118,43 @@ def _projetar_anual(mensal: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _fechar_entidade(
+    premissas_norm: dict[str, Any],
+    ibs_cbs_no_das: int,
+    credito_b2b_a: int,
+    debito_b: int,
+    credito_aquisicoes_b: int,
+    credito_b2b_b: int,
+) -> dict[str, Any]:
+    liquido_b = debito_b - credito_aquisicoes_b
+    mensal = {
+        "modelo_a": {
+            "ibs_cbs_no_das": ibs_cbs_no_das,
+            "credito_clientes_b2b": credito_b2b_a,
+            "credito_proprio": 0,
+            "observacao": OBSERVACAO_MODELO_A,
+        },
+        "modelo_b": {
+            "debito": debito_b,
+            "credito_aquisicoes": credito_aquisicoes_b,
+            "liquido": liquido_b,
+            "credito_clientes_b2b": credito_b2b_b,
+        },
+        "comparacao": {
+            "diferenca_recolhimento": liquido_b - ibs_cbs_no_das,
+            "ganho_credito_clientes": credito_b2b_b - credito_b2b_a,
+            "participacao_b2b": _participacao_b2b(
+                premissas_norm["vendas_b2b"], premissas_norm["receita_bruta"]
+            ),
+        },
+    }
+    return {
+        "premissas": premissas_norm,
+        "mensal": mensal,
+        "anual": _projetar_anual(mensal),
+    }
+
+
 def _simular_empresa(
     empresa: str,
     dados: Mapping[str, Any],
@@ -158,39 +195,14 @@ def _simular_empresa(
     receita_bruta = premissas_norm["receita_bruta"]
     vendas_b2b = premissas_norm["vendas_b2b"]
 
-    ibs_cbs_no_das = _arredondar_centavos(Decimal(receita_bruta) * percentual_das)
-    credito_b2b_a = _arredondar_centavos(Decimal(vendas_b2b) * percentual_das)
-
-    debito_b = _arredondar_centavos(Decimal(receita_bruta) * aliquota_regular)
-    credito_aquisicoes_b = _arredondar_centavos(Decimal(total_informado) * aliquota_regular)
-    liquido_b = debito_b - credito_aquisicoes_b
-    credito_b2b_b = _arredondar_centavos(Decimal(vendas_b2b) * aliquota_regular)
-
-    mensal = {
-        "modelo_a": {
-            "ibs_cbs_no_das": ibs_cbs_no_das,
-            "credito_clientes_b2b": credito_b2b_a,
-            "credito_proprio": 0,
-            "observacao": OBSERVACAO_MODELO_A,
-        },
-        "modelo_b": {
-            "debito": debito_b,
-            "credito_aquisicoes": credito_aquisicoes_b,
-            "liquido": liquido_b,
-            "credito_clientes_b2b": credito_b2b_b,
-        },
-        "comparacao": {
-            "diferenca_recolhimento": liquido_b - ibs_cbs_no_das,
-            "ganho_credito_clientes": credito_b2b_b - credito_b2b_a,
-            "participacao_b2b": _participacao_b2b(vendas_b2b, receita_bruta),
-        },
-    }
-
-    return {
-        "premissas": premissas_norm,
-        "mensal": mensal,
-        "anual": _projetar_anual(mensal),
-    }, alertas
+    return _fechar_entidade(
+        premissas_norm,
+        _arredondar_centavos(Decimal(receita_bruta) * percentual_das),
+        _arredondar_centavos(Decimal(vendas_b2b) * percentual_das),
+        _arredondar_centavos(Decimal(receita_bruta) * aliquota_regular),
+        _arredondar_centavos(Decimal(total_informado) * aliquota_regular),
+        _arredondar_centavos(Decimal(vendas_b2b) * aliquota_regular),
+    ), alertas
 
 
 def _montar_conjunto(rota_sul: Mapping[str, Any], meia_ponte: Mapping[str, Any]) -> dict[str, Any]:
@@ -200,42 +212,14 @@ def _montar_conjunto(rota_sul: Mapping[str, Any], meia_ponte: Mapping[str, Any])
     }
     rs_m = rota_sul["mensal"]
     mp_m = meia_ponte["mensal"]
-
-    ibs_cbs_no_das = rs_m["modelo_a"]["ibs_cbs_no_das"] + mp_m["modelo_a"]["ibs_cbs_no_das"]
-    credito_b2b_a = rs_m["modelo_a"]["credito_clientes_b2b"] + mp_m["modelo_a"]["credito_clientes_b2b"]
-
-    debito_b = rs_m["modelo_b"]["debito"] + mp_m["modelo_b"]["debito"]
-    credito_aquisicoes_b = rs_m["modelo_b"]["credito_aquisicoes"] + mp_m["modelo_b"]["credito_aquisicoes"]
-    liquido_b = debito_b - credito_aquisicoes_b
-    credito_b2b_b = rs_m["modelo_b"]["credito_clientes_b2b"] + mp_m["modelo_b"]["credito_clientes_b2b"]
-
-    mensal = {
-        "modelo_a": {
-            "ibs_cbs_no_das": ibs_cbs_no_das,
-            "credito_clientes_b2b": credito_b2b_a,
-            "credito_proprio": 0,
-            "observacao": OBSERVACAO_MODELO_A,
-        },
-        "modelo_b": {
-            "debito": debito_b,
-            "credito_aquisicoes": credito_aquisicoes_b,
-            "liquido": liquido_b,
-            "credito_clientes_b2b": credito_b2b_b,
-        },
-        "comparacao": {
-            "diferenca_recolhimento": liquido_b - ibs_cbs_no_das,
-            "ganho_credito_clientes": credito_b2b_b - credito_b2b_a,
-            "participacao_b2b": _participacao_b2b(
-                premissas_conj["vendas_b2b"], premissas_conj["receita_bruta"]
-            ),
-        },
-    }
-
-    return {
-        "premissas": premissas_conj,
-        "mensal": mensal,
-        "anual": _projetar_anual(mensal),
-    }
+    return _fechar_entidade(
+        premissas_conj,
+        rs_m["modelo_a"]["ibs_cbs_no_das"] + mp_m["modelo_a"]["ibs_cbs_no_das"],
+        rs_m["modelo_a"]["credito_clientes_b2b"] + mp_m["modelo_a"]["credito_clientes_b2b"],
+        rs_m["modelo_b"]["debito"] + mp_m["modelo_b"]["debito"],
+        rs_m["modelo_b"]["credito_aquisicoes"] + mp_m["modelo_b"]["credito_aquisicoes"],
+        rs_m["modelo_b"]["credito_clientes_b2b"] + mp_m["modelo_b"]["credito_clientes_b2b"],
+    )
 
 
 def _diferencas_periodo(en: Mapping[str, Any], ap: Mapping[str, Any]) -> dict[str, Any]:

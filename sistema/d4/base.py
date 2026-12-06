@@ -122,6 +122,21 @@ TABELAS_D4: list[tuple[str, str]] = [
         "WHERE c.empresa_id IN (2, 3) ORDER BY t.id",
     ),
     (
+        "d4_classificacao_bancaria",
+        "SELECT t.* FROM erp.d4_classificacao_bancaria t "
+        "JOIN erp.movimento_bancario m ON m.id = t.movimento_bancario_id "
+        "JOIN erp.conta_bancaria c ON c.id = m.conta_bancaria_id "
+        "WHERE c.empresa_id IN (2, 3) ORDER BY t.id",
+    ),
+    (
+        "d4_premissas_apuradas",
+        "SELECT * FROM erp.d4_premissas_apuradas WHERE empresa_id IN (2, 3) ORDER BY id",
+    ),
+    (
+        "d4_evidencia_documental",
+        "SELECT * FROM erp.d4_evidencia_documental WHERE empresa_id IN (2, 3) ORDER BY id",
+    ),
+    (
         "vw_d4_faturamento_grupo_economico",
         "SELECT v.* FROM erp.vw_d4_faturamento_grupo_economico v "
         "JOIN erp.empresa e ON e.chave = v.empresa_chave "
@@ -170,6 +185,19 @@ TABELAS_D4: list[tuple[str, str]] = [
         "FROM acervo.bru_arquivo WHERE dossie = 'D4' ORDER BY id",
     ),
 ]
+
+
+TABELAS_OPCIONAIS_D4 = frozenset({
+    "d4_classificacao_bancaria",
+    "d4_premissas_apuradas",
+    "d4_evidencia_documental",
+})
+
+_SQL_EXISTENCIA_OPCIONAIS = (
+    "SELECT table_name FROM information_schema.tables "
+    "WHERE table_schema = 'erp' AND table_name IN ("
+    "'d4_classificacao_bancaria', 'd4_premissas_apuradas', 'd4_evidencia_documental')"
+)
 
 
 def normalizar_linha(linha: Mapping[str, Any]) -> dict[str, Any]:
@@ -250,9 +278,14 @@ def carregar_base(conn: Any, d4_dir: Path | str | None = None) -> dict[str, Any]
     dados: dict[str, Any] = {}
     with conn.cursor() as cur:
         cur.execute("SET TRANSACTION READ ONLY")
+        cur.execute(_SQL_EXISTENCIA_OPCIONAIS)
+        presentes = {r["table_name"] for r in cur.fetchall()}
         for chave, sql in TABELAS_D4:
             if not sql.lstrip().upper().startswith("SELECT "):
                 raise ValueError(f"Consulta nao-SELECT recusada em TABELAS_D4: {chave}")
+            if chave in TABELAS_OPCIONAIS_D4 and chave not in presentes:
+                dados[chave] = []
+                continue
             cur.execute(sql)
             linhas = [normalizar_linha(r) for r in cur.fetchall()]
             if linhas and "id" in linhas[0]:
