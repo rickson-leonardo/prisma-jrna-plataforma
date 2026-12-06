@@ -18,11 +18,12 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | 05/12/2026 | Revisão F1 | Ficha fiscal da matriz e da filial fechada (ver abaixo) | `08_revisao_f1.sql` |
 | 05/12/2026 | Revisão F1 | Item de CNAEs fechado pela 3ª Alteração Contratual (fictícia) | `09_revisao_f1_cnaes.sql` (rodar depois do `08`) |
 | 05/12/2026 | Revisão F3 | Ficha do pneu, câmara de ar e 4 operações do chamado do TI | `10_revisao_f3.sql` |
+| 05/12/2026 | Revisão F4 | Leitura comentada da NF-e de importação de 13/02/2026 (7 anotações + conclusão do Doc 04) | `11_revisao_f4.sql` |
 
 ## Ordem de trabalho (por dependência, não pela numeração)
 
 1. F1 Parametrização (P3, Doc 02) ✅
-2. F3 Produto e chamado do TI (P4, Doc 03)
+2. F3 Produto e chamado do TI (P4, Doc 03) ✅
 3. F4 NF-e de importação (P5, Doc 04)
 4. F5 Tributos na importação (P6, Doc 05)
 5. F6 Vendas e Simples (P7, Doc 06)
@@ -78,9 +79,17 @@ Fonte conferida em 05/12/2026: Convênio ICMS 142/2018 (CONFAZ), Anexo XVI e cl�
 - **Correções em relação à proposta inicial:** a transferência estava marcada com ST (errado, a filial não é varejista); CSOSN da transferência 900 → 400; CSOSN das vendas 201 → 202 (o comprador revende sob ST e não usa crédito); CSTs de PIS/Cofins e IPI preenchidos (98/49 na entrada, 99 nas saídas).
 - **Fixo × muda × pesquisar:** fixo = descrição, NCM, CEST, origem, unidade; muda por operação = CFOP, CSOSN, ST, UF de destino; ainda exige pesquisa = acordo de ST GO–SC e MVA (F6).
 
-### F4 — NF-e de importação
+### F4 — NF-e de importação (`11_revisao_f4.sql`)
 
-_A revisar._
+Nota analisada: entrada de 13/02/2026 (DI 26/0001505-3), da Meia Ponte, conferida contra o PDF.
+
+- **Corretos:** tipo de nota (entrada de emissão própria), natureza, CFOP 3.102 (igual à F3), NCMs, valor aduaneiro (= soma das adições da DI), II, IPI, PIS e Cofins recalculados item a item, total da nota.
+- **NF-01 (relevante):** a base do ICMS-importação foi montada sem o PIS e a Cofins-importação (LC 87/1996, art. 13, V, "e"). ICMS pago R$ 83.515,64 × devido R$ 90.635,21: **R$ 7.119,57 a menor**. Cálculo completo na F5.
+- **NF-02:** a nota prevê crédito de IPI, mas o optante do Simples não se credita (LC 123/2006, art. 23).
+- **NF-03:** o cadastro dos produtos diz origem "Singapura/China"; o exportador é da Índia.
+- **NF-04:** o pneu PN-8018 não tem cadastro de produto.
+- **NF-05:** R$ 0,01 de arredondamento no II das câmaras (imaterial).
+- **Limitação dos dados extraídos:** o campo "número" guarda o número da DI (o DANFE didático não mostra o número da NF-e) e os itens não têm CFOP/CST/unidade no banco. Não alteramos os dados extraídos; tudo está explicado nas anotações.
 
 ### F5 — Importação
 
