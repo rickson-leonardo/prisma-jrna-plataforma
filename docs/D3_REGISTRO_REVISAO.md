@@ -81,7 +81,7 @@ Fonte conferida em 05/12/2026: Convênio ICMS 142/2018 (CONFAZ), Anexo XVI e cl�
 
 ### F4 — NF-e de importação (`11_revisao_f4.sql`)
 
-As 4 NF-e de entrada de importação (Meia Ponte, 2026) foram conferidas por script contra 5 documentos de cada importação: NF-e, extrato da DI, débito da DI, AFRMM e DARE de ICMS (com comprovantes). Script de conferência: refeito a cada revisão, a partir dos PDFs em `D4/Goiania_PDFs_individuais`.
+As 4 NF-e de entrada de importação (Meia Ponte, 2026) foram conferidas por script contra 5 documentos de cada importação: NF-e, extrato da DI, débito da DI, AFRMM e DARE de ICMS (com comprovantes). Script de conferência: `docs/revisao_d3_sql/conferir_importacoes.py` (só leitura dos PDFs).
 
 - **Conferem nas 4:** itens × totais × DI; II, IPI, PIS e Cofins recalculados por adição; débito Siscomex; AFRMM (25% do frete); DARE = nota = valor pago; total da nota.
 - **NF-01:** base do ICMS-importação sem PIS/Cofins-importação nas 4 notas (LC 87/1996, art. 13, V, "e"). A própria guia avisa: "premissa a confirmar". Impacto: R$ 29.756,91.
