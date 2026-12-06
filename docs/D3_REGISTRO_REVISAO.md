@@ -23,8 +23,11 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | 05/12/2026 | Revisão F7 | Conciliação por tributo (motor × declarado × pago) na página e no Doc 07 | código; roteiro depois do SQL 15 |
 | 05/12/2026 | Revisão F8 | Auditoria da NFS-e revisada e homologada; conclusão do Doc 08 | `16_revisao_f8.sql` |
 | 05/12/2026 | Revisão F2 | Inventário de obrigações revisto com os achados da F6 (IPI, DIFAL, PGDAS-D, GNRE-ST) | `14_revisao_f2.sql` |
-| 05/12/2026 | Revisão F6 | Motor de vendas (Anexo II, ST por item, IPI), página F6.3–F6.5; validação dos dados importados em andamento | migração `013_nfe_destino.sql` + `13_parametros_f6.sql` |
+| 05/12/2026 | Revisão F6 | Motor de vendas (Anexo II, ST por item, IPI), página F6.3–F6.5 | migração `013_nfe_destino.sql` + `13_parametros_f6.sql` |
 | 05/12/2026 | Revisão F5 | Despesas aduaneiras por DI no motor; alíquotas homologadas; PIS/Cofins de pneus pela lei vigente (cenário B) | migração `012_di_despesas_aduaneiras.sql` + `12_revisao_f5.sql` |
+| 05/12/2026 | Revisão F7 e régua | Roteiro de 02/2026 e autoavaliação P1–P10 | `18_revisao_f7.sql`, `19_regua_p1_p10.sql` |
+| 06/12/2026 | MVA pela lei | MVA do pneu de moto 60%; 36 itens homologados (D3 todo homologado) | `20_mva_lei_e_homologacao.sql` |
+| 06/12/2026 | Planilha | Planilha alinhada aos Docs 05 e 06: despesas aduaneiras no ICMS, Anexo II e aba ICMS_ST | código; commit `e660bf7` |
 
 ## Ordem de trabalho (por dependência, não pela numeração)
 
@@ -32,12 +35,12 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 2. F3 Produto e chamado do TI (P4, Doc 03) ✅
 3. F4 NF-e de importação (P5, Doc 04) ✅
 4. F5 Tributos na importação (P6, Doc 05) ✅
-5. F6 Vendas e Simples (P7, Doc 06)
-6. F2 Obrigações e fluxo (P1 + P2, Doc 01): depende de saber quais operações geram tributo
-7. F7 Fechamento de 02/2026 (P8, Doc 07): consolida F4–F6
-8. F8 Auditoria da NFS-e (P9, Doc 08): independente
-9. Sustentação (P10, Docs 09, 10 e 00)
-10. Régua P1–P10 e emissão do pacote
+5. F6 Vendas e Simples (P7, Doc 06) ✅
+6. F2 Obrigações e fluxo (P1 + P2, Doc 01): depende de saber quais operações geram tributo ✅
+7. F7 Fechamento de 02/2026 (P8, Doc 07): consolida F4–F6 ✅
+8. F8 Auditoria da NFS-e (P9, Doc 08): independente ✅
+9. Sustentação (P10, Docs 09, 10 e 00) ✅
+10. Régua P1–P10 e emissão do pacote ✅
 
 ## Dados fictícios criados
 
@@ -129,7 +132,7 @@ Regra adotada: o banco guarda só **dados de entrada** (valores dos documentos e
 - **Observação:** há antidumping sobre pneus de moto da China, Tailândia e Vietnã; as DIs são de origem Índia, mas o cadastro diz "Singapura/China" (reforça o NF-04).
 - **Doc 05:** conclusão `sec:d3:05:conclusao`, sem números digitados.
 
-### F6 — Vendas e Simples (migração `013` + `13_parametros_f6.sql`; em andamento)
+### F6 — Vendas e Simples (migração `013` + `13_parametros_f6.sql`)
 
 Fonte dos números abaixo: scripts `conferir_vendas.py` e `analisar_f6.py`, que leem as 183 NF-e de venda em PDF. Na plataforma, os mesmos valores saem do motor (`conferir_das`, `conferir_st_vendas`, `conferir_ipi_vendas`).
 
@@ -143,8 +146,8 @@ Fonte dos números abaixo: scripts `conferir_vendas.py` e `analisar_f6.py`, que 
 - **V-04:** DIFAL de R$ 912,75 pago para não contribuinte: indevido para o optante (STF, ADI 5469 e Tema 1093), com risco de cobrança estadual.
 - **V-05:** problemas formais: CFOP 6.404 nas NF-e de MG de junho, CST 04 e razão social com "ME" com RBT12 acima de R$ 360 mil.
 - **Decisão:** V-01 a V-05 entram no Doc 06 como achados oficiais.
-- **Sistema:** Anexo II no motor; DAS segregado; ST por item; IPI destacado × DI × DARF. A página F6 tem as Tabelas F6.3 a F6.5. A migração 013 grava a UF e o indicador de IE do destino. Os parâmetros `icms_st` (MVA por NCM, alíquota interna por UF, 4% interestadual) ficam `pendente_revisao`.
-- **Bloqueio:** as 183 NF-e de venda estão gravadas na empresa errada (erro de importação E-01). As Tabelas F6.3 a F6.5 só aparecem depois da correção (SQL 15, abaixo).
+- **Sistema:** Anexo II no motor; DAS segregado; ST por item; IPI destacado × DI × DARF. A página F6 tem as Tabelas F6.3 a F6.5. A migração 013 grava a UF e o indicador de IE do destino. Os parâmetros `icms_st` (MVA por NCM, alíquota interna por UF, 4% interestadual) foram homologados no SQL 20.
+- **Bloqueio resolvido:** as 183 NF-e de venda estavam gravadas na empresa errada (erro de importação E-01). O SQL 15 (abaixo) corrigiu, e as Tabelas F6.3 a F6.5 passaram a aparecer.
 
 ### Correção da importação de dados (validação em segundo plano)
 
@@ -201,7 +204,7 @@ Uma conferência por script achou erros da importação antiga (feita com extra�
 
 - **Achados novos da revisão do acervo:** (a) não há DARF de IPI de 02/2026 porque a empresa usou como crédito o IPI pago na DI de 13/02, que cobriu o IPI destacado nas vendas do mês; a sobra do crédito foi usada em março (Tabela F6.5). O optante não tem esse crédito (LC 123/2006, art. 23), e pela posição do grupo o IPI da revenda vai para o DAS (V-03). _Correção em 05/12: a primeira versão do SQL 18 dizia só "quebra de padrão"; o texto dos passos 4 e 6 é corrigido no SQL 20._ (b) não há recibo de DeSTDA em nenhum mês, mas o inventário (F2) diz que ela é obrigatória.
 - V-02 (NF 3273/3278, maio) e V-05 CFOP (junho) não são de fevereiro e não entram no roteiro.
-- Status `pendente_revisao`: a RT homologa na tela, passo a passo.
+- Os 7 passos foram homologados pela RT no SQL 20.
 
 ### F8 — Auditoria da NFS-e (`16_revisao_f8.sql`)
 
@@ -238,7 +241,7 @@ Autoavaliação dos 19 critérios (`19_regua_p1_p10.sql`), na escala 0–4 do D2
 | P9 NFS-e | F-16, F-17 | 4, 4 | — |
 | P10 Sustentação | F-18, F-19 | 4, 4 | — |
 
-- Status `pendente_revisao`: a RT homologa na tela de sustentação.
+- As 19 notas foram homologadas pela RT no SQL 20.
 - Para virar 4 em P7: fechar a Dúvida 2 (monofásico) e levar a segregação ao motor. Em P8: conciliar o extrato no D4.
 
 ### SQL 20 — MVA pela lei e homologação (`20_mva_lei_e_homologacao.sql`)
@@ -247,3 +250,12 @@ Autoavaliação dos 19 critérios (`19_regua_p1_p10.sql`), na escala 0–4 do D2
 - DIFAL com a fonte certa; PR-D3-04 revista (MVA da lei, não da nota); Risco 2 corrigido; passos 4 e 6 da F7 corrigidos.
 - Conclusão do Doc 06 (`sec:d3:06:conclusao`) com V-01 a V-05, sem valores digitados.
 - Homologa os 36 itens pendentes do D3: 7 parâmetros, 1 obrigação, 2 dúvidas, 7 passos e 19 notas.
+
+### Planilha de memória de cálculo (commit `e660bf7`)
+
+A conferência final do pacote mostrou que a planilha estava atrás dos Docs 05 e 06. Os PDFs não mudaram; só a planilha.
+
+- **ICMS-importação:** a soma não incluía IOF, Siscomex e AFRMM de cada DI. Nova coluna "Despesas aduaneiras" na base (LC 87/1996, art. 13, V, "e"), como no motor e no Doc 05.
+- **Vendas_Simples:** só tinha o Anexo I, e a diferença dava zero. Agora tem a tabela do Anexo II e as colunas receita de importados, alíquota do Anexo II, DAS segregado e diferença para o declarado (V-03).
+- **Nova aba ICMS_ST:** ST de cada item das NF-e de venda (MVA original da lei, alíquota interna da UF, alíquota própria, base, devido, destacado e diferença), com os subtotais V-01 e V-02 e uma linha que confere o total com o motor.
+- As contas da planilha são fórmulas; os valores de entrada vêm do banco, e nenhum resultado é digitado.
