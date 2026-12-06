@@ -19,6 +19,8 @@ Cada linha diz o que mudou, por quê e qual SQL aplicou a mudança (`docs/revisa
 | 05/12/2026 | Revisão F1 | Item de CNAEs fechado pela 3ª Alteração Contratual (fictícia) | `09_revisao_f1_cnaes.sql` (rodar depois do `08`) |
 | 05/12/2026 | Revisão F3 | Ficha do pneu, câmara de ar e 4 operações do chamado do TI | `10_revisao_f3.sql` |
 | 05/12/2026 | Revisão F4 | Leitura comentada das 4 NF-e de importação (28 anotações + conclusão do Doc 04) | `11_revisao_f4.sql` |
+| 05/12/2026 | Revisão F7 | Conciliação por tributo (motor × declarado × pago) na página e no Doc 07 | código; roteiro depois do SQL 15 |
+| 05/12/2026 | Revisão F8 | Auditoria da NFS-e revisada e homologada; conclusão do Doc 08 | `16_revisao_f8.sql` |
 | 05/12/2026 | Revisão F2 | Inventário de obrigações revisto com os achados da F6 (IPI, DIFAL, PGDAS-D, GNRE-ST) | `14_revisao_f2.sql` |
 | 05/12/2026 | Revisão F6 | Motor de vendas (Anexo II, ST por item, IPI), página F6.3–F6.5; validação dos dados importados em andamento | migração `013_nfe_destino.sql` + `13_parametros_f6.sql` |
 | 05/12/2026 | Revisão F5 | Despesas aduaneiras por DI no motor; alíquotas homologadas; PIS/Cofins de pneus pela lei vigente (cenário B) | migração `012_di_despesas_aduaneiras.sql` + `12_revisao_f5.sql` |
@@ -152,13 +154,18 @@ Uma conferência por script achou erros da importação antiga (feita com extra�
 - **E-08:** nomes de pessoa com CNPJ, endereço ou "(fictitious)".
 - **Achados do validador (lote raiz):** desconto comercial gravado como item positivo nas NF-e; tributos informativos da fatura de energia gravados como itens; NFS-e sem valor e sem itens; invoice em USD no campo em centavos de R$; banco no lugar do exportador no câmbio.
 
-### F7 — Fechamento
+### F7 — Fechamento (sistema pronto; roteiro de 02/2026 depois do SQL 15)
 
-_A revisar._
+- **Sistema:** a página e o Doc 07 ganharam a conciliação por tributo da competência: devido pelo motor (F5 e F6) × declarado ou destacado × pago (guia). A tabela não recalcula nada: lê os resultados das estações.
+- **Pendente:** os 7 passos de 02/2026 serão revistos depois do SQL 15. Só então a conciliação de fevereiro mostra o DAS segregado e o ST.
 
-### F8 — Auditoria da NFS-e
+### F8 — Auditoria da NFS-e (`16_revisao_f8.sql`)
 
-_A revisar (dados carregados no deploy #1)._
+- **Fontes:** enunciado e DANFSe (pasta `D3/`), LC 116/2003, IN RFB 1.234/2012 (Anexo I, redação da IN 1.540/2015) e tabela de códigos nacionais da NFS-e.
+- **As três inconsistências do caso:** código 07.02.01 (obra) em vez de 07.03.02 (projetos de engenharia); ISS atribuído a Brasília e retido pelo tomador, quando é devido em Goiânia, pela regra geral; IRRF de 1,5% em vez da alíquota do Anexo I (código 6190, total de 9,45%).
+- **Motor:** recalcula as retenções e o líquido; a conclusão é "não validado". CSLL, Cofins e PIS/Pasep da nota estão certos.
+- **Ajuste:** o subitem nacional, antes "a confirmar", passa a 07.03.02 (o 07.03.01 é de planos diretores e estudos).
+- Parâmetros, premissas, papel de trabalho e achados homologados. Conclusão do Doc 08 (`sec:d3:08:conclusao`) sem valores digitados.
 
 ### Régua P1–P10 e sustentação
 
