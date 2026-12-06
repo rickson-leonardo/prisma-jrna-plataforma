@@ -909,13 +909,73 @@ def _chave_competencia(comp: Any) -> tuple[int, int, str]:
     return (9999, 99, txt)
 
 
+UF_ORIGEM_MEIA_PONTE = "GO"
+
+
+def _comp_mm_aaaa(data: Any) -> str:
+    ym = _ym_de_data(data)
+    return f"{ym[5:7]}/{ym[:4]}" if ym else ""
+
+
+def _ncm(txt: Any) -> str:
+    return str(txt or "").replace(".", "").strip()
+
+
+def _montar_parametros_st(parametros: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Indexa os parametros icms_st: MVA por NCM, aliquota interna por UF e interestadual de importado."""
+    mva: dict[str, int] = {}
+    aliq_uf: dict[str, int] = {}
+    inter: int | None = None
+    for par in parametros or []:
+        if str(par.get("categoria") or "").lower() != "icms_st" or par.get("aliquota_micro") is None:
+            continue
+        cod = str(par.get("codigo") or "").strip().upper()
+        val = int(par["aliquota_micro"])
+        if cod.startswith("MVA:"):
+            mva[_ncm(cod[4:])] = val
+        elif cod.startswith("ALIQ_INTERNA:"):
+            aliq_uf[cod.split(":", 1)[1]] = val
+        elif cod == "ALIQ_INTERESTADUAL:IMPORTADO":
+            inter = val
+    return {"mva": mva, "aliq_uf": aliq_uf, "inter": inter}
+
+
 def _montar_vendas(
     emp_d3: Mapping[str, Any],
     apuracoes_rows: Sequence[Mapping[str, Any]],
     guias_das_rows: Sequence[Mapping[str, Any]],
     guias_outras_rows: Sequence[Mapping[str, Any]],
+    itens_rows: Sequence[Mapping[str, Any]] = (),
+    parametros_st: Sequence[Mapping[str, Any]] = (),
+    adicoes_rows: Sequence[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
-    """Monta a Estacao F6 (conferencia PGDAS-D x DAS + matriz ICMS-ST/IPI) sem acesso ao banco."""
+    """Monta a Estacao F6 (conferencia PGDAS-D x DAS + matriz ICMS-ST/IPI) sem acesso ao banco.
+
+    itens_rows: itens das NF-e de venda (data_emissao, uf_destino, ind_ie_destinatario, ncm_hs,
+    valor_total_centavos, ipi_centavos, st_centavos). adicoes_rows: adicoes das DIs (data_registro, ncm, ipi_centavos).
+    Sem itens, a pagina mostra so PGDAS x DAS e a matriz de guias (como antes).
+    """
+    # Importado pela propria empresa = NCM que aparece nas suas DIs (importador equiparado a industrial).
+    ncms_importados = {_ncm(a.get("ncm")) for a in adicoes_rows or [] if a.get("ncm")}
+    receita_imp: dict[str, int] = {}
+    ipi_dest: dict[str, int] = {}
+    itens_st: list[dict[str, Any]] = []
+    for it in itens_rows or []:
+        comp = _comp_mm_aaaa(it.get("data_emissao"))
+        ncm = _ncm(it.get("ncm_hs"))
+        valor = int(it.get("valor_total_centavos") or 0)
+        if ncm in ncms_importados:
+            receita_imp[comp] = receita_imp.get(comp, 0) + valor
+        ipi_dest[comp] = ipi_dest.get(comp, 0) + int(it.get("ipi_centavos") or 0)
+        itens_st.append({
+            "competencia": comp,
+            "uf_destino": str(it.get("uf_destino") or "").strip().upper(),
+            "contribuinte": it.get("ind_ie_destinatario") == 1,
+            "tipo_produto": ncm,
+            "valor_centavos": valor,
+            "ipi_centavos": int(it.get("ipi_centavos") or 0),
+            "st_centavos": int(it.get("st_centavos") or 0),
+        })
     das_por_comp: dict[str, int] = {}
     for g in guias_das_rows or []:
         comp = str(g.get("competencia") or "").strip()
@@ -946,6 +1006,8 @@ def _montar_vendas(
             "das_guia_centavos": das_por_comp.get(comp),
             "doc_ref": ap.get("doc_ref") or "",
         })
+        if itens_st:
+            entradas_das[-1]["receita_importados_centavos"] = receita_imp.get(comp, 0)
 
     competencias = motor_fiscal.conferir_das(entradas_das)
     com_decl = [c for c in competencias if c["das_declarado_centavos"] is not None]
@@ -1004,6 +1066,27 @@ def _montar_vendas(
             "total_centavos": row_val,
         })
 
+    st = ipi = das_segregado = None
+    if itens_st:
+        par = _montar_parametros_st(parametros_st)
+        if par["mva"] and par["inter"] is not None:
+            st = motor_fiscal.conferir_st_vendas(itens_st, par["mva"], par["aliq_uf"], par["inter"], UF_ORIGEM_MEIA_PONTE)
+        else:
+            st = {"linhas": [], "totais": None, "ausentes": ["parâmetros icms_st (MVA e alíquota interestadual)"]}
+        ipi_di: dict[str, int] = {}
+        for a in adicoes_rows or []:
+            c = _comp_mm_aaaa(a.get("data_registro"))
+            ipi_di[c] = ipi_di.get(c, 0) + int(a.get("ipi_centavos") or 0)
+        darf = {comp: slot["valor_total_centavos"] for (tipo, comp), slot in agreg.items() if tipo == "DARF_IPI"}
+        comps_ipi = sorted(set(ipi_dest) | set(ipi_di) | set(darf), key=_chave_competencia)
+        ipi = motor_fiscal.conferir_ipi_vendas([
+            {"competencia": c, "ipi_destacado_centavos": ipi_dest.get(c, 0),
+             "ipi_di_centavos": ipi_di.get(c, 0), "darf_centavos": darf.get(c, 0)} for c in comps_ipi])
+        das_segregado = {
+            "das_segregado_centavos": sum(int(c.get("das_segregado_centavos") or 0) for c in competencias),
+            "dif_segregado": sum(int(c.get("dif_segregado") or 0) for c in competencias if c.get("dif_segregado") is not None),
+        }
+
     return {
         "empresa": dict(emp_d3),
         "competencias": competencias,
@@ -1017,6 +1100,9 @@ def _montar_vendas(
         },
         "nota_meia_ponte": NOTA_MEIA_PONTE,
         "achado_ipi_st": ACHADO_IPI_ST_VENDAS,
+        "st": st,
+        "ipi": ipi,
+        "das_segregado": das_segregado,
     }
 
 
@@ -1068,7 +1154,43 @@ def carregar_vendas() -> dict[str, Any]:
             )
             guias_outras_rows = cur.fetchall()
 
-    return _montar_vendas(emp_d3, apuracoes_rows, guias_das_rows, guias_outras_rows)
+            # Itens das NF-e de venda emitidas pela Meia Ponte, com IPI e ICMS-ST destacados por item.
+            cur.execute(
+                """
+                SELECT d.data_emissao, d.uf_destino, d.ind_ie_destinatario, i.ncm_hs, i.valor_total_centavos,
+                       COALESCE(SUM(t.valor_centavos) FILTER (WHERE t.tributo = 'IPI'), 0) AS ipi_centavos,
+                       COALESCE(SUM(t.valor_centavos) FILTER (WHERE t.tributo = 'ICMS_ST'), 0) AS st_centavos
+                FROM erp.documento_fiscal d
+                JOIN erp.estabelecimento es ON es.id = d.estabelecimento_id
+                JOIN erp.documento_fiscal_item i ON i.documento_fiscal_id = d.id
+                LEFT JOIN erp.item_tributo t ON t.item_id = i.id
+                WHERE es.empresa_id = %s AND d.tipo_documento = 'NFe'
+                GROUP BY d.id, i.id
+                ORDER BY d.data_emissao, d.id, i.n_item
+                """,
+                (meia_ponte_id,),
+            )
+            itens_rows = cur.fetchall()
+
+            cur.execute(
+                "SELECT * FROM erp.parametro_legal WHERE empresa_id IS NULL AND categoria = 'icms_st' ORDER BY ordem, id"
+            )
+            parametros_st = cur.fetchall()
+
+            cur.execute(
+                """
+                SELECT d.data_registro, a.ncm, a.ipi_centavos
+                FROM erp.di_adicao a
+                JOIN erp.di d ON d.id = a.di_id
+                JOIN erp.estabelecimento es ON es.id = d.estabelecimento_id
+                WHERE es.empresa_id = %s
+                """,
+                (meia_ponte_id,),
+            )
+            adicoes_rows = cur.fetchall()
+
+    return _montar_vendas(emp_d3, apuracoes_rows, guias_das_rows, guias_outras_rows,
+                          itens_rows, parametros_st, adicoes_rows)
 
 
 # -------------------------------------------------------------------------

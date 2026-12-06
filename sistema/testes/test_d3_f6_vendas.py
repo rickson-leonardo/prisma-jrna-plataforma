@@ -332,3 +332,51 @@ def test_conferir_ipi_vendas_credito_usado() -> None:
     assert r["linhas"][0]["credito_usado_centavos"] == 0
     assert r["linhas"][1]["credito_usado_centavos"] == 4_179_504 - 108_197
     assert r["totais"]["darf_centavos"] == 3_469_289 + 108_197
+
+
+def test_montar_vendas_com_itens_liga_st_ipi_e_das_segregado() -> None:
+    from datetime import date
+    emp = {"id": 1, "chave": "emp:meia_ponte", "dossie": "D3"}
+    apuracoes = [{"id": 1, "competencia": "03/2026", "receita_bruta_centavos": 24_793_500, "rbt12_centavos": 72_515_000,
+                  "tributo_apurado_centavos": 1_883_610, "doc_ref": "PGDAS"}]
+    guias_outras = [{"tipo_guia": "DARF_IPI", "competencia": "03/2026", "qtd": 1, "valor_total_centavos": 50_000}]
+    itens = [
+        # NF-e 3239 (DF, contribuinte): ST devido 99.957 pelo motor; destacado 120.000 (MVA ajustada).
+        {"data_emissao": date(2026, 3, 10), "uf_destino": "DF", "ind_ie_destinatario": 1, "ncm_hs": "4011.40.00",
+         "valor_total_centavos": 379_200, "ipi_centavos": 56_880, "st_centavos": 120_000},
+        # consumidor final (9): fora da ST; NCM nacional: fora da receita de importados.
+        {"data_emissao": date(2026, 3, 11), "uf_destino": "GO", "ind_ie_destinatario": 9, "ncm_hs": "6506.10.00",
+         "valor_total_centavos": 10_000, "ipi_centavos": 0, "st_centavos": 0},
+    ]
+    params = [
+        {"categoria": "icms_st", "codigo": "MVA:4011.40.00", "aliquota_micro": 320_000},
+        {"categoria": "icms_st", "codigo": "ALIQ_INTERNA:DF", "aliquota_micro": 200_000},
+        {"categoria": "icms_st", "codigo": "ALIQ_INTERESTADUAL:IMPORTADO", "aliquota_micro": 40_000},
+    ]
+    adicoes = [{"data_registro": date(2026, 3, 2), "ncm": "4011.40.00", "ipi_centavos": 30_000}]
+    r = repo_d3._montar_vendas(emp, apuracoes, [], guias_outras, itens, params, adicoes)
+
+    assert r["st"]["totais"]["devido_centavos"] == 99_957
+    assert r["st"]["totais"]["dif_com_st_centavos"] == 99_957 - 120_000
+    assert r["st"]["ausentes"] == []
+    assert r["competencias"][0]["receita_importados_centavos"] == 379_200
+    assert r["competencias"][0]["das_segregado_centavos"] is not None
+    ipi = r["ipi"]["linhas"][0]
+    assert (ipi["ipi_destacado_centavos"], ipi["ipi_di_centavos"], ipi["darf_centavos"]) == (56_880, 30_000, 50_000)
+    assert ipi["credito_usado_centavos"] == 6_880
+
+    app = create_app()
+    app.jinja_env.globals["progresso_estacoes"] = lambda: {}
+    app.jinja_env.globals["dossie_ativo"] = lambda: "D3"
+    with app.test_request_context("/fiscal/vendas"):
+        html = app.jinja_env.get_template("fiscal_vendas.html").render(**r)
+    for marca in ("tabela-das-segregado-f6", "tabela-st-f6", "tabela-ipi-f6", "999,57", "68,80"):
+        assert marca in html, marca
+
+    sem_param = repo_d3._montar_vendas(emp, apuracoes, [], guias_outras, itens, [], adicoes)
+    assert sem_param["st"]["totais"] is None and sem_param["st"]["ausentes"]
+    sem_itens = repo_d3._montar_vendas(emp, apuracoes, [], guias_outras)
+    assert sem_itens["st"] is None and sem_itens["ipi"] is None
+    with app.test_request_context("/fiscal/vendas"):
+        html = app.jinja_env.get_template("fiscal_vendas.html").render(**sem_itens)
+    assert "bloco-nfe-f6" in html and "tabela-st-f6" not in html

@@ -164,4 +164,125 @@
     </div>
   </div>
 </section>
+{# ==================== BLOCO 3: CONFERÊNCIA PELAS NF-e DE VENDA ==================== #}
+<div class="zona"><span class="mundo mundo-erp">Bloco 3 · Conferência pelas NF-e de venda</span><h2>3. DAS segregado, ICMS-ST e IPI recalculados item a item</h2></div>
+
+{% if not st %}
+<section class="card" id="bloco-nfe-f6">
+  <p class="vazio">Sem itens de NF-e de venda da Meia Ponte no banco. Esta conferência aparece quando as notas estiverem vinculadas à empresa.</p>
+</section>
+{% else %}
+<section class="card" id="bloco-das-segregado-f6">
+  {{ m.titulo_tabela('Tabela F6.3', 'DAS com a revenda de importados no Anexo II', 'f6.tab_das_segregado', 'erp.documento_fiscal_item · erp.di_adicao · motor_fiscal.conferir_das') }}
+  <div class="tabela-wrap">
+    <table id="tabela-das-segregado-f6">
+      <thead><tr>
+        {{ m.th('Competência', 'f6.col_competencia') }}
+        {{ m.th('Receita de importados', 'f6.col_receita_importados', 'num') }}
+        {{ m.th('Alíquota Anexo II', 'f6.col_aliq_anexo_ii', 'num') }}
+        {{ m.th('DAS segregado', 'f6.col_das_segregado', 'num') }}
+        {{ m.th('DAS declarado (PGDAS-D)', 'f6.col_das_declarado', 'num') }}
+        {{ m.th('Diferença', 'f6.col_dif_segregado', 'num') }}
+      </tr></thead>
+      <tbody>
+        {% for c in competencias %}
+          <tr>
+            <td class="mono"><strong>{{ c.competencia }}</strong></td>
+            <td class="num">{{ c.receita_importados_centavos|brl if c.receita_importados_centavos is not none else '—' }}</td>
+            <td class="num mono">{{ c.aliquota_anexo_ii_micro|pct_micro if c.aliquota_anexo_ii_micro is not none else '—' }}</td>
+            <td class="num"><strong>{{ c.das_segregado_centavos|brl if c.das_segregado_centavos is not none else '—' }}</strong></td>
+            <td class="num">{{ c.das_declarado_centavos|brl if c.das_declarado_centavos is not none else '—' }}</td>
+            <td class="num">{{ c.dif_segregado|brl if c.dif_segregado is not none else '—' }}</td>
+          </tr>
+        {% endfor %}
+        <tr class="total">
+          <td><strong>Total</strong></td><td class="num">—</td><td class="num">—</td>
+          <td class="num"><strong>{{ das_segregado.das_segregado_centavos|brl }}</strong></td>
+          <td class="num"><strong>{{ totais_simples.das_declarado_centavos|brl if totais_simples.das_declarado_centavos is not none else '—' }}</strong></td>
+          <td class="num"><strong>{{ das_segregado.dif_segregado|brl }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="bloco-st-f6">
+  {{ m.titulo_tabela('Tabela F6.4', 'ICMS-ST: destacado nas NF-e × devido pela MVA original', 'f6.tab_st', 'erp.documento_fiscal_item · erp.item_tributo · erp.parametro_legal (icms_st) · motor_fiscal.conferir_st_vendas') }}
+  {% if st.ausentes %}
+    <div class="alerta" role="alert"><span class="badge b-at">Parâmetro ausente</span><div>{{ st.ausentes|join(', ') }}</div></div>
+  {% endif %}
+  <div class="tabela-wrap">
+    <table id="tabela-st-f6">
+      <thead><tr>
+        {{ m.th('Competência', 'f6.col_competencia') }}
+        {{ m.th('UF destino', 'f6.col_uf') }}
+        {{ m.th('Itens', 'f6.col_itens', 'num') }}
+        {{ m.th('ST destacado', 'f6.col_st_destacado', 'num') }}
+        {{ m.th('ST devido', 'f6.col_st_devido', 'num') }}
+        {{ m.th('Dif. nas notas com ST', 'f6.col_st_dif_margem', 'num') }}
+        {{ m.th('ST não retida', 'f6.col_st_nao_retida', 'num') }}
+      </tr></thead>
+      <tbody>
+        {% for l in st.linhas %}
+          <tr>
+            <td class="mono">{{ l.competencia }}</td><td class="mono">{{ l.uf }}</td>
+            <td class="num">{{ l.itens }}</td>
+            <td class="num">{{ l.destacado_centavos|brl }}</td>
+            <td class="num"><strong>{{ l.devido_centavos|brl }}</strong></td>
+            <td class="num">{{ l.dif_com_st_centavos|brl }}</td>
+            <td class="num">{{ l.nao_retida_centavos|brl }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="vazio">Nenhum item sujeito a ST (confira UF de destino, indicador de IE e parâmetros).</td></tr>
+        {% endfor %}
+        {% if st.totais %}
+          <tr class="total">
+            <td colspan="2"><strong>Total</strong></td>
+            <td class="num"><strong>{{ st.totais.itens }}</strong></td>
+            <td class="num"><strong>{{ st.totais.destacado_centavos|brl }}</strong></td>
+            <td class="num"><strong>{{ st.totais.devido_centavos|brl }}</strong></td>
+            <td class="num"><strong>{{ st.totais.dif_com_st_centavos|brl }}</strong></td>
+            <td class="num"><strong>{{ st.totais.nao_retida_centavos|brl }}</strong></td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <p style="margin:10px 0 0;font-size:13px;"><strong>Memória de cálculo:</strong>
+    <span class="mono">BC-ST = (item + IPI) × (1 + MVA original); ST = BC-ST × alíquota interna do destino − item × alíquota do ICMS próprio (4% interestadual de importado; interna em GO) — Conv. ICMS 142/2018, cl. 11ª §1º e 13ª §1º</span></p>
+</section>
+
+<section class="card" id="bloco-ipi-f6">
+  {{ m.titulo_tabela('Tabela F6.5', 'IPI: destacado nas vendas × pago na DI × DARF', 'f6.tab_ipi', 'erp.item_tributo · erp.di_adicao · erp.guia (DARF_IPI) · motor_fiscal.conferir_ipi_vendas') }}
+  <div class="tabela-wrap">
+    <table id="tabela-ipi-f6">
+      <thead><tr>
+        {{ m.th('Competência', 'f6.col_competencia') }}
+        {{ m.th('IPI destacado nas vendas', 'f6.col_ipi_destacado', 'num') }}
+        {{ m.th('IPI pago na DI', 'f6.col_ipi_di', 'num') }}
+        {{ m.th('DARF de IPI', 'f6.col_ipi_darf', 'num') }}
+        {{ m.th('Crédito usado', 'f6.col_ipi_credito', 'num') }}
+      </tr></thead>
+      <tbody>
+        {% for l in ipi.linhas %}
+          <tr>
+            <td class="mono">{{ l.competencia }}</td>
+            <td class="num">{{ l.ipi_destacado_centavos|brl }}</td>
+            <td class="num">{{ l.ipi_di_centavos|brl }}</td>
+            <td class="num">{{ l.darf_centavos|brl }}</td>
+            <td class="num">{{ l.credito_usado_centavos|brl }}</td>
+          </tr>
+        {% endfor %}
+        <tr class="total">
+          <td><strong>Total</strong></td>
+          <td class="num"><strong>{{ ipi.totais.ipi_destacado_centavos|brl }}</strong></td>
+          <td class="num"><strong>{{ ipi.totais.ipi_di_centavos|brl }}</strong></td>
+          <td class="num"><strong>{{ ipi.totais.darf_centavos|brl }}</strong></td>
+          <td class="num"><strong>{{ ipi.totais.credito_usado_centavos|brl }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
 {% endblock %}
