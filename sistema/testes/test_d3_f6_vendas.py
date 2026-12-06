@@ -373,6 +373,14 @@ def test_montar_vendas_com_itens_liga_st_ipi_e_das_segregado() -> None:
     for marca in ("tabela-das-segregado-f6", "tabela-st-f6", "tabela-ipi-f6", "999,57", "68,80"):
         assert marca in html, marca
 
+    dados_doc = {"emitido_em": datetime(2026, 12, 5, 16, 0, 0),
+                 "empresa": {"id": 1, "chave": "emp:rota_sul_d2", "nome_curto": "X", "razao_social": "X Ltda."},
+                 "estabelecimentos": [], "rt": {"nome": "RT", "crc": "CRC"}, "secoes": {}, "quarentena": [],
+                 "pendencias_total": 0, "vendas": r}
+    pdf = emissor_dossie3.html_documento("d3_06_vendas", para_web=True, dados=dados_doc)
+    for marca in ("Tabela 3 — DAS com a revenda", "Tabela 4 — ICMS-ST", "Tabela 5 — IPI", "999,57", "68,80"):
+        assert marca in pdf, marca
+
     sem_param = repo_d3._montar_vendas(emp, apuracoes, [], guias_outras, itens, [], adicoes)
     assert sem_param["st"]["totais"] is None and sem_param["st"]["ausentes"]
     sem_itens = repo_d3._montar_vendas(emp, apuracoes, [], guias_outras)

@@ -681,6 +681,69 @@
   </table>
   <p class="fonte">Fonte: erp.guia (DARE_GO_ST, GNRE_DF, GNRE_MG, GNRE_ES, DARF_IPI — estabelecimento Meia Ponte).</p>
 
+  {%- set v_st = vendas.get('st') -%}
+  {%- set v_ipi = vendas.get('ipi') -%}
+  {%- set v_seg = vendas.get('das_segregado') -%}
+  {% if v_st %}
+  <h2>3. Conferência pelas NF-e de venda (item a item)</h2>
+  <p class="tt">Tabela 3 — DAS com a revenda de importados no Anexo II</p>
+  <table>
+    <thead><tr><th>Competência</th><th class="num">Receita de importados</th><th class="num">Alíq. Anexo II</th><th class="num">DAS segregado</th><th class="num">DAS PGDAS-D</th><th class="num">Diferença</th></tr></thead>
+    <tbody>
+      {% for c in v_comps %}
+        <tr>
+          <td class="mono">{{ c.competencia }}</td>
+          <td class="num">{{ brl(c.receita_importados_centavos) if c.receita_importados_centavos is not none else '—' }}</td>
+          <td class="num mono">{{ pct(c.aliquota_anexo_ii_micro) if c.aliquota_anexo_ii_micro is not none else '—' }}</td>
+          <td class="num"><strong>{{ brl(c.das_segregado_centavos) if c.das_segregado_centavos is not none else '—' }}</strong></td>
+          <td class="num">{{ brl(c.das_declarado_centavos) if c.das_declarado_centavos is not none else '—' }}</td>
+          <td class="num">{{ brl(c.dif_segregado) if c.dif_segregado is not none else '—' }}</td>
+        </tr>
+      {% endfor %}
+      <tr class="total"><td>Total</td><td class="num">—</td><td class="num">—</td>
+        <td class="num">{{ brl(v_seg.das_segregado_centavos) }}</td>
+        <td class="num">{{ brl(v_tot.das_declarado_centavos) if v_tot.das_declarado_centavos is not none else '—' }}</td>
+        <td class="num">{{ brl(v_seg.dif_segregado) }}</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Importados = itens cujo NCM aparece nas DIs da empresa (importador equiparado a industrial: LC 123/2006, art. 18, § 4º, II; Res. CGSN 140/2018, art. 25, § 1º, II). Fonte: erp.documento_fiscal_item, erp.di_adicao e motor_fiscal.conferir_das.</p>
+
+  <p class="tt">Tabela 4 — ICMS-ST destacado × devido pela MVA original, por competência e UF</p>
+  {% if v_st.ausentes %}<p class="fonte"><strong>Parâmetro ausente:</strong> {{ v_st.ausentes|join(', ') }}</p>{% endif %}
+  <table>
+    <thead><tr><th>Competência</th><th>UF</th><th class="num">Itens</th><th class="num">ST destacado</th><th class="num">ST devido</th><th class="num">Dif. notas com ST</th><th class="num">ST não retida</th></tr></thead>
+    <tbody>
+      {% for l in v_st.linhas %}
+        <tr><td class="mono">{{ l.competencia }}</td><td class="mono">{{ l.uf }}</td><td class="num">{{ l.itens }}</td>
+          <td class="num">{{ brl(l.destacado_centavos) }}</td><td class="num"><strong>{{ brl(l.devido_centavos) }}</strong></td>
+          <td class="num">{{ brl(l.dif_com_st_centavos) }}</td><td class="num">{{ brl(l.nao_retida_centavos) }}</td></tr>
+      {% else %}
+        <tr><td colspan="7">—</td></tr>
+      {% endfor %}
+      {% if v_st.totais %}
+        <tr class="total"><td colspan="2">Total</td><td class="num">{{ v_st.totais.itens }}</td>
+          <td class="num">{{ brl(v_st.totais.destacado_centavos) }}</td><td class="num">{{ brl(v_st.totais.devido_centavos) }}</td>
+          <td class="num">{{ brl(v_st.totais.dif_com_st_centavos) }}</td><td class="num">{{ brl(v_st.totais.nao_retida_centavos) }}</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+  <p class="fonte">Memória: BC-ST = (item + IPI) × (1 + MVA original); ST = BC-ST × alíquota interna do destino − item × alíquota do ICMS próprio (4% interestadual de importado; interna em GO). Conv. ICMS 142/2018, cl. 11ª, § 1º, e 13ª, § 1º. Fonte: erp.item_tributo, erp.parametro_legal e motor_fiscal.conferir_st_vendas.</p>
+
+  <p class="tt">Tabela 5 — IPI destacado nas vendas × pago na DI × DARF</p>
+  <table>
+    <thead><tr><th>Competência</th><th class="num">IPI destacado</th><th class="num">IPI na DI</th><th class="num">DARF de IPI</th><th class="num">Crédito usado</th></tr></thead>
+    <tbody>
+      {% for l in v_ipi.linhas %}
+        <tr><td class="mono">{{ l.competencia }}</td><td class="num">{{ brl(l.ipi_destacado_centavos) }}</td><td class="num">{{ brl(l.ipi_di_centavos) }}</td>
+          <td class="num">{{ brl(l.darf_centavos) }}</td><td class="num">{{ brl(l.credito_usado_centavos) }}</td></tr>
+      {% endfor %}
+      <tr class="total"><td>Total</td><td class="num">{{ brl(v_ipi.totais.ipi_destacado_centavos) }}</td><td class="num">{{ brl(v_ipi.totais.ipi_di_centavos) }}</td>
+        <td class="num">{{ brl(v_ipi.totais.darf_centavos) }}</td><td class="num">{{ brl(v_ipi.totais.credito_usado_centavos) }}</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">No Simples não há crédito de IPI (LC 123/2006, art. 23); crédito usado = destacado − DARF. Fonte: erp.item_tributo, erp.di_adicao, erp.guia (DARF_IPI) e motor_fiscal.conferir_ipi_vendas.</p>
+  {% endif %}
+
   <div class="caixa at">
     <span class="rot">Achado fiscal — premissa a homologar</span>
     <p>{{ vendas.get('achado_ipi_st') or 'DARF de IPI fora do DAS e ICMS-ST para outras UFs: conferir inscrição de substituto nas UFs de destino e o tratamento do IPI do importador optante (premissa a homologar).' }}</p>
