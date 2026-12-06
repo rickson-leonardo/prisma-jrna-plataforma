@@ -1197,6 +1197,53 @@ def carregar_vendas() -> dict[str, Any]:
                           itens_rows, parametros_st, adicoes_rows)
 
 
+PRODUTO_SIMULACAO = "PN-9018"
+
+
+def carregar_simulacao_produto(codigo: str = PRODUTO_SIMULACAO) -> dict[str, Any]:
+    """Dados de uma unidade para a aba Simulacao_Produto da planilha (modelo do professor, aba "Produto A").
+
+    Entrada: o item na NF-e de entrada da primeira DI de 2026 (o total do item é o valor aduaneiro).
+    Venda: a primeira NF-e de venda em GO a contribuinte (CFOP 5.403) depois do registro dessa DI.
+    """
+    with conectar_pg() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT d.numero_di, d.data_registro, i.quantidade_micro, i.valor_total_centavos,
+                   (SELECT SUM(a.valor_aduaneiro_centavos) FROM erp.di_adicao a WHERE a.di_id = d.id) AS va_di_centavos,
+                   COALESCE(d.iof_centavos, 0) + COALESCE(d.siscomex_centavos, 0) + COALESCE(d.afrmm_centavos, 0)
+                       AS despesas_di_centavos
+            FROM erp.di d
+            JOIN erp.documento_fiscal df ON df.numero = d.numero_di AND df.tipo_documento = 'NFe_entrada_importacao'
+            JOIN erp.documento_fiscal_item i ON i.documento_fiscal_id = df.id AND i.codigo_item_documento = %s
+            ORDER BY d.data_registro, d.id
+            LIMIT 1
+            """,
+            (codigo,),
+        )
+        entrada = cur.fetchone()
+        if not entrada:
+            return {}
+        cur.execute(
+            """
+            SELECT d.numero, d.data_emissao, i.quantidade_micro, i.valor_total_centavos,
+                   COALESCE(SUM(t.valor_centavos) FILTER (WHERE t.tributo = 'IPI'), 0) AS ipi_centavos,
+                   COALESCE(SUM(t.valor_centavos) FILTER (WHERE t.tributo = 'ICMS_ST'), 0) AS st_centavos
+            FROM erp.documento_fiscal d
+            JOIN erp.documento_fiscal_item i ON i.documento_fiscal_id = d.id
+            LEFT JOIN erp.item_tributo t ON t.item_id = i.id
+            WHERE d.tipo_documento = 'NFe' AND i.codigo_item_documento = %s AND i.cfop = '5.403'
+              AND d.uf_destino = 'GO' AND d.ind_ie_destinatario = 1 AND d.data_emissao >= %s
+            GROUP BY d.id, i.id
+            ORDER BY d.data_emissao, d.id
+            LIMIT 1
+            """,
+            (codigo, entrada["data_registro"]),
+        )
+        venda = cur.fetchone()
+    return {"codigo": codigo, "entrada": dict(entrada), "venda": dict(venda) if venda else None}
+
+
 # -------------------------------------------------------------------------
 # ESTACAO F2: FLUXO DO SETOR FISCAL (7 ETAPAS) E INVENTARIO DE OBRIGACOES
 # -------------------------------------------------------------------------

@@ -229,6 +229,7 @@ def carregar_dados_dossie3() -> dict[str, Any]:
         "nfe_importacao": repo_d3.carregar_nfes_importacao(),
         "importacao": repo_d3.carregar_importacao(),
         "vendas": repo_d3.carregar_vendas(),
+        "simulacao": repo_d3.carregar_simulacao_produto(),
         "fechamento": repo_d3.carregar_fechamento_fiscal(),
         "nfse": repo_d3.carregar_auditoria_nfse(),
         "pendencias_total": sum(int(q["pendentes"]) + int(q["inconsistencias"]) for q in quarentena),

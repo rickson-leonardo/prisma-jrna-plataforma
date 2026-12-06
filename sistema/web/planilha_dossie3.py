@@ -243,9 +243,239 @@ def _montar_workbook_d3(d: dict[str, Any]) -> openpyxl.Workbook:
     ws_nfse.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
 
     _montar_aba_importacao(wb, d, linha_param_cat)
-    _montar_aba_vendas_simples(wb, d)
+    linhas_vs = _montar_aba_vendas_simples(wb, d)
     _montar_aba_icms_st(wb, d, linha_param_cat)
+    _montar_aba_estrutura(wb, linha_param_cat)
+    _montar_aba_simulacao(wb, d, linha_param_cat, linhas_vs)
     return wb
+
+
+NCM_PNEU = "4011.40.00"
+
+# Estrutura no formato da aba "Estrutura Tributária" do modelo do professor. A alíquota sai de Parametros_Fiscais.
+_ESTRUTURA_IMPORTACAO = (
+    ("Imposto de Importação (II)", "Entrada da mercadoria estrangeira no território nacional (registro da DI)",
+     "Valor aduaneiro (mercadoria + frete + seguro até o porto de descarga)", ("ii", NCM_PNEU),
+     "Decreto-Lei 37/1966, arts. 1º e 23; TEC"),
+    ("IPI na importação", "Desembaraço aduaneiro", "Valor aduaneiro + II", ("ipi", NCM_PNEU),
+     "RIPI (Decreto 7.212/2010), arts. 35, I, e 190, I, b; TIPI (Decreto 11.158/2022)"),
+    ("PIS/Pasep-Importação", "Entrada de bens estrangeiros no território nacional", "Valor aduaneiro",
+     ("pis_cofins_imp", f"PIS:{NCM_PNEU}"), "Lei 10.865/2004, arts. 3º, 4º, 7º, I, e 8º, § 5º (alíquota específica de pneus)"),
+    ("Cofins-Importação", "Entrada de bens estrangeiros no território nacional", "Valor aduaneiro",
+     ("pis_cofins_imp", f"COFINS:{NCM_PNEU}"), "Lei 10.865/2004, arts. 3º, 4º, 7º, I, e 8º, § 5º (alíquota específica de pneus)"),
+    ("ICMS-importação", "Desembaraço aduaneiro",
+     "Valor aduaneiro + II + IPI + IOF + PIS + Cofins + despesas aduaneiras (Siscomex, AFRMM), com o ICMS na própria base (por dentro)",
+     ("icms", "GO_IMPORTACAO"), "LC 87/1996, arts. 12, IX, e 13, V e § 1º, I; RCTE-GO"),
+)
+_ESTRUTURA_VENDA = (
+    ("DAS (Simples Nacional, Anexo II)", "Receita bruta mensal",
+     "Receita da revenda de importados (importador equiparado a industrial)", "Alíquota efetiva do Anexo II (aba Vendas_Simples)",
+     "LC 123/2006, art. 18, § 4º, II; Resolução CGSN 140/2018, art. 25, § 1º, II"),
+    ("IPI na saída (equiparado a industrial)", "Saída do produto importado do estabelecimento importador",
+     "Dentro do DAS (Anexo II); o optante não destaca IPI em DARF nem tem crédito do IPI da DI", "No DAS",
+     "RIPI, art. 9º, I; LC 123/2006, arts. 13, IV, e 23"),
+    ("PIS e Cofins", "Receita bruta", "Dentro do DAS. No regime normal seriam monofásicos no importador (Lei 10.485/2002, art. 5º); ver Dúvida 2 do Doc 09",
+     "No DAS", "LC 123/2006, art. 13, V e VI"),
+    ("ICMS próprio", "Saída da mercadoria", "Dentro do DAS; entra só como dedução no cálculo da ST",
+     ("icms", "ALIQ_INTERNA:GO"), "LC 123/2006, art. 13, VII; RCTE-GO"),
+    ("ICMS-ST (substituto: o importador)", "Saídas subsequentes até o consumidor final",
+     "(Valor da operação + IPI) × (1 + MVA original) × alíquota interna − ICMS da operação própria",
+     ("icms_st_mva", f"MVA:{NCM_PNEU}"), "Convênio ICMS 142/2018, cl. 11ª, § 1º, e Anexo XVI (CEST 16.003.00); RCTE-GO, Anexo VIII"),
+)
+
+
+def _aliq_estrutura(ws: Any, r: int, aliq: Any, linha_param_cat: dict[tuple[str, str], int]) -> None:
+    if isinstance(aliq, tuple) and aliq in linha_param_cat:
+        c = _cell(ws, r, 4, f"=Parametros_Fiscais!D{linha_param_cat[aliq]}", FX, "pct", True)
+        c.number_format = "0.00%"
+    else:
+        _cell(ws, r, 4, aliq if isinstance(aliq, str) else "—", TXT, "txt")
+
+
+def _montar_aba_estrutura(wb: openpyxl.Workbook, linha_param_cat: dict[tuple[str, str], int]) -> None:
+    """Aba no formato "Estrutura Tributária" do modelo do professor, para o pneu de moto (NCM 4011.40.00)."""
+    ws = wb.create_sheet("Estrutura_Tributaria")
+    r = _estilizar_cab_aba(
+        ws,
+        "ESTRUTURA TRIBUTÁRIA — PNEU DE MOTO IMPORTADO (NCM 4011.40.00)",
+        "Modelo do professor (aba \"Estrutura Tributária\") aplicado à Rota Sul, optante do Simples · alíquotas ligadas a Parametros_Fiscais",
+        5,
+    )
+    for titulo, linhas in (("NACIONALIZAÇÃO (importação direta)", _ESTRUTURA_IMPORTACAO),
+                           ("VENDA PELA IMPORTADORA OPTANTE DO SIMPLES", _ESTRUTURA_VENDA)):
+        _cell(ws, r, 1, titulo, TXT, "txt", True)
+        r += 1
+        _hdr(ws, r, ["Tributo", "Fato gerador", "Base de cálculo", "Alíquota", "Base legal"], freezes=False)
+        r += 1
+        for trib, fato, base, aliq, lei in linhas:
+            _cell(ws, r, 1, trib, TXT, "txt", True)
+            _cell(ws, r, 2, fato, TXT, "txt")
+            _cell(ws, r, 3, base, TXT, "txt")
+            _aliq_estrutura(ws, r, aliq, linha_param_cat)
+            _cell(ws, r, 5, lei, TXT, "txt")
+            r += 1
+        r += 1
+    _cell(ws, r, 1, "Valor aduaneiro: valor de transação (preço pago ou a pagar) mais transporte até o porto de descarga, "
+          "gastos de carga, descarga e manuseio e seguro (Acordo de Valoração Aduaneira; Regulamento Aduaneiro, art. 77).", TXT, "txt")
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=5)
+    ws.row_dimensions[r].height = 30
+    _ajustar_impressao(ws, {1: 30, 2: 36, 3: 52, 4: 14, 5: 46})
+    ws.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
+
+
+def _competencia_mm_aaaa(data: Any) -> str:
+    txt = data.isoformat() if hasattr(data, "isoformat") else str(data or "")
+    return f"{txt[5:7]}/{txt[:4]}" if len(txt) >= 7 and txt[4] == "-" else txt
+
+
+def _montar_aba_simulacao(
+    wb: openpyxl.Workbook,
+    d: dict[str, Any],
+    linha_param_cat: dict[tuple[str, str], int],
+    linhas_vs: dict[str, int],
+) -> None:
+    """Uma unidade do pneu, da importação à venda com ST (modelo do professor, aba "Produto A")."""
+    sim = d.get("simulacao") or {}
+    ent, ven = sim.get("entrada"), sim.get("venda")
+    chaves = [("ii", NCM_PNEU), ("ipi", NCM_PNEU), ("pis_cofins_imp", f"PIS:{NCM_PNEU}"),
+              ("pis_cofins_imp", f"COFINS:{NCM_PNEU}"), ("icms", "GO_IMPORTACAO")]
+    if not ent or any(k not in linha_param_cat for k in chaves):
+        return
+    par = {k: f"Parametros_Fiscais!D{linha_param_cat[k]}" for k in chaves}
+
+    ws = wb.create_sheet("Simulacao_Produto")
+    r = _estilizar_cab_aba(
+        ws,
+        f"SIMULAÇÃO DE UMA UNIDADE — {sim.get('codigo') or ''} (NCM {NCM_PNEU})",
+        "Modelo do professor (aba \"Produto A\") com dados reais do acervo · optante do Simples: tributos da importação são custo, sem crédito",
+        4,
+    )
+
+    def linha(rotulo: str, val: Any, tipo: str = FX, fmt: str = "brl", col: int = 2, bold: bool = False) -> int:
+        nonlocal r
+        _cell(ws, r, 1, rotulo, TXT, "txt", bold)
+        _cell(ws, r, col, val, tipo, fmt, bold)
+        r += 1
+        return r - 1
+
+    _cell(ws, r, 1, "DADOS DA IMPORTAÇÃO (NF-e de entrada e DI)", TXT, "txt", True)
+    r += 1
+    linha("DI", f"{ent.get('numero_di')} de {_competencia_mm_aaaa(ent.get('data_registro'))}", TXT, "txt")
+    q = linha("Quantidade do item na DI (un.)", int(ent.get("quantidade_micro") or 0) / 1_000_000, IN, "int")
+    va = linha("Valor aduaneiro do item (R$)", _r(ent.get("valor_total_centavos")), IN)
+    va_di = linha("Valor aduaneiro total da DI (R$)", _r(ent.get("va_di_centavos")), IN)
+    desp = linha("Despesas aduaneiras da DI: IOF, Siscomex e AFRMM (R$)", _r(ent.get("despesas_di_centavos")), IN)
+    vau = linha("Valor aduaneiro unitário (R$)", f"=ROUND(B{va}/B{q},2)", bold=True)
+    despu = linha("Despesas aduaneiras rateadas por unidade, pelo valor aduaneiro (R$)", f"=ROUND(B{desp}*B{va}/B{va_di}/B{q},2)")
+    r += 1
+
+    _cell(ws, r, 1, "IMPORTAÇÃO — POR UNIDADE", TXT, "txt", True)
+    r += 1
+    _hdr(ws, r, ["Tributo", "Base de cálculo (R$)", "Alíquota", "Valor (R$)"], freezes=False)
+    r += 1
+    r_ii = r
+    for nome, base, k in (
+        ("Imposto de Importação (II)", f"=B{vau}", chaves[0]),
+        ("IPI", f"=B{vau}+D{r_ii}", chaves[1]),
+        ("PIS-Importação", f"=B{vau}", chaves[2]),
+        ("Cofins-Importação", f"=B{vau}", chaves[3]),
+    ):
+        _cell(ws, r, 1, nome, TXT, "txt")
+        _cell(ws, r, 2, base, FX, "brl")
+        _cell(ws, r, 3, f"={par[k]}", FX, "pct").number_format = "0.00%"
+        _cell(ws, r, 4, f"=ROUND(B{r}*C{r},2)", FX, "brl")
+        r += 1
+    _cell(ws, r, 1, "ICMS-importação (por dentro, com as despesas aduaneiras)", TXT, "txt")
+    _cell(ws, r, 2, f"=ROUND((B{vau}+SUM(D{r_ii}:D{r - 1})+B{despu})/(1-C{r}),2)", FX, "brl")
+    _cell(ws, r, 3, f"={par[chaves[4]]}", FX, "pct").number_format = "0.00%"
+    _cell(ws, r, 4, f"=ROUND(B{r}*C{r},2)", FX, "brl")
+    r_icms = r
+    r += 1
+    tot_imp = linha("Total dos tributos da importação", f"=SUM(D{r_ii}:D{r_icms})", col=4, bold=True)
+    custo = linha("Custo unitário da mercadoria (valor aduaneiro + despesas + tributos; sem crédito)",
+                  f"=B{vau}+B{despu}+D{tot_imp}", col=4, bold=True)
+    r += 1
+
+    if not ven or ("icms_st_mva", f"MVA:{NCM_PNEU}") not in linha_param_cat or ("icms", "ALIQ_INTERNA:GO") not in linha_param_cat:
+        _ajustar_impressao(ws, {1: 62, 2: 22, 3: 14, 4: 18})
+        ws.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
+        return
+    mva = f"Parametros_Fiscais!D{linha_param_cat[('icms_st_mva', f'MVA:{NCM_PNEU}')]}"
+    aliq_go = f"Parametros_Fiscais!D{linha_param_cat[('icms', 'ALIQ_INTERNA:GO')]}"
+    comp = _competencia_mm_aaaa(ven.get("data_emissao"))
+
+    _cell(ws, r, 1, "DADOS DA VENDA (NF-e de venda em GO a contribuinte, CFOP 5.403)", TXT, "txt", True)
+    r += 1
+    linha("NF-e de venda", f"{ven.get('numero')} de {ven.get('data_emissao')}", TXT, "txt")
+    qv = linha("Quantidade do item (un.)", int(ven.get("quantidade_micro") or 0) / 1_000_000, IN, "int")
+    vv = linha("Valor do item (R$)", _r(ven.get("valor_total_centavos")), IN)
+    iv = linha("IPI destacado no item (R$)", _r(ven.get("ipi_centavos")), IN)
+    sv = linha("ICMS-ST destacado no item (R$)", _r(ven.get("st_centavos")), IN)
+    pu = linha("Preço de venda unitário (R$)", f"=ROUND(B{vv}/B{qv},2)", bold=True)
+    ipu = linha("IPI destacado por unidade (R$)", f"=ROUND(B{iv}/B{qv},2)")
+    stu = linha("ICMS-ST destacado por unidade (R$)", f"=ROUND(B{sv}/B{qv},2)")
+    r += 1
+
+    _cell(ws, r, 1, "VENDA — POR UNIDADE", TXT, "txt", True)
+    r += 1
+    _hdr(ws, r, ["Cálculo", "Base de cálculo (R$)", "Alíquota / MVA", "Valor (R$)"], freezes=False)
+    r += 1
+    _cell(ws, r, 1, "Base da ST = (preço + IPI) × (1 + MVA original)", TXT, "txt")
+    _cell(ws, r, 2, f"=ROUND((B{pu}+B{ipu})*(1+C{r}),2)", FX, "brl")
+    _cell(ws, r, 3, f"={mva}", FX, "pct").number_format = "0.00%"
+    r_bc = r
+    r += 1
+    _cell(ws, r, 1, "ICMS-ST total sobre a base", TXT, "txt")
+    _cell(ws, r, 2, f"=B{r_bc}", FX, "brl")
+    _cell(ws, r, 3, f"={aliq_go}", FX, "pct").number_format = "0.00%"
+    _cell(ws, r, 4, f"=ROUND(B{r}*C{r},2)", FX, "brl")
+    r_tot = r
+    r += 1
+    _cell(ws, r, 1, "(−) ICMS da operação própria", TXT, "txt")
+    _cell(ws, r, 2, f"=B{pu}", FX, "brl")
+    _cell(ws, r, 3, f"={aliq_go}", FX, "pct").number_format = "0.00%"
+    _cell(ws, r, 4, f"=ROUND(B{r}*C{r},2)", FX, "brl")
+    r_prop = r
+    r += 1
+    st_lei = linha("ICMS-ST a reter pela lei", f"=MAX(D{r_tot}-D{r_prop},0)", col=4, bold=True)
+    linha("ICMS-ST destacado na NF-e", f"=B{stu}", col=4)
+    linha("Diferença por unidade (lei − nota) — achado V-01", f"=D{st_lei}-B{stu}", col=4, bold=True)
+    r_das = None
+    if comp in linhas_vs:
+        _cell(ws, r, 1, f"DAS da venda — Anexo II de {comp} (inclui IPI, PIS, Cofins e ICMS próprio)", TXT, "txt")
+        _cell(ws, r, 2, f"=B{pu}", FX, "brl")
+        _cell(ws, r, 3, f"=Vendas_Simples!N{linhas_vs[comp]}", FX, "pct").number_format = "0.00%"
+        _cell(ws, r, 4, f"=ROUND(B{r}*C{r},2)", FX, "brl")
+        r_das = r
+        r += 1
+    r += 1
+
+    _cell(ws, r, 1, "RESULTADO POR UNIDADE (sem a ST, que é cobrada do comprador)", TXT, "txt", True)
+    r += 1
+    linha("Preço de venda", f"=B{pu}", col=4)
+    linha("(−) Custo unitário da mercadoria", f"=D{custo}", col=4)
+    if r_das is not None:
+        linha("(−) DAS da venda", f"=D{r_das}", col=4)
+        linha("Margem bruta por unidade", f"=D{r - 3}-D{r - 2}-D{r - 1}", col=4, bold=True)
+    else:
+        linha("Margem bruta por unidade", f"=D{r - 2}-D{r - 1}", col=4, bold=True)
+    r += 1
+
+    _cell(ws, r, 1, "REFERÊNCIA — REGIME NORMAL (modelo do professor; não se aplica ao optante)", TXT, "txt", True)
+    r += 1
+    for nome in ("PIS monofásico na venda pelo importador", "Cofins monofásica na venda pelo importador"):
+        _cell(ws, r, 1, nome, TXT, "txt")
+        _cell(ws, r, 2, f"=B{pu}", FX, "brl")
+        _cell(ws, r, 3, 0.02 if nome.startswith("PIS") else 0.095, IN, "pct").number_format = "0.00%"
+        _cell(ws, r, 4, f"=ROUND(B{r}*C{r},2)", FX, "brl")
+        r += 1
+    _cell(ws, r, 1, "Lei 10.485/2002, art. 5º. No Simples, PIS e Cofins estão dentro do DAS; se o regime monofásico "
+          "alcançar o importador optante, a receita sai da base desses tributos no DAS (Dúvida 2, Doc 09).", TXT, "txt")
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=4)
+    ws.row_dimensions[r].height = 30
+
+    _ajustar_impressao(ws, {1: 62, 2: 22, 3: 14, 4: 18})
+    ws.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
 
 
 def _montar_aba_icms_st(
@@ -499,7 +729,9 @@ def _montar_aba_importacao(
     ws_imp.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
 
 
-def _montar_aba_vendas_simples(wb: openpyxl.Workbook, d: dict[str, Any]) -> None:
+def _montar_aba_vendas_simples(wb: openpyxl.Workbook, d: dict[str, Any]) -> dict[str, int]:
+    """Monta a aba e devolve a linha de cada competência (para a Simulacao_Produto buscar a alíquota do Anexo II)."""
+    linhas: dict[str, int] = {}
     ws_vs = wb.create_sheet("Vendas_Simples")
     rv = _estilizar_cab_aba(
         ws_vs,
@@ -582,6 +814,7 @@ def _montar_aba_vendas_simples(wb: openpyxl.Workbook, d: dict[str, Any]) -> None
                                   f"(C{rv}*INDEX($J${anexo_ini}:$J${anexo_fim},{ii})-INDEX($K${anexo_ini}:$K${anexo_fim},{ii}))/C{rv})",
                   FX, "pct")
             _cell(ws_vs, rv, 15, f"=ROUND(M{rv}*N{rv},2)+ROUND((B{rv}-M{rv})*G{rv},2)", FX, "brl", True)
+            linhas[str(c.get("competencia") or "")] = rv
             if decl_c is not None:
                 _cell(ws_vs, rv, 16, f"=O{rv}-I{rv}", FX, "brl")
             else:
@@ -609,6 +842,7 @@ def _montar_aba_vendas_simples(wb: openpyxl.Workbook, d: dict[str, Any]) -> None
         },
     )
     ws_vs.oddFooter.left.text = "PRISMA JRNA · Rota Sul (Dossiê 3) · &F"
+    return linhas
 
 
 def gravar_xlsx_d3(d: dict[str, Any], caminho: Path) -> Path:
