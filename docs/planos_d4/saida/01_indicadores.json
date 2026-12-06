@@ -2029,12 +2029,12 @@
   },
   "premissas_apuradas": {
     "fonte": "Apuração automática (2026-01..2026-08, 8 meses) sobre base D4",
-    "provisorio_ate": "PB-T04-1",
+    "provisorio_ate": null,
     "rota_sul": {
       "receita_bruta": 23421184,
       "vendas_b2b": 17769931,
       "vendas_b2c": 5651253,
-      "pct_interestadual": "0",
+      "pct_interestadual": "0.0000",
       "importados": 19769770,
       "compras_nacionais": 0,
       "servicos_logisticos_aduaneiros": 1648238,
@@ -2046,7 +2046,7 @@
       "receita_bruta": 39711163,
       "vendas_b2b": 39635344,
       "vendas_b2c": 75819,
-      "pct_interestadual": "62.23361280607164285873583311",
+      "pct_interestadual": "62.2336",
       "importados": 13744507,
       "compras_nacionais": 523600,
       "servicos_logisticos_aduaneiros": 2696698,
@@ -2123,8 +2123,8 @@
       {
         "campo": "pct_interestadual",
         "enunciado": "0.00",
-        "apurado": "0",
-        "diferenca": "0.00",
+        "apurado": "0.0000",
+        "diferenca": "0.0000",
         "diferenca_pct": "0"
       }
     ],
@@ -2195,9 +2195,9 @@
       {
         "campo": "pct_interestadual",
         "enunciado": "62.23",
-        "apurado": "62.23361280607164285873583311",
-        "diferenca": "0.00361280607164285873583311",
-        "diferenca_pct": "0.005805569776061158180673485457"
+        "apurado": "62.2336",
+        "diferenca": "0.0036",
+        "diferenca_pct": "0.005784991161819058331994215009"
       }
     ],
     "conjunto": [
@@ -2267,9 +2267,9 @@
       {
         "campo": "pct_interestadual",
         "enunciado": "39.14357363413085212878273003",
-        "apurado": "39.14584614161102547385169512",
-        "diferenca": "0.00227250748017334506896509",
-        "diferenca_pct": "0.005805569776061158180673502484"
+        "apurado": "39.14583808640600673375884473",
+        "diferenca": "0.00226445227515460497611470",
+        "diferenca_pct": "0.005784991161819058331994213075"
       }
     ]
   },
@@ -2680,6 +2680,17 @@
       "valor_b": 265749910,
       "diferenca": 33483009,
       "evidencia": "Valor do saldo final de estoque em 31/08/2026 na planilha de coerência difere do saldo contábil de Estoques de mercadorias."
+    },
+    {
+      "codigo": "premissas_persistidas_vs_calculadas",
+      "empresa": "meia_ponte",
+      "periodo": "2026-01..2026-08",
+      "fonte_a": "erp.d4_premissas_apuradas",
+      "fonte_b": "Recálculo em memória",
+      "valor_a": "62.2336",
+      "valor_b": "62.23361280607164285873583311",
+      "diferenca": "-0.00001280607164285873583311",
+      "evidencia": "Premissa persistida em d4_premissas_apuradas (pct_interestadual) difere do recálculo em memória."
     }
   ]
 }

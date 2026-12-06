@@ -36,6 +36,22 @@ VELOCIDADE = 1   # SAPI: -10 a 10
 
 # Pronuncia para a voz neural (a legenda continua com a grafia oficial)
 PRONUNCIA_NEURAL = {
+    "Q1 a Q10": "Q um a Q dez",
+    "IABP": "I A B P",
+    "Diário de IA": "Diário de I A",
+    "uso de IA": "uso de I A",
+    "MoU": "Memorando",
+    "BPMN": "B P M N",
+    "RBT12": "R B T doze",
+    "VPL": "V P L",
+    "LTV": "L T V",
+    "EPP": "E P P",
+    "RLE": "R L E",
+    "DRE": "D R E",
+    "PDFs": "P D Fs",
+    "PDF": "P D F",
+    "H7": "H sete",
+    "JUCIS-DF": "Jucis D F",
     "CNAE 6920-6/02": "C N A E seis nove dois zero, traço seis, barra zero dois",
     "CNAEs": "C N A Es",
     "QSA": "Q S A",

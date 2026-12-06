@@ -203,7 +203,7 @@
         "fretes_sobre_vendas": 0,
         "outras_creditaveis": 1413427,
         "total_creditaveis": 22831436,
-        "pct_interestadual": "0"
+        "pct_interestadual": "0.0000"
       },
       "mensal": {
         "modelo_a": {
@@ -256,7 +256,7 @@
         "fretes_sobre_vendas": 1060139,
         "outras_creditaveis": 2112090,
         "total_creditaveis": 20137035,
-        "pct_interestadual": "62.23361280607164285873583311"
+        "pct_interestadual": "62.2336"
       },
       "mensal": {
         "modelo_a": {
@@ -383,7 +383,7 @@
         "fretes_sobre_vendas": 0,
         "outras_creditaveis": 0,
         "total_creditaveis": 0,
-        "pct_interestadual": "0.00"
+        "pct_interestadual": "0.0000"
       },
       "mensal": {
         "modelo_a": {
@@ -434,7 +434,7 @@
         "fretes_sobre_vendas": 0,
         "outras_creditaveis": 0,
         "total_creditaveis": 0,
-        "pct_interestadual": "0.00361280607164285873583311"
+        "pct_interestadual": "0.0036"
       },
       "mensal": {
         "modelo_a": {

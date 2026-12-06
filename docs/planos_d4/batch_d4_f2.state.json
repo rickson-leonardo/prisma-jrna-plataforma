@@ -1,0 +1,76 @@
+{
+  "batch": "d4-fase2",
+  "runnerPid": 9268,
+  "tasks": {
+    "F2-01": {
+      "status": "validating",
+      "attempt": 1,
+      "startedAt": "2026-12-06T23:28:55.107Z",
+      "endedAt": null,
+      "lastFeedback": null
+    },
+    "F2-02": {
+      "status": "running",
+      "attempt": 2,
+      "startedAt": "2026-12-06T23:28:53.930Z",
+      "endedAt": null,
+      "lastFeedback": "A parallel task modified overlapping lines on the target branch, causing a merge conflict. Re-apply your changes cleanly on the updated files:\nerror: your local changes would be overwritten by cherry-pick.\nhint: commit your changes or stash them to proceed.\nfatal: cherry-pick failed\n"
+    },
+    "F2-03": {
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T23:28:50.786Z",
+      "endedAt": "2026-12-06T23:35:25.566Z",
+      "lastFeedback": null
+    },
+    "F2-05": {
+      "status": "pending",
+      "attempt": 0,
+      "startedAt": null,
+      "endedAt": null,
+      "lastFeedback": null
+    },
+    "F2-06": {
+      "status": "pending",
+      "attempt": 0,
+      "startedAt": null,
+      "endedAt": null,
+      "lastFeedback": null
+    },
+    "F2-07": {
+      "status": "pending",
+      "attempt": 0,
+      "startedAt": null,
+      "endedAt": null,
+      "lastFeedback": null
+    },
+    "F2-08": {
+      "status": "pending",
+      "attempt": 0,
+      "startedAt": null,
+      "endedAt": null,
+      "lastFeedback": null
+    },
+    "F2-09": {
+      "status": "pending",
+      "attempt": 0,
+      "startedAt": null,
+      "endedAt": null,
+      "lastFeedback": null
+    },
+    "F2-10": {
+      "status": "pending",
+      "attempt": 0,
+      "startedAt": null,
+      "endedAt": null,
+      "lastFeedback": null
+    },
+    "F2-11": {
+      "status": "pending",
+      "attempt": 0,
+      "startedAt": null,
+      "endedAt": null,
+      "lastFeedback": null
+    }
+  }
+}

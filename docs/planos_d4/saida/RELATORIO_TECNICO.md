@@ -13,7 +13,7 @@ Síntese numérica produzida automaticamente a partir da base carregada e dos c�
 7. **Simulação no conjunto (cenário apurado, alíquotas didáticas):** Modelo A recolhe R$ 22.096,32/mês (R$ 265.155,84/ano); Modelo B recolhe R$ 20.163,86/mês (R$ 241.966,32/ano), diferença de -R$ 1.932,46/mês.
 8. **Crédito para clientes B2B no conjunto:** passa de R$ 20.091,85/mês no Modelo A para R$ 57.405,27/mês no Modelo B, ganho mensal de R$ 37.313,42.
 9. **Conciliação e conferência contábil:** Rota Sul conciliou 692 movimentos bancários com a contabilidade; Meia Ponte não possui contabilidade (1 achado crítico) e teve 8 NF-e sem recebimento no extrato.
-10. **Sinais, divergências e evidências:** R$ 700.000,00 em aportes e R$ 996.170,12 em retiradas de sócios; 8 pagamentos de pró-labore; 55 divergências registradas; 13 evidências selecionadas.
+10. **Sinais, divergências e evidências:** R$ 700.000,00 em aportes e R$ 996.170,12 em retiradas de sócios; 8 pagamentos de pró-labore; 56 divergências registradas; 13 evidências selecionadas.
 
 ## 2. Perguntas da Parte II respondíveis por número
 
@@ -362,6 +362,7 @@ Teto legal considerado: R$ 4.800.000,00 (LC 123/2006, art. 3º, II). Projeção 
 | Rota Sul | nfe_compra_vs_extrato | 2026-01..2026-08 | erp.documento_fiscal (NFe_compra 2026) | Extrato bancário (compra_mercadoria 2026) | R$ 3.460,84 | R$ 0,00 | R$ 3.460,84 | Diferença entre total de NFe_compra e categoria compra_mercadoria no extrato (rota_sul); parte refere-se a material de consumo/escritório (346084 centavos). |
 | Meia Ponte | nfe_importacao_vs_cambio | 2026-01..2026-08 | erp.documento_fiscal (NFe_entrada_importacao) | erp.cambio (valor_total_brl_centavos 2026) | R$ 1.954.463,61 | R$ 1.099.560,57 | R$ 854.903,04 | Valor total das NF-e de entrada de importação inclui tributos aduaneiros/despesas de nacionalização além do câmbio (meia_ponte). |
 | Rota Sul | estoque_ficha_vs_contabil | 2026-08 | acervo.ext_estoque_linha (Coerência 2025-2026) | erp.saldo (1.1.05.001 Estoques de mercadorias) | R$ 2.992.329,19 | R$ 2.657.499,10 | R$ 334.830,09 | Valor do saldo final de estoque em 31/08/2026 na planilha de coerência difere do saldo contábil de Estoques de mercadorias. |
+| Meia Ponte | premissas_persistidas_vs_calculadas | 2026-01..2026-08 | erp.d4_premissas_apuradas | Recálculo em memória | 62.2336 | 62.23361280607164285873583311 | -0.00001280607164285873583311 | Premissa persistida em d4_premissas_apuradas (pct_interestadual) difere do recálculo em memória. |
 
 ### 6.3 Fonte × fonte — Conciliação bancária
 
