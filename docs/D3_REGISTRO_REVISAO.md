@@ -68,9 +68,9 @@ Premissas no banco: **PR-D3-01** (`cons:d3:f1:q09`, cadastro) e **PR-D3-02** (`c
 Revisão do inventário com o que a F6 mostrou. Só texto e aplicabilidade; nenhum valor calculado.
 
 - **DARF de IPI:** passa a "não se aplica". No Simples, o IPI da revenda está no DAS (Anexo II), e o IPI da importação é pago na DI. Os DARFs pagos são indevidos (V-03).
-- **DIFAL:** passa a "não se aplica" ao optante remetente (STF, ADI 5464). O valor pago é indébito (V-04). Fica pendente até a contadora confirmar o mérito no STF.
+- **DIFAL:** passa a "não se aplica" ao optante remetente. O valor pago é indébito (V-04). _Fonte corrigida em 06/12 (SQL 20): a liminar da ADI 5464 (2016) foi absorvida pelo julgamento de 2021 (ADI 5469 e Tema 1093), que declarou a cláusula nona do Conv. 93/2015 inconstitucional desde 2016; a LC 190/2022 não tratou do Simples. Risco: há estados que cobram._
 - **PGDAS-D:** acrescenta a segregação da revenda de importados no Anexo II (V-03).
-- **GNRE-ST:** acrescenta os achados V-01 (MVA ajustada) e V-02 (ST não retida para o ES).
+- **GNRE-ST:** acrescenta os achados V-01 (MVA errada e MVA ajustada) e V-02 (ST não retida para o ES).
 - **EFD ICMS/IPI:** dispensada enquanto a receita ficar abaixo do sublimite.
 - **Nova:** Livro Registro de Entradas (Res. CGSN 140/2018, art. 63, III).
 - **DeSTDA:** continua em vigor em 2026 (conferido).
@@ -134,10 +134,13 @@ Regra adotada: o banco guarda só **dados de entrada** (valores dos documentos e
 Fonte dos números abaixo: scripts `conferir_vendas.py` e `analisar_f6.py`, que leem as 183 NF-e de venda em PDF. Na plataforma, os mesmos valores saem do motor (`conferir_das`, `conferir_st_vendas`, `conferir_ipi_vendas`).
 
 - **Receita:** a receita das NF-e é igual à do PGDAS-D de jan. a jul. O DAS pelo Anexo I é igual ao declarado (R$ 186.359,07).
-- **V-01:** ICMS-ST retido a maior em 65 NF-e interestaduais, R$ 46.170,64. A empresa usou a MVA ajustada; um optante do Simples usa a MVA original (Conv. ICMS 142/2018, cl. 11ª, § 1º).
-- **V-02:** ST não retida nas NF 3273 e 3278 (ES), R$ 4.671,42.
+- **V-01 (revisto em 06/12, SQL 20):** ICMS-ST retido **a menor**, R$ 75.502,11 (devido pela lei − destacado nas notas com ST). Dois erros do caso:
+  - as notas partem da MVA de 32%, que na tabela legal é a de pneus de caminhão e ônibus (CEST 16.002.00); para pneu de moto (16.003.00) a lei dá **60%** (RCTE-GO, Anexo VIII, Ap. II, item 3.0, Decreto 10.799/2025; RICMS-MG/2023, Anexo VII, Parte 2). Câmara de ar: 45%, igual às notas;
+  - 65 NF-e interestaduais aplicaram MVA ajustada (DF 58,4%, ES 52,67%, MG 54,54%, todas a partir de 32%); o optante usa a MVA original (Conv. ICMS 142/2018, cl. 11ª, § 1º).
+  - A primeira versão (32% como premissa, "ST a maior R$ 46.170,64") foi descartada: o grupo decidiu seguir a lei porque o caso tem erros propositais. DF e ES não foram conferidos na legislação local (mesmo convênio 102/2017).
+- **V-02:** ST não retida nas NF 3273 e 3278 (ES), R$ 5.664,40 com a MVA da lei (era R$ 4.671,42 com 32%).
 - **V-03:** IPI recolhido por DARF com crédito da DI (R$ 169.136,88 de jan. a jul.). Um optante não tem crédito (LC 123/2006, art. 23). Com a revenda de importados no Anexo II (importador equiparado a industrial), o DAS fica R$ 10.007,91 maior.
-- **V-04:** DIFAL de R$ 912,75 pago para não contribuinte: é um risco (STF, ADI 5464).
+- **V-04:** DIFAL de R$ 912,75 pago para não contribuinte: indevido para o optante (STF, ADI 5469 e Tema 1093), com risco de cobrança estadual.
 - **V-05:** problemas formais: CFOP 6.404 nas NF-e de MG de junho, CST 04 e razão social com "ME" com RBT12 acima de R$ 360 mil.
 - **Decisão:** V-01 a V-05 entram no Doc 06 como achados oficiais.
 - **Sistema:** Anexo II no motor; DAS segregado; ST por item; IPI destacado × DI × DARF. A página F6 tem as Tabelas F6.3 a F6.5. A migração 013 grava a UF e o indicador de IE do destino. Os parâmetros `icms_st` (MVA por NCM, alíquota interna por UF, 4% interestadual) ficam `pendente_revisao`.
@@ -191,9 +194,9 @@ Uma conferência por script achou erros da importação antiga (feita com extra�
 | 1 Cadastro | com divergência | NF-04 (origem Índia × "Singapura/China"), NF-05, V-05 ("ME") |
 | 2 Documentos | concluída | todos os documentos e comprovantes do mês no acervo |
 | 3 Faturamento | concluída | NF-e = PGDAS-D; conciliação bancária fica para o D4 |
-| 4 Apuração | com divergência | ICMS-importação a menor (NF-01, IMP-01); DAS sem Anexo II (V-03); ST pela MVA ajustada (V-01) |
+| 4 Apuração | com divergência | Tributos federais e ICMS da DI a menor (IMP-01, NF-01, IMP-02); DAS sem Anexo II (V-03); ST a menor pela MVA errada (V-01) |
 | 5 Declarações | com divergência | PGDAS-D a retificar; DeSTDA sem recibo no acervo |
-| 6 Guias | com divergência | todas pagas; DAS e DARE abaixo do devido, GNRE acima; sem DARF de IPI em 02/2026 |
+| 6 Guias | com divergência | todas pagas e abaixo do devido; sem DARF de IPI em 02/2026 porque usou o crédito do IPI da DI |
 | 7 Evidências | em andamento | faltam retificações e guias complementares |
 
 - **Achados novos da revisão do acervo:** (a) não há DARF de IPI de 02/2026 porque a empresa usou como crédito o IPI pago na DI de 13/02, que cobriu o IPI destacado nas vendas do mês; a sobra do crédito foi usada em março (Tabela F6.5). O optante não tem esse crédito (LC 123/2006, art. 23), e pela posição do grupo o IPI da revenda vai para o DAS (V-03). _Correção em 05/12: a primeira versão do SQL 18 dizia só "quebra de padrão"; o texto dos passos 4 e 6 é corrigido no SQL 20._ (b) não há recibo de DeSTDA em nenhum mês, mas o inventário (F2) diz que ela é obrigatória.
@@ -237,3 +240,10 @@ Autoavaliação dos 19 critérios (`19_regua_p1_p10.sql`), na escala 0–4 do D2
 
 - Status `pendente_revisao`: a RT homologa na tela de sustentação.
 - Para virar 4 em P7: fechar a Dúvida 2 (monofásico) e levar a segregação ao motor. Em P8: conciliar o extrato no D4.
+
+### SQL 20 — MVA pela lei e homologação (`20_mva_lei_e_homologacao.sql`)
+
+- MVA do pneu de moto 32% → 60% (ver V-01); o motor recalcula F6.4 e F7.3 sozinho.
+- DIFAL com a fonte certa; PR-D3-04 revista (MVA da lei, não da nota); Risco 2 corrigido; passos 4 e 6 da F7 corrigidos.
+- Conclusão do Doc 06 (`sec:d3:06:conclusao`) com V-01 a V-05, sem valores digitados.
+- Homologa os 36 itens pendentes do D3: 7 parâmetros, 1 obrigação, 2 dúvidas, 7 passos e 19 notas.

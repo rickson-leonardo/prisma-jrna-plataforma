@@ -5,7 +5,9 @@ IPI pago nas DIs (erp.di_adicao). Saídas: tabelas por mês. Só leitura.
 Regras simuladas:
 - ICMS-ST de optante do Simples: MVA original (Conv. ICMS 142/2018, cl. 11ª, § 1º), sem MVA ajustada;
   dedução do ICMS próprio: alíquota interestadual (4%, importado) ou interna (cl. 13ª, § 1º).
-  MVA original por produto, lida nas vendas internas (GO) das próprias notas: pneu 32%, câmara 45%.
+  MVA original por produto, pela lei: pneu de moto 60% (RCTE-GO, Anexo VIII, Ap. II, item 3.0; RICMS-MG/2023,
+  Anexo VII, Parte 2, item 16.003.00), câmara 45% (item 16.008.00). As notas do caso partem de 32%, que é a MVA
+  de pneus de caminhão e ônibus (16.002.00): erro do caso, corrigido em 06/12/2026.
 - DAS: receita de revenda de importados no Anexo II (importador equiparado a industrial) e nacionais no Anexo I.
 Uso: python docs/revisao_d3_sql/analisar_f6.py "../D4/Goiania_PDFs_individuais"
 """
@@ -20,7 +22,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 import conferir_vendas as cv  # noqa: E402
 from sistema.erp.motor_contabil import aliquota_efetiva_simples  # noqa: E402
 
-MVA = {"PN": D("0.32"), "CA": D("0.45")}
+MVA = {"PN": D("0.60"), "CA": D("0.45")}
+MVA_DAS_NOTAS = D("0.32")  # base que as NF-e do caso usam; acima disso, a nota aplicou MVA ajustada
 ALIQ_INTER_IMPORTADO = D("0.04")
 ANEXO_II = [(18000000, D("0.045"), 0), (36000000, D("0.078"), 594000), (72000000, D("0.10"), 1386000),
             (180000000, D("0.112"), 2250000), (360000000, D("0.147"), 8550000), (480000000, D("0.30"), 72000000)]
@@ -79,12 +82,12 @@ def main(raiz):
                     m["_tot"]["st_omitida"] += c(st)
                 else:
                     m["_tot"]["st_dif_mva"] += c(st) - c(i["st"])
-                    if nf["mva"] is not None and not interna and nf["mva"] != MVA["PN"]:
+                    if nf["mva"] is not None and not interna and nf["mva"] != MVA_DAS_NOTAS:
                         mva_aj.add(nf["numero"])
     resumo = m.pop("_tot")
     difal = {uf: sum(GUIAS["GNRE_" + uf].values()) - sum(m[k]["st_dest_" + uf] for k in m) for uf in ("DF", "ES", "MG")}
     print(f"ST não retida (NF-e sem ST para contribuinte): {brl(resumo['st_omitida'])}")
-    print(f"ST retida a maior pela MVA ajustada (devido − destacado nas NF-e com ST): {brl(resumo['st_dif_mva'])}")
+    print(f"ST devido pela lei − destacado nas NF-e com ST (positivo = retido a menor): {brl(resumo['st_dif_mva'])}")
     print(f"GNRE além do ST das notas (DIFAL de vendas a consumidor final), por UF: " + ", ".join(f"{k}={brl(v)}" for k, v in difal.items()) + f" | total {brl(sum(difal.values()))}")
     comps = sorted(m, key=lambda x: x[3:] + x[:2])
     print(f"NF-e: {len(nfs)} | sem ST para contribuinte (pneu/câmara): {sorted(omitidas)}")
