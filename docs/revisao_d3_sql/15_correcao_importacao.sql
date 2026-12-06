@@ -1171,4 +1171,468 @@ DO $$ DECLARE n int; BEGIN
   IF n <> 71 THEN RAISE EXCEPTION 'G03 documentos com as partes do PDF: esperado 71, achado %', n; END IF;
 END $$;
 
+-- ===== G06: desconto comercial gravado como item positivo (174 NF-e da Rota Sul) =====
+CREATE TEMP TABLE g06_desc (chave text PRIMARY KEY, desconto bigint) ON COMMIT DROP;
+INSERT INTO g06_desc VALUES
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M02_2025-02-02_TRF928850_01_NFe-1259.pdf:1', 74027),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M06_2025-02-06_TRF128600_01_NFe-1260.pdf:1', 11994),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M07_2025-02-07_TRF286629_01_NFe-1262.pdf:1', 44964),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M08_2025-02-08_TRF533324_01_NFe-1263.pdf:1', 50795),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M09_2025-02-09_TRF629706_01_NFe-1261.pdf:1', 71439),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M13_2025-02-13_TRF284508_01_NFe-1264.pdf:1', 55615),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M14_2025-02-14_TRF290775_01_NFe-1265.pdf:1', 31519),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M22_2025-02-22_TRF963477_01_NFe-1266.pdf:1', 37831),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M28_2025-02-28_DEB297080_01_NFe-compra-001830.pdf:1', 113),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M01_2025-03-03_TRF997874_01_NFe-1268.pdf:1', 55909),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M05_2025-03-03_TRF653233_01_NFe-1267.pdf:1', 57963),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M08_2025-03-07_TRF877248_01_NFe-1269.pdf:1', 31188),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M13_2025-03-15_TRF649442_01_NFe-1272.pdf:1', 28656),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M15_2025-03-19_TRF628692_01_NFe-1271.pdf:1', 28652),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M18_2025-03-20_TRF316276_01_NFe-1270.pdf:1', 34293),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M19_2025-03-20_TRF658216_01_NFe-1274.pdf:1', 11642),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M20_2025-03-20_TRF657443_01_NFe-1273.pdf:1', 45001),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M25_2025-03-26_TRF645249_01_NFe-1275.pdf:1', 12480),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M04_2025-04-03_TRF643300_01_NFe-1277.pdf:1', 25530),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M05_2025-04-04_TRF279527_01_NFe-1276.pdf:1', 20425),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M10_2025-04-09_TRF545260_01_NFe-1279.pdf:1', 35159),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M11_2025-04-10_TRF361327_01_NFe-1278.pdf:1', 23250),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M13_2025-04-12_TRF350434_01_NFe-1280.pdf:1', 46763),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M16_2025-04-15_TRF588172_01_NFe-1281.pdf:1', 33970),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M20_2025-04-17_TRF818180_01_NFe-1283.pdf:1', 26378),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M23_2025-04-18_TRF666442_01_NFe-1282.pdf:1', 36205),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M30_2025-04-25_TRF746823_01_NFe-1284.pdf:1', 23212),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M03_2025-05-08_TRF736538_01_NFe-1286.pdf:1', 84779),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M04_2025-05-09_TRF623131_01_NFe-1285.pdf:1', 78707),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M07_2025-05-12_TRF824254_01_NFe-1287.pdf:1', 15250),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M10_2025-05-15_TRF141115_01_NFe-1288.pdf:1', 27086),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M12_2025-05-17_TRF128037_01_NFe-1289.pdf:1', 36546),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M17_2025-05-23_TRF511213_01_NFe-1290.pdf:1', 27494),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M19_2025-05-24_TRF974645_01_NFe-1292.pdf:1', 54202),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M25_2025-05-28_TRF413182_01_NFe-1291.pdf:1', 53282),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M01_2025-06-01_TRF946178_01_NFe-1293.pdf:1', 15105),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M03_2025-06-03_TRF615830_01_NFe-1295.pdf:1', 90694),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M04_2025-06-04_TRF478381_01_NFe-1294.pdf:1', 64644),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M08_2025-06-08_TRF408845_01_NFe-1296.pdf:1', 22357),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M12_2025-06-12_TRF884103_01_NFe-1297.pdf:1', 59337),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M15_2025-06-19_TRF447647_01_NFe-1298.pdf:1', 11802),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M23_2025-06-23_TRF634802_01_NFe-1299.pdf:1', 46907),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M29_2025-06-25_TRF263531_01_NFe-1300.pdf:1', 29878),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M01_2025-07-02_TRF893989_01_NFe-1301.pdf:1', 32142),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M03_2025-07-04_TRF126281_01_NFe-1302.pdf:1', 71298),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M05_2025-07-06_TRF773111_01_NFe-1305.pdf:1', 21964),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M06_2025-07-07_TRF286051_01_NFe-1304.pdf:1', 9763),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M08_2025-07-09_TRF454897_01_NFe-1303.pdf:1', 32729),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M10_2025-07-11_TRF227959_01_NFe-1306.pdf:1', 32877),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M12_2025-07-13_TRF982397_01_NFe-1307.pdf:1', 26983),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M16_2025-07-17_TRF737943_01_NFe-1308.pdf:1', 46451),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M24_2025-07-28_TRF206933_01_NFe-1309.pdf:1', 25747),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M01_2025-08-05_TRF189653_01_NFe-1310.pdf:1', 56630),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M05_2025-08-09_TRF906261_01_NFe-1312.pdf:1', 31883),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M06_2025-08-10_TRF999803_01_NFe-1311.pdf:1', 29692),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M10_2025-08-14_TRF794051_01_NFe-1313.pdf:1', 32766),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M17_2025-08-20_TRF559653_01_NFe-1314.pdf:1', 47370),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M24_2025-08-27_TRF898031_01_NFe-1315.pdf:1', 16253),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M25_2025-08-27_TRF262178_01_NFe-1316.pdf:1', 62678),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M27_2025-08-28_TRF787650_01_NFe-1317.pdf:1', 46695),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M01_2025-09-04_TRF203294_01_NFe-1318.pdf:1', 28558),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M04_2025-09-07_TRF444377_01_NFe-1319.pdf:1', 29302),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M05_2025-09-08_TRF242442_01_NFe-1320.pdf:1', 64538),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M06_2025-09-09_TRF228569_01_NFe-1321.pdf:1', 11232),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M12_2025-09-15_TRF706720_01_NFe-1322.pdf:1', 38328),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M14_2025-09-18_TRF797997_01_NFe-1324.pdf:1', 34337),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M17_2025-09-21_TRF338270_01_NFe-1323.pdf:1', 73738),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M19_2025-09-24_TRF978504_01_NFe-1326.pdf:1', 31055),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M21_2025-09-25_TRF285101_01_NFe-1327.pdf:1', 27245),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M24_2025-09-26_TRF785248_01_NFe-1325.pdf:1', 16948),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M08_2025-10-09_TRF548758_01_NFe-1328.pdf:1', 31440),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M14_2025-10-15_TRF188210_01_NFe-1330.pdf:1', 11323),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M15_2025-10-15_TRF997407_01_NFe-1329.pdf:1', 20253),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M18_2025-10-17_TRF112580_01_NFe-1333.pdf:1', 75980),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M19_2025-10-17_TRF214055_01_NFe-1331.pdf:1', 26376),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M20_2025-10-18_TRF110239_01_NFe-1332.pdf:1', 38211),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M21_2025-10-19_TRF710644_01_NFe-1334.pdf:1', 47365),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M01_2025-11-01_TRF976435_01_NFe-1335.pdf:1', 27339),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M02_2025-11-02_TRF609065_01_NFe-1336.pdf:1', 28072),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M03_2025-11-03_TRF430999_01_NFe-1337.pdf:1', 13629),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M15_2025-11-15_TRF659538_01_NFe-1338.pdf:1', 52826),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M18_2025-11-21_TRF647180_01_NFe-1340.pdf:1', 78839),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M20_2025-11-24_TRF889823_01_NFe-1339.pdf:1', 58748),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M24_2025-11-27_TRF811860_01_NFe-1341.pdf:1', 33206),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M05_2025-12-05_TRF451019_01_NFe-1342.pdf:1', 41615),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M06_2025-12-06_TRF351313_01_NFe-1343.pdf:1', 36403),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M12_2025-12-12_TRF504635_01_NFe-1347.pdf:1', 29828),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M13_2025-12-13_TRF891132_01_NFe-1345.pdf:1', 71675),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M14_2025-12-14_TRF371021_01_NFe-1346.pdf:1', 28247),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M16_2025-12-15_TRF926295_01_NFe-1344.pdf:1', 54630),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M19_2025-12-18_TRF659351_01_NFe-1348.pdf:1', 25359),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M23_2025-12-22_TRF374099_01_NFe-1349.pdf:1', 17963),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M01_2026-01-03_TRF954178_01_NFe-1353.pdf:1', 74947),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M03_2026-01-05_TRF532928_01_NFe-1351.pdf:1', 41164),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M05_2026-01-07_TRF636346_01_NFe-1352.pdf:1', 49832),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M06_2026-01-08_TRF363774_01_NFe-1350.pdf:1', 46072),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M17_2026-01-19_TRF545252_01_NFe-1354.pdf:1', 82771),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M21_2026-01-23_TRF363399_01_NFe-1355.pdf:1', 30126),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M23_2026-01-25_DEB681881_01_NFe-compra-001838.pdf:1', 2621),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M25_2026-01-27_TRF535508_01_NFe-1358.pdf:1', 50631),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M26_2026-01-27_TRF771275_01_NFe-1356.pdf:1', 45260),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M27_2026-01-28_TRF594491_01_NFe-1357.pdf:1', 61322),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M02_2026-02-05_TRF185887_01_NFe-1359.pdf:1', 50859),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M09_2026-02-12_TRF220272_01_NFe-1360.pdf:1', 62830),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M13_2026-02-16_TRF632487_01_NFe-1361.pdf:1', 62356),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M15_2026-02-16_DEB407871_01_NFe-compra-001861.pdf:1', 1891),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M17_2026-02-18_TRF714494_01_NFe-1362.pdf:1', 45151),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M19_2026-02-20_TRF947178_01_NFe-1364.pdf:1', 87290),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M21_2026-02-21_TRF180874_01_NFe-1363.pdf:1', 74053),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M23_2026-02-25_TRF271684_01_NFe-1365.pdf:1', 25396),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M24_2026-02-27_TRF817891_01_NFe-1366.pdf:1', 70742),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M01_2026-03-06_TRF321733_01_NFe-1368.pdf:1', 49184),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M02_2026-03-07_TRF112152_01_NFe-1367.pdf:1', 53481),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M07_2026-03-12_TRF142248_01_NFe-1370.pdf:1', 89404),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M08_2026-03-13_TRF648847_01_NFe-1369.pdf:1', 50222),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M14_2026-03-20_TRF690647_01_NFe-1371.pdf:1', 77734),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M17_2026-03-22_TRF780737_01_NFe-1376.pdf:1', 58780),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M18_2026-03-23_TRF813947_01_NFe-1372.pdf:1', 66631),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M19_2026-03-23_TRF350577_01_NFe-1374.pdf:1', 48675),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M21_2026-03-25_TRF717742_01_NFe-1375.pdf:1', 27170),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M22_2026-03-25_TRF221144_01_NFe-1373.pdf:1', 65036),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M02_2026-04-01_TRF866001_01_NFe-1379.pdf:1', 56359),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M04_2026-04-03_TRF479385_01_NFe-1377.pdf:1', 40213),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M05_2026-04-04_TRF929571_01_NFe-1380.pdf:1', 43264),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M07_2026-04-06_TRF502919_01_NFe-1378.pdf:1', 89616),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M08_2026-04-07_TRF100856_01_NFe-1382.pdf:1', 46365),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M10_2026-04-09_TRF578250_01_NFe-1381.pdf:1', 50184),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M12_2026-04-11_TRF610759_01_NFe-1383.pdf:1', 59194),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M19_2026-04-19_DEB509784_01_NFe-compra-001862.pdf:1', 603),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M24_2026-04-24_TRF107329_01_NFe-1384.pdf:1', 66070),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M01_2026-05-07_TRF844228_01_NFe-1385.pdf:1', 30756),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M05_2026-05-11_TRF444284_01_NFe-1386.pdf:1', 46910),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M08_2026-05-14_TRF588171_01_NFe-1387.pdf:1', 31732),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M09_2026-05-15_TRF658438_01_NFe-1389.pdf:1', 106668),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M12_2026-05-18_TRF188128_01_NFe-1390.pdf:1', 58711),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M13_2026-05-19_TRF165531_01_NFe-1388.pdf:1', 92460),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M18_2026-05-25_TRF605638_01_NFe-1392.pdf:1', 47014),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M22_2026-05-26_TRF422437_01_NFe-1391.pdf:1', 95324),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M03_2026-06-05_TRF101794_01_NFe-1394.pdf:1', 29592),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M05_2026-06-07_TRF138433_01_NFe-1393.pdf:1', 74589),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M10_2026-06-12_TRF799270_01_NFe-1395.pdf:1', 83366),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M12_2026-06-14_TRF416894_01_NFe-1396.pdf:1', 75648),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M17_2026-06-19_TRF754173_01_NFe-1397.pdf:1', 79730),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M20_2026-06-21_TRF430208_01_NFe-1398.pdf:1', 79680),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M24_2026-06-25_TRF119133_01_NFe-1399.pdf:1', 86440),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M25_2026-06-28_TRF399794_01_NFe-1400.pdf:1', 56281),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M01_2026-07-02_TRF979913_01_NFe-1401.pdf:1', 76748),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M11_2026-07-12_DEB229755_01_NFe-compra-001872.pdf:1', 583),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M12_2026-07-13_TRF554475_01_NFe-1402.pdf:1', 59597),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M15_2026-07-16_TRF961195_01_NFe-1403.pdf:1', 70598),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M16_2026-07-16_TRF984782_01_NFe-1405.pdf:1', 62214),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M17_2026-07-17_TRF201709_01_NFe-1404.pdf:1', 55211),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M18_2026-07-21_TRF943251_01_NFe-1406.pdf:1', 32115),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M20_2026-07-23_TRF668005_01_NFe-1407.pdf:1', 44823),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M21_2026-07-24_TRF455326_01_NFe-1408.pdf:1', 21931),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M24_2026-07-25_TRF304782_01_NFe-1409.pdf:1', 45158),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M01_2026-08-01_TRF242723_01_NFe-1410.pdf:1', 63825),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M02_2026-08-01_TRF244069_01_NFe-1411.pdf:1', 73479),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M04_2026-08-01_TRF592076_01_NFe-1412.pdf:1', 51424),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M12_2026-08-08_TRF803755_01_NFe-1414.pdf:1', 60186),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M14_2026-08-10_TRF695750_01_NFe-1413.pdf:1', 44175),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M17_2026-08-13_TRF867554_01_NFe-1415.pdf:1', 50770),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M21_2026-08-21_TRF445342_01_NFe-1416.pdf:1', 83093),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M23_2026-08-24_TRF659320_01_NFe-1417.pdf:1', 93284),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M28_2026-08-28_DEB468332_01_NFe-compra-001875.pdf:1', 318),
+  ('nrm:df:extdoc:D4/M01_2025-01-04_TRF106997_01_NFe-1243.pdf:1', 24358),
+  ('nrm:df:extdoc:D4/M09_2025-01-13_TRF853891_01_NFe-1254.pdf:1', 48823),
+  ('nrm:df:extdoc:D4/M10_2025-01-13_TRF977731_01_NFe-1251.pdf:1', 50496),
+  ('nrm:df:extdoc:D4/M12_2025-01-13_TRF124663_01_NFe-1250.pdf:1', 12923),
+  ('nrm:df:extdoc:D4/M13_2025-01-13_TRF128175_01_NFe-1252.pdf:1', 41432),
+  ('nrm:df:extdoc:D4/M18_2025-01-18_TRF274664_01_NFe-1255.pdf:1', 35794),
+  ('nrm:df:extdoc:D4/M23_2025-01-24_TRF880696_01_NFe-1256.pdf:1', 41904),
+  ('nrm:df:extdoc:D4/M25_2025-01-25_TRF195728_01_NFe-1257.pdf:1', 71812),
+  ('nrm:df:extdoc:D4/M26_2025-01-25_TRF532138_01_NFe-1258.pdf:1', 42750);
+
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM g06_desc g JOIN erp.documento_fiscal d ON d.chave = g.chave JOIN erp.documento_fiscal_item i ON i.documento_fiscal_id = d.id WHERE d.estabelecimento_id IN (SELECT id FROM erp.estabelecimento WHERE chave IN ('est:rota_sul_d4:matriz', 'est:rota_sul_d4:filial_itajai', 'est:meia_ponte:matriz')) AND i.descricao = 'Item' AND i.codigo_item_documento IS NULL AND i.quantidade_micro IS NULL AND i.valor_total_centavos = g.desconto) x;
+  IF n <> 174 THEN RAISE EXCEPTION 'G06 item falso com o valor do desconto do PDF: esperado 174, achado %', n; END IF;
+END $$;
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM g06_desc g JOIN erp.documento_fiscal d ON d.chave = g.chave JOIN erp.documento_fiscal_item i ON i.documento_fiscal_id = d.id WHERE d.estabelecimento_id IN (SELECT id FROM erp.estabelecimento WHERE chave IN ('est:rota_sul_d4:matriz', 'est:rota_sul_d4:filial_itajai', 'est:meia_ponte:matriz')) AND i.descricao = 'Item' AND i.codigo_item_documento IS NULL AND i.quantidade_micro IS NULL) x;
+  IF n <> 174 THEN RAISE EXCEPTION 'G06 um único item falso por nota: esperado 174, achado %', n; END IF;
+END $$;
+
+UPDATE erp.documento_fiscal_item i SET descricao = '(–) Desconto comercial', valor_total_centavos = -g.desconto
+  FROM g06_desc g JOIN erp.documento_fiscal d ON d.chave = g.chave
+ WHERE i.documento_fiscal_id = d.id AND d.estabelecimento_id IN (SELECT id FROM erp.estabelecimento WHERE chave IN ('est:rota_sul_d4:matriz', 'est:rota_sul_d4:filial_itajai', 'est:meia_ponte:matriz')) AND i.descricao = 'Item' AND i.codigo_item_documento IS NULL AND i.quantidade_micro IS NULL AND i.valor_total_centavos = g.desconto;
+
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM g06_desc g JOIN erp.documento_fiscal d ON d.chave = g.chave JOIN erp.documento_fiscal_item i ON i.documento_fiscal_id = d.id WHERE d.estabelecimento_id IN (SELECT id FROM erp.estabelecimento WHERE chave IN ('est:rota_sul_d4:matriz', 'est:rota_sul_d4:filial_itajai', 'est:meia_ponte:matriz')) AND i.descricao = '(–) Desconto comercial' AND i.valor_total_centavos = -g.desconto) x;
+  IF n <> 174 THEN RAISE EXCEPTION 'G06 descontos negativos: esperado 174, achado %', n; END IF;
+END $$;
+
+-- ===== G07: tributos informativos de fatura gravados como itens (37 faturas da Rota Sul) =====
+CREATE TEMP TABLE g07_trib (chave text PRIMARY KEY, n int, soma bigint) ON COMMIT DROP;
+INSERT INTO g07_trib VALUES
+  ('nrm:df:extdoc:D4/F02_2025-01-15_DEB902764_01_Fatura-energia.pdf:1', 3, 10840),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Filial/F05_2025-02-15_DEB520688_01_Fatura-energia.pdf:1', 3, 11863),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M04_2025-02-04_DEB102133_01_Fatura-telecom.pdf:1', 3, 4514),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Filial/F04_2025-03-15_DEB578254_01_Fatura-energia.pdf:1', 3, 12317),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Filial/F05_2025-04-15_DEB171096_01_Fatura-energia.pdf:1', 3, 8310),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M22_2025-04-17_DEB396190_01_Fatura-telecom.pdf:1', 3, 24370),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Filial/F04_2025-05-15_DEB819796_01_Fatura-energia.pdf:1', 3, 11630),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M06_2025-05-11_DEB818215_01_Fatura-energia.pdf:1', 3, 8388),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M14_2025-05-19_DEB226941_01_Fatura-energia.pdf:1', 3, 10627),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Filial/F04_2025-06-15_DEB941132_01_Fatura-energia.pdf:1', 3, 11235),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Filial/F06_2025-07-15_DEB814679_01_Fatura-energia.pdf:1', 3, 12503),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Filial/F04_2025-08-15_DEB501105_01_Fatura-energia.pdf:1', 3, 13490),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Filial/F03_2025-09-15_DEB531486_01_Fatura-energia.pdf:1', 3, 13877),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M26_2025-09-26_DEB436375_01_Fatura-energia.pdf:1', 3, 17617),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Filial/F03_2025-10-23_DEB290861_01_Fatura-energia.pdf:1', 3, 9390),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M16_2025-10-15_DEB205156_01_Fatura-telecom.pdf:1', 3, 4348),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Filial/F05_2025-11-15_DEB599037_01_Fatura-energia.pdf:1', 3, 13401),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M16_2025-11-18_DEB593516_01_Fatura-telecom.pdf:1', 3, 20472),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Filial/F05_2025-12-15_DEB653630_01_Fatura-energia.pdf:1', 3, 11342),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M01_2025-12-01_DEB876303_01_Fatura-energia.pdf:1', 3, 29407),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Filial/F03_2026-01-15_DEB816507_01_Fatura-energia.pdf:1', 3, 11067),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M04_2026-01-06_DEB870181_01_Fatura-telecom.pdf:1', 3, 32491),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M13_2026-01-15_DEB146848_01_Fatura-energia.pdf:1', 3, 19229),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Filial/F04_2026-02-15_DEB142928_01_Fatura-energia.pdf:1', 3, 11550),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Filial/F04_2026-03-15_DEB352488_01_Fatura-energia.pdf:1', 3, 11977),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M12_2026-03-18_DEB380280_01_Fatura-telecom.pdf:1', 3, 44276),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Filial/F06_2026-04-15_DEB801829_01_Fatura-energia.pdf:1', 3, 10533),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Filial/F03_2026-05-15_DEB322967_01_Fatura-energia.pdf:1', 3, 12841),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M21_2026-05-25_DEB717654_01_Fatura-energia.pdf:1', 3, 14191),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Filial/F06_2026-06-15_DEB936249_01_Fatura-energia.pdf:1', 3, 14588),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M13_2026-06-15_DEB841555_01_Fatura-telecom.pdf:1', 3, 39028),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Filial/F02_2026-07-15_DEB323968_01_Fatura-energia.pdf:1', 3, 11920),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M05_2026-07-06_DEB170217_01_Fatura-energia.pdf:1', 3, 32469),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M25_2026-07-26_DEB160273_01_Fatura-energia.pdf:1', 3, 28994),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Filial/F03_2026-08-15_DEB963219_01_Fatura-energia.pdf:1', 3, 11458),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M22_2026-08-23_DEB946370_01_Fatura-telecom.pdf:1', 3, 31766),
+  ('nrm:df:extdoc:D4/M17_2025-01-16_DEB752056_01_Fatura-energia.pdf:1', 3, 20892);
+
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT g.chave FROM g07_trib g JOIN erp.documento_fiscal d ON d.chave = g.chave JOIN erp.documento_fiscal_item i ON i.documento_fiscal_id = d.id WHERE d.estabelecimento_id IN (SELECT id FROM erp.estabelecimento WHERE chave IN ('est:rota_sul_d4:matriz', 'est:rota_sul_d4:filial_itajai', 'est:meia_ponte:matriz')) AND i.descricao = 'Item' AND i.codigo_item_documento IS NULL AND i.quantidade_micro IS NULL GROUP BY g.chave, g.n, g.soma HAVING count(*) = g.n AND sum(i.valor_total_centavos) = g.soma) x;
+  IF n <> 37 THEN RAISE EXCEPTION 'G07 itens falsos iguais aos tributos informativos do PDF: esperado 37, achado %', n; END IF;
+END $$;
+
+DELETE FROM erp.documento_fiscal_item i
+ USING g07_trib g, erp.documento_fiscal d
+ WHERE d.chave = g.chave AND i.documento_fiscal_id = d.id AND d.estabelecimento_id IN (SELECT id FROM erp.estabelecimento WHERE chave IN ('est:rota_sul_d4:matriz', 'est:rota_sul_d4:filial_itajai', 'est:meia_ponte:matriz')) AND i.descricao = 'Item' AND i.codigo_item_documento IS NULL AND i.quantidade_micro IS NULL;
+
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM g07_trib g JOIN erp.documento_fiscal d ON d.chave = g.chave WHERE d.valor_total_centavos = (SELECT sum(i.valor_total_centavos) FROM erp.documento_fiscal_item i WHERE i.documento_fiscal_id = d.id)) x;
+  IF n <> 37 THEN RAISE EXCEPTION 'G07 total da fatura = soma dos itens: esperado 37, achado %', n; END IF;
+END $$;
+
+-- ===== G11: NFS-e do despachante com total zero (29 notas) =====
+CREATE TEMP TABLE g11_doc (chave text PRIMARY KEY, total bigint, n int) ON COMMIT DROP;
+INSERT INTO g11_doc VALUES
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M25_2025-02-25_PGT378008_01_NFSe-2025-000343.pdf:1', 396081, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M23_2025-03-22_PGT330742_01_NFSe-2025-000345.pdf:1', 311778, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M18_2025-04-16_PGT634985_01_NFSe-2025-000347.pdf:1', 424597, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M26_2025-04-19_PGT777849_01_NFSe-2025-000349.pdf:1', 380309, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M23_2025-05-26_PGT425622_01_NFSe-2025-000352.pdf:1', 494924, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M09_2025-06-09_PGT532280_01_NFSe-2025-000356.pdf:1', 459355, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M19_2025-06-20_PGT649441_01_NFSe-2025-000357.pdf:1', 357122, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M17_2025-07-17_PGT127595_01_NFSe-2025-000358.pdf:1', 405204, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M13_2025-08-17_PGT650710_01_NFSe-2025-000360.pdf:1', 381373, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M18_2025-08-20_PGT313926_01_NFSe-2025-000362.pdf:1', 442401, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M10_2025-09-13_PGT138482_01_NFSe-2025-000366.pdf:1', 392575, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M09_2025-10-10_PGT735681_01_NFSe-2025-000368.pdf:1', 440256, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M27_2025-10-26_PGT829570_01_NFSe-2025-000369.pdf:1', 373905, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M11_2025-11-11_PGT177590_01_NFSe-2025-000374.pdf:1', 430911, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M08_2025-12-08_PGT950219_01_NFSe-2025-000378.pdf:1', 482570, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M14_2026-01-16_PGT419264_01_NFSe-2026-000383.pdf:1', 377219, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M07_2026-02-10_PGT244645_01_NFSe-2026-000387.pdf:1', 489760, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M12_2026-02-15_PGT875985_01_NFSe-2026-000390.pdf:1', 427570, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M16_2026-03-20_PGT618169_01_NFSe-2026-000393.pdf:1', 437150, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M11_2026-04-10_PGT454999_01_NFSe-2026-000394.pdf:1', 440211, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M21_2026-04-20_PGT212081_01_NFSe-2026-000398.pdf:1', 374860, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M07_2026-05-13_PGT169151_01_NFSe-2026-000399.pdf:1', 515742, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M23_2026-05-26_PGT690685_01_NFSe-2026-000403.pdf:1', 539675, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M07_2026-06-09_PGT914299_01_NFSe-2026-000407.pdf:1', 390291, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M21_2026-06-21_PGT472867_01_NFSe-2026-000411.pdf:1', 471682, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M10_2026-07-11_PGT565632_01_NFSe-2026-000412.pdf:1', 540307, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M07_2026-08-03_PGT616839_01_NFSe-2026-000414.pdf:1', 485281, 2),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M10_2026-08-06_PGT640668_01_NFSe-2026-000416.pdf:1', 526611, 2),
+  ('nrm:df:extdoc:D4/M06_2025-01-11_PGT937893_01_NFSe-2025-000342.pdf:1', 315713, 2);
+CREATE TEMP TABLE g11_item (doc text, chave text PRIMARY KEY, n_item int, descricao text, valor bigint) ON COMMIT DROP;
+INSERT INTO g11_item VALUES
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M25_2025-02-25_PGT378008_01_NFSe-2025-000343.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M25_2025-02-25_PGT378008_01_NFSe-2025-000343.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000124-4, fictícia)', 269000),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M25_2025-02-25_PGT378008_01_NFSe-2025-000343.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M25_2025-02-25_PGT378008_01_NFSe-2025-000343.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 127081),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M23_2025-03-22_PGT330742_01_NFSe-2025-000345.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M23_2025-03-22_PGT330742_01_NFSe-2025-000345.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000125-5, fictícia)', 212000),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M23_2025-03-22_PGT330742_01_NFSe-2025-000345.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M23_2025-03-22_PGT330742_01_NFSe-2025-000345.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 99778),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M18_2025-04-16_PGT634985_01_NFSe-2025-000347.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M18_2025-04-16_PGT634985_01_NFSe-2025-000347.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000126-6, fictícia)', 288000),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M18_2025-04-16_PGT634985_01_NFSe-2025-000347.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M18_2025-04-16_PGT634985_01_NFSe-2025-000347.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 136597),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M26_2025-04-19_PGT777849_01_NFSe-2025-000349.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M26_2025-04-19_PGT777849_01_NFSe-2025-000349.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000127-7, fictícia)', 258000),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M26_2025-04-19_PGT777849_01_NFSe-2025-000349.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M26_2025-04-19_PGT777849_01_NFSe-2025-000349.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 122309),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M23_2025-05-26_PGT425622_01_NFSe-2025-000352.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M23_2025-05-26_PGT425622_01_NFSe-2025-000352.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000128-8, fictícia)', 336000),
+  ('nrm:df:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M23_2025-05-26_PGT425622_01_NFSe-2025-000352.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M23_2025-05-26_PGT425622_01_NFSe-2025-000352.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 158924),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M09_2025-06-09_PGT532280_01_NFSe-2025-000356.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M09_2025-06-09_PGT532280_01_NFSe-2025-000356.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000129-9, fictícia)', 312000),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M09_2025-06-09_PGT532280_01_NFSe-2025-000356.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M09_2025-06-09_PGT532280_01_NFSe-2025-000356.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 147355),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M19_2025-06-20_PGT649441_01_NFSe-2025-000357.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M19_2025-06-20_PGT649441_01_NFSe-2025-000357.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000130-0, fictícia)', 242000),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M19_2025-06-20_PGT649441_01_NFSe-2025-000357.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M19_2025-06-20_PGT649441_01_NFSe-2025-000357.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 115122),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M17_2025-07-17_PGT127595_01_NFSe-2025-000358.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M17_2025-07-17_PGT127595_01_NFSe-2025-000358.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000131-1, fictícia)', 275000),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M17_2025-07-17_PGT127595_01_NFSe-2025-000358.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M17_2025-07-17_PGT127595_01_NFSe-2025-000358.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 130204),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M13_2025-08-17_PGT650710_01_NFSe-2025-000360.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M13_2025-08-17_PGT650710_01_NFSe-2025-000360.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000132-2, fictícia)', 259000),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M13_2025-08-17_PGT650710_01_NFSe-2025-000360.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M13_2025-08-17_PGT650710_01_NFSe-2025-000360.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 122373),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M18_2025-08-20_PGT313926_01_NFSe-2025-000362.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M18_2025-08-20_PGT313926_01_NFSe-2025-000362.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000133-3, fictícia)', 300000),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M18_2025-08-20_PGT313926_01_NFSe-2025-000362.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M18_2025-08-20_PGT313926_01_NFSe-2025-000362.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 142401),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M10_2025-09-13_PGT138482_01_NFSe-2025-000366.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M10_2025-09-13_PGT138482_01_NFSe-2025-000366.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000134-4, fictícia)', 266000),
+  ('nrm:df:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M10_2025-09-13_PGT138482_01_NFSe-2025-000366.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M10_2025-09-13_PGT138482_01_NFSe-2025-000366.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 126575),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M09_2025-10-10_PGT735681_01_NFSe-2025-000368.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M09_2025-10-10_PGT735681_01_NFSe-2025-000368.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000135-5, fictícia)', 299000),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M09_2025-10-10_PGT735681_01_NFSe-2025-000368.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M09_2025-10-10_PGT735681_01_NFSe-2025-000368.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 141256),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M27_2025-10-26_PGT829570_01_NFSe-2025-000369.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M27_2025-10-26_PGT829570_01_NFSe-2025-000369.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000136-6, fictícia)', 254000),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M27_2025-10-26_PGT829570_01_NFSe-2025-000369.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M27_2025-10-26_PGT829570_01_NFSe-2025-000369.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 119905),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M11_2025-11-11_PGT177590_01_NFSe-2025-000374.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M11_2025-11-11_PGT177590_01_NFSe-2025-000374.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000137-7, fictícia)', 293000),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M11_2025-11-11_PGT177590_01_NFSe-2025-000374.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M11_2025-11-11_PGT177590_01_NFSe-2025-000374.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 137911),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M08_2025-12-08_PGT950219_01_NFSe-2025-000378.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M08_2025-12-08_PGT950219_01_NFSe-2025-000378.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000138-8, fictícia)', 328000),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M08_2025-12-08_PGT950219_01_NFSe-2025-000378.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M08_2025-12-08_PGT950219_01_NFSe-2025-000378.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 154570),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M14_2026-01-16_PGT419264_01_NFSe-2026-000383.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M14_2026-01-16_PGT419264_01_NFSe-2026-000383.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000139-9, fictícia)', 256000),
+  ('nrm:df:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M14_2026-01-16_PGT419264_01_NFSe-2026-000383.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M14_2026-01-16_PGT419264_01_NFSe-2026-000383.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 121219),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M07_2026-02-10_PGT244645_01_NFSe-2026-000387.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M07_2026-02-10_PGT244645_01_NFSe-2026-000387.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000140-0, fictícia)', 333000),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M07_2026-02-10_PGT244645_01_NFSe-2026-000387.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M07_2026-02-10_PGT244645_01_NFSe-2026-000387.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 156760),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M12_2026-02-15_PGT875985_01_NFSe-2026-000390.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M12_2026-02-15_PGT875985_01_NFSe-2026-000390.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000141-1, fictícia)', 290000),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M12_2026-02-15_PGT875985_01_NFSe-2026-000390.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M12_2026-02-15_PGT875985_01_NFSe-2026-000390.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 137570),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M16_2026-03-20_PGT618169_01_NFSe-2026-000393.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M16_2026-03-20_PGT618169_01_NFSe-2026-000393.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000142-2, fictícia)', 297000),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M16_2026-03-20_PGT618169_01_NFSe-2026-000393.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M16_2026-03-20_PGT618169_01_NFSe-2026-000393.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 140150),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M11_2026-04-10_PGT454999_01_NFSe-2026-000394.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M11_2026-04-10_PGT454999_01_NFSe-2026-000394.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000143-3, fictícia)', 299000),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M11_2026-04-10_PGT454999_01_NFSe-2026-000394.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M11_2026-04-10_PGT454999_01_NFSe-2026-000394.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 141211),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M21_2026-04-20_PGT212081_01_NFSe-2026-000398.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M21_2026-04-20_PGT212081_01_NFSe-2026-000398.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000144-4, fictícia)', 254000),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M21_2026-04-20_PGT212081_01_NFSe-2026-000398.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M21_2026-04-20_PGT212081_01_NFSe-2026-000398.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 120860),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M07_2026-05-13_PGT169151_01_NFSe-2026-000399.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M07_2026-05-13_PGT169151_01_NFSe-2026-000399.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000145-5, fictícia)', 350000),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M07_2026-05-13_PGT169151_01_NFSe-2026-000399.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M07_2026-05-13_PGT169151_01_NFSe-2026-000399.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 165742),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M23_2026-05-26_PGT690685_01_NFSe-2026-000403.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M23_2026-05-26_PGT690685_01_NFSe-2026-000403.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000146-6, fictícia)', 366000),
+  ('nrm:df:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M23_2026-05-26_PGT690685_01_NFSe-2026-000403.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M23_2026-05-26_PGT690685_01_NFSe-2026-000403.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 173675),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M07_2026-06-09_PGT914299_01_NFSe-2026-000407.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M07_2026-06-09_PGT914299_01_NFSe-2026-000407.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000147-7, fictícia)', 265000),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M07_2026-06-09_PGT914299_01_NFSe-2026-000407.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M07_2026-06-09_PGT914299_01_NFSe-2026-000407.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 125291),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M21_2026-06-21_PGT472867_01_NFSe-2026-000411.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M21_2026-06-21_PGT472867_01_NFSe-2026-000411.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000148-8, fictícia)', 320000),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M21_2026-06-21_PGT472867_01_NFSe-2026-000411.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M21_2026-06-21_PGT472867_01_NFSe-2026-000411.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 151682),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M10_2026-07-11_PGT565632_01_NFSe-2026-000412.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M10_2026-07-11_PGT565632_01_NFSe-2026-000412.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000149-9, fictícia)', 367000),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M10_2026-07-11_PGT565632_01_NFSe-2026-000412.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M10_2026-07-11_PGT565632_01_NFSe-2026-000412.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 173307),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M07_2026-08-03_PGT616839_01_NFSe-2026-000414.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M07_2026-08-03_PGT616839_01_NFSe-2026-000414.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000151-1, fictícia)', 329000),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M07_2026-08-03_PGT616839_01_NFSe-2026-000414.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M07_2026-08-03_PGT616839_01_NFSe-2026-000414.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 156281),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M10_2026-08-06_PGT640668_01_NFSe-2026-000416.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M10_2026-08-06_PGT640668_01_NFSe-2026-000416.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000151-1, fictícia)', 358000),
+  ('nrm:df:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M10_2026-08-06_PGT640668_01_NFSe-2026-000416.pdf:1', 'nrm:dfi:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M10_2026-08-06_PGT640668_01_NFSe-2026-000416.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 168611),
+  ('nrm:df:extdoc:D4/M06_2025-01-11_PGT937893_01_NFSe-2025-000342.pdf:1', 'nrm:dfi:extdoc:D4/M06_2025-01-11_PGT937893_01_NFSe-2025-000342.pdf:1:1', 1, 'Honorários – serviços de despacho aduaneiro de importação (registro e acompanhamento de DI nº 25/0000123-4, fictícia) – ref. embarque Singapura/Itajaí', 215000),
+  ('nrm:df:extdoc:D4/M06_2025-01-11_PGT937893_01_NFSe-2025-000342.pdf:1', 'nrm:dfi:extdoc:D4/M06_2025-01-11_PGT937893_01_NFSe-2025-000342.pdf:1:2', 2, 'Reembolso de despesas comprovadas (taxa de utilização do sistema de comércio exterior, armazenagem e capatazia no desembaraço) – repassado sem margem', 100713);
+
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM g11_doc g JOIN erp.documento_fiscal d ON d.chave = g.chave WHERE d.tipo_documento = 'NFSe' AND d.valor_total_centavos = 0 AND d.estabelecimento_id IN (SELECT id FROM erp.estabelecimento WHERE chave IN ('est:rota_sul_d4:matriz', 'est:rota_sul_d4:filial_itajai', 'est:meia_ponte:matriz'))) x;
+  IF n <> 29 THEN RAISE EXCEPTION 'G11 NFS-e com total zero: esperado 29, achado %', n; END IF;
+END $$;
+-- A linha que já existe tem de ser a do PDF (mesma chave, mesmo valor).
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM erp.documento_fiscal_item i JOIN g11_item g ON g.chave = i.chave WHERE i.valor_total_centavos <> g.valor) x;
+  IF n <> 0 THEN RAISE EXCEPTION 'G11 linha existente diferente do PDF: esperado 0, achado %', n; END IF;
+END $$;
+
+INSERT INTO erp.documento_fiscal_item (chave, documento_fiscal_id, n_item, descricao, valor_total_centavos, moeda)
+SELECT g.chave, d.id, g.n_item, g.descricao, g.valor, 'BRL'
+  FROM g11_item g JOIN erp.documento_fiscal d ON d.chave = g.doc
+ON CONFLICT (chave) DO NOTHING;
+
+UPDATE erp.documento_fiscal d SET valor_total_centavos = g.total FROM g11_doc g WHERE g.chave = d.chave AND d.valor_total_centavos = 0;
+
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM g11_doc g JOIN erp.documento_fiscal d ON d.chave = g.chave WHERE d.valor_total_centavos = g.total AND g.total = (SELECT sum(i.valor_total_centavos) FROM erp.documento_fiscal_item i WHERE i.documento_fiscal_id = d.id) AND g.n = (SELECT count(*) FROM erp.documento_fiscal_item i WHERE i.documento_fiscal_id = d.id)) x;
+  IF n <> 29 THEN RAISE EXCEPTION 'G11 NFS-e com total e linhas do PDF: esperado 29, achado %', n; END IF;
+END $$;
+
+-- ===== G11: boletos de aluguel de Goiânia com valor zero (8) =====
+CREATE TEMP TABLE g11_bol (chave text PRIMARY KEY, valor bigint) ON COMMIT DROP;
+INSERT INTO g11_bol VALUES
+  ('nrm:tit:extdoc:D4/Goiania_PDFs_individuais/2026-01/Movimentacao/G005_2026-01-05_BOL637575_01_Boleto-aluguel.pdf:1', 1680000),
+  ('nrm:tit:extdoc:D4/Goiania_PDFs_individuais/2026-02/Movimentacao/G005_2026-02-05_BOL699384_01_Boleto-aluguel.pdf:1', 1680000),
+  ('nrm:tit:extdoc:D4/Goiania_PDFs_individuais/2026-03/Movimentacao/G008_2026-03-05_BOL283090_01_Boleto-aluguel.pdf:1', 1680000),
+  ('nrm:tit:extdoc:D4/Goiania_PDFs_individuais/2026-04/Movimentacao/G005_2026-04-06_BOL273028_01_Boleto-aluguel.pdf:1', 1680000),
+  ('nrm:tit:extdoc:D4/Goiania_PDFs_individuais/2026-05/Movimentacao/G005_2026-05-05_BOL614344_01_Boleto-aluguel.pdf:1', 1680000),
+  ('nrm:tit:extdoc:D4/Goiania_PDFs_individuais/2026-06/Movimentacao/G011_2026-06-05_BOL484054_01_Boleto-aluguel.pdf:1', 1680000),
+  ('nrm:tit:extdoc:D4/Goiania_PDFs_individuais/2026-07/Movimentacao/G013_2026-07-06_BOL741747_01_Boleto-aluguel.pdf:1', 1680000),
+  ('nrm:tit:extdoc:D4/Goiania_PDFs_individuais/2026-08/Movimentacao/G006_2026-08-05_BOL363962_01_Boleto-aluguel.pdf:1', 1680000);
+
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM erp.titulo t JOIN g11_bol g ON g.chave = t.chave WHERE t.valor_centavos = 0 AND t.estabelecimento_id IN (SELECT id FROM erp.estabelecimento WHERE chave IN ('est:rota_sul_d4:matriz', 'est:rota_sul_d4:filial_itajai', 'est:meia_ponte:matriz'))) x;
+  IF n <> 8 THEN RAISE EXCEPTION 'G11 boletos com valor zero: esperado 8, achado %', n; END IF;
+END $$;
+UPDATE erp.titulo t SET valor_centavos = g.valor FROM g11_bol g WHERE g.chave = t.chave AND t.valor_centavos = 0;
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM erp.titulo t JOIN g11_bol g ON g.chave = t.chave WHERE t.valor_centavos = g.valor) x;
+  IF n <> 8 THEN RAISE EXCEPTION 'G11 boletos com o valor do PDF: esperado 8, achado %', n; END IF;
+END $$;
+
+-- ===== G05: exportador do contrato de câmbio (33 contratos) =====
+CREATE TEMP TABLE g05_camb (chave text PRIMARY KEY, exportador text) ON COMMIT DROP;
+INSERT INTO g05_camb VALUES
+  ('nrm:camb:extdoc:D4/Goiania_PDFs_individuais/2026-01/Movimentacao/G016_2026-01-12_CAMB546217_01_Contrato-cambio.pdf:1', 'pes:ext:deccan_coast_rubber_industries_pvt_ltd_14_marina'),
+  ('nrm:camb:extdoc:D4/Goiania_PDFs_individuais/2026-03/Movimentacao/G030_2026-03-17_CAMB919423_01_Contrato-cambio.pdf:1', 'pes:ext:deccan_coast_rubber_industries_pvt_ltd_14_marina'),
+  ('nrm:camb:extdoc:D4/Goiania_PDFs_individuais/2026-05/Movimentacao/G032_2026-05-18_CAMB899769_01_Contrato-cambio.pdf:1', 'pes:ext:deccan_coast_rubber_industries_pvt_ltd_14_marina'),
+  ('nrm:camb:extdoc:D4/Goiania_PDFs_individuais/2026-07/Movimentacao/G033_2026-07-14_CAMB424161_01_Contrato-cambio.pdf:1', 'pes:ext:deccan_coast_rubber_industries_pvt_ltd_14_marina'),
+  ('nrm:camb:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-02/Matriz/M24_2025-02-24_CAMB377181_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina'),
+  ('nrm:camb:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-03/Matriz/M22_2025-03-21_CAMB201141_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M17_2025-04-15_CAMB323545_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-04/Matriz/M24_2025-04-18_CAMB512427_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte1_2025-02_a_2025-05/2025-05/Matriz/M20_2025-05-25_CAMB664412_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M07_2025-06-07_CAMB794432_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-06/Matriz/M17_2025-06-19_CAMB767360_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-07/Matriz/M15_2025-07-16_CAMB225611_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina'),
+  ('nrm:camb:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M12_2025-08-16_CAMB581640_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-08/Matriz/M15_2025-08-19_CAMB928251_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina'),
+  ('nrm:camb:extdoc:D4/Individuais_parte2_2025-06_a_2025-09/2025-09/Matriz/M09_2025-09-12_CAMB479517_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M06_2025-10-07_CAMB360733_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-10/Matriz/M25_2025-10-25_CAMB834821_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-11/Matriz/M09_2025-11-09_CAMB776274_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2025-12/Matriz/M07_2025-12-07_CAMB475848_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte3_2025-10_a_2026-01_1/2026-01/Matriz/M12_2026-01-14_CAMB463703_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M05_2026-02-08_CAMB795734_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina'),
+  ('nrm:camb:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-02/Matriz/M10_2026-02-13_CAMB525928_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina'),
+  ('nrm:camb:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-03/Matriz/M13_2026-03-19_CAMB424309_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina'),
+  ('nrm:camb:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M09_2026-04-08_CAMB371946_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina'),
+  ('nrm:camb:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-04/Matriz/M18_2026-04-19_CAMB440873_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M06_2026-05-12_CAMB402356_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte4_2026-02_a_2026-05/2026-05/Matriz/M20_2026-05-25_CAMB584710_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina'),
+  ('nrm:camb:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M06_2026-06-08_CAMB684684_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina'),
+  ('nrm:camb:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-06/Matriz/M19_2026-06-20_CAMB587301_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-07/Matriz/M06_2026-07-07_CAMB984791_01_Contrato-cambio.pdf:1', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour'),
+  ('nrm:camb:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M05_2026-08-01_CAMB508310_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina'),
+  ('nrm:camb:extdoc:D4/Individuais_parte5_2026-06_a_2026-08_2/2026-08/Matriz/M06_2026-08-02_CAMB972202_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina'),
+  ('nrm:camb:extdoc:D4/M04_2025-01-08_CAMB151714_01_Contrato-cambio.pdf:1', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina');
+
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM erp.cambio c JOIN g05_camb g ON g.chave = c.chave JOIN erp.pessoa p ON p.chave = g.exportador WHERE c.estabelecimento_id IN (SELECT id FROM erp.estabelecimento WHERE chave IN ('est:rota_sul_d4:matriz', 'est:rota_sul_d4:filial_itajai', 'est:meia_ponte:matriz'))) x;
+  IF n <> 33 THEN RAISE EXCEPTION 'G05 contratos e exportadores achados: esperado 33, achado %', n; END IF;
+END $$;
+UPDATE erp.cambio c SET exportador_pessoa_id = (SELECT id FROM erp.pessoa WHERE chave = g.exportador) FROM g05_camb g WHERE g.chave = c.chave;
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM erp.cambio c JOIN g05_camb g ON g.chave = c.chave WHERE c.exportador_pessoa_id = (SELECT id FROM erp.pessoa WHERE chave = g.exportador)) x;
+  IF n <> 33 THEN RAISE EXCEPTION 'G05 contratos com o exportador do PDF: esperado 33, achado %', n; END IF;
+END $$;
+
+-- ===== G08: nomes de pessoa com CNPJ ou endereço colado =====
+-- Locadoras e condomínio: tira o " CNPJ ..." do fim do nome (o CNPJ já está na chave da pessoa).
+UPDATE erp.pessoa SET nome_canonico = regexp_replace(nome_canonico, '\s+CNPJ\s+[0-9./-]+$', '')
+ WHERE chave IN ('pes:pj:31112233000101', 'pes:pj:30445566000199', 'pes:pj:31778899000101');
+-- Exportadores: o nome como o contrato de câmbio escreve, sem o endereço.
+UPDATE erp.pessoa SET nome_canonico = 'Deccan Coast Rubber Industries Pvt Ltd' WHERE chave = 'pes:ext:deccan_coast_rubber_industries_pvt_ltd_14_marina';
+UPDATE erp.pessoa SET nome_canonico = 'Lion Harbour Rubber & Moto Parts Pte Ltd' WHERE chave = 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina';
+UPDATE erp.pessoa SET nome_canonico = 'Dragon Pearl Rubber & Moto Parts Co., Ltd' WHERE chave = 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour';
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM erp.pessoa WHERE chave IN ('pes:pj:31112233000101', 'pes:pj:30445566000199', 'pes:pj:31778899000101', 'pes:ext:deccan_coast_rubber_industries_pvt_ltd_14_marina', 'pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina', 'pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour') AND (nome_canonico ~ 'CNPJ' OR nome_canonico ~ 'fictitious')) x;
+  IF n <> 0 THEN RAISE EXCEPTION 'G08 nomes ainda sujos: esperado 0, achado %', n; END IF;
+END $$;
+
+-- ===== G10: números de documento =====
+-- Fatura de telefone de Goiânia: o PDF não tem número; o campo tinha o texto do plano (as da Rota Sul já estão vazias).
+UPDATE erp.documento_fiscal SET numero = NULL
+ WHERE estabelecimento_id = (SELECT id FROM erp.estabelecimento WHERE chave = 'est:meia_ponte:matriz') AND tipo_documento = 'Fatura_telecom' AND numero = 'Internet fibra 500 Mb + telefonia fixa';
+-- NF-e de entrada de importação: o número da DI quebrou linha no PDF e ficou com espaço.
+UPDATE erp.documento_fiscal SET numero = replace(numero, '- ', '-')
+ WHERE estabelecimento_id = (SELECT id FROM erp.estabelecimento WHERE chave = 'est:meia_ponte:matriz') AND tipo_documento = 'NFe_entrada_importacao' AND numero LIKE '%- %';
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM erp.documento_fiscal WHERE estabelecimento_id = (SELECT id FROM erp.estabelecimento WHERE chave = 'est:meia_ponte:matriz') AND tipo_documento = 'Fatura_telecom' AND numero IS NOT NULL) x;
+  IF n <> 0 THEN RAISE EXCEPTION 'G10 faturas de telefone com número: esperado 0, achado %', n; END IF;
+END $$;
+DO $$ DECLARE n int; BEGIN
+  SELECT count(*) INTO n FROM (SELECT 1 FROM erp.documento_fiscal d JOIN erp.di ON di.numero_di = d.numero WHERE d.estabelecimento_id = (SELECT id FROM erp.estabelecimento WHERE chave = 'est:meia_ponte:matriz') AND d.tipo_documento = 'NFe_entrada_importacao') x;
+  IF n <> 4 THEN RAISE EXCEPTION 'G10 NF-e de entrada com o número da DI: esperado 4, achado %', n; END IF;
+END $$;
+
 COMMIT;

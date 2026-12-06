@@ -247,9 +247,178 @@ UPDATE erp.documento_fiscal d SET
 """
 
 
+ITEM_FALSO = "i.descricao = 'Item' AND i.codigo_item_documento IS NULL AND i.quantidade_micro IS NULL"
+
+
+def _fora_goiania(p):
+    return "Goiania_PDFs_individuais" not in p
+
+
+def _valores(linhas):
+    return ",\n".join(linhas)
+
+
+def secao_g06_descontos():
+    """G06: o desconto comercial da NF-e virou um item positivo "Item". Passa a ser a linha "(–) Desconto comercial",
+    negativa, como no quadro de itens do PDF (a soma dos itens volta a bater com o total da nota)."""
+    linhas = []
+    for p in sorted(glob.glob(os.path.join(RAIZ_D4, "**", "*.pdf"), recursive=True)):
+        if _fora_goiania(p) and re.search(r"_\d\d_NFe-(compra-)?\d+\.pdf$", p):
+            d = contraparte_pdf.desconto_nfe(p)
+            if d:
+                linhas.append(f"  ({q('nrm:df:extdoc:' + rel_d4(p) + ':1')}, {d})")
+    n = len(linhas)
+    base = f"FROM g06_desc g JOIN erp.documento_fiscal d ON d.chave = g.chave JOIN erp.documento_fiscal_item i ON i.documento_fiscal_id = d.id WHERE d.estabelecimento_id IN {EST_D4_SQL}"
+    return n, f"""-- ===== G06: desconto comercial gravado como item positivo ({n} NF-e da Rota Sul) =====
+CREATE TEMP TABLE g06_desc (chave text PRIMARY KEY, desconto bigint) ON COMMIT DROP;
+INSERT INTO g06_desc VALUES
+{_valores(linhas)};
+
+{conferir(n, f"SELECT 1 {base} AND {ITEM_FALSO} AND i.valor_total_centavos = g.desconto", "G06 item falso com o valor do desconto do PDF")}
+{conferir(n, f"SELECT 1 {base} AND {ITEM_FALSO}", "G06 um único item falso por nota")}
+
+UPDATE erp.documento_fiscal_item i SET descricao = '(–) Desconto comercial', valor_total_centavos = -g.desconto
+  FROM g06_desc g JOIN erp.documento_fiscal d ON d.chave = g.chave
+ WHERE i.documento_fiscal_id = d.id AND d.estabelecimento_id IN {EST_D4_SQL} AND {ITEM_FALSO} AND i.valor_total_centavos = g.desconto;
+
+{conferir(n, f"SELECT 1 {base} AND i.descricao = '(–) Desconto comercial' AND i.valor_total_centavos = -g.desconto", "G06 descontos negativos")}
+"""
+
+
+def secao_g07_tributos_fatura():
+    """G07: os tributos do quadro informativo da fatura (ICMS, PIS, COFINS já incluídos no valor) viraram itens.
+    Saem: o total da fatura já está certo sem eles. (As faturas de Goiânia foram importadas sem esses itens.)"""
+    linhas = []
+    for p in sorted(glob.glob(os.path.join(RAIZ_D4, "**", "*Fatura-*.pdf"), recursive=True)):
+        if _fora_goiania(p):
+            v = contraparte_pdf.tributos_informativos(p)
+            if v:
+                linhas.append(f"  ({q('nrm:df:extdoc:' + rel_d4(p) + ':1')}, {len(v)}, {sum(v)})")
+    n = len(linhas)
+    agg = (f"SELECT g.chave FROM g07_trib g JOIN erp.documento_fiscal d ON d.chave = g.chave "
+           f"JOIN erp.documento_fiscal_item i ON i.documento_fiscal_id = d.id WHERE d.estabelecimento_id IN {EST_D4_SQL} AND {ITEM_FALSO} "
+           f"GROUP BY g.chave, g.n, g.soma HAVING count(*) = g.n AND sum(i.valor_total_centavos) = g.soma")
+    return n, f"""-- ===== G07: tributos informativos de fatura gravados como itens ({n} faturas da Rota Sul) =====
+CREATE TEMP TABLE g07_trib (chave text PRIMARY KEY, n int, soma bigint) ON COMMIT DROP;
+INSERT INTO g07_trib VALUES
+{_valores(linhas)};
+
+{conferir(n, agg, "G07 itens falsos iguais aos tributos informativos do PDF")}
+
+DELETE FROM erp.documento_fiscal_item i
+ USING g07_trib g, erp.documento_fiscal d
+ WHERE d.chave = g.chave AND i.documento_fiscal_id = d.id AND d.estabelecimento_id IN {EST_D4_SQL} AND {ITEM_FALSO};
+
+{conferir(n, "SELECT 1 FROM g07_trib g JOIN erp.documento_fiscal d ON d.chave = g.chave WHERE d.valor_total_centavos = (SELECT sum(i.valor_total_centavos) FROM erp.documento_fiscal_item i WHERE i.documento_fiscal_id = d.id)", "G07 total da fatura = soma dos itens")}
+"""
+
+
+def secao_g11_nfse():
+    """G11: NFS-e do despachante (Cais Norte) com total zero e só a linha de honorários. Entram a linha de
+    reembolso de despesas e o "VALOR TOTAL DOS SERVIÇOS" do PDF."""
+    itens, docs = [], []
+    for p in sorted(glob.glob(os.path.join(RAIZ_D4, "**", "*_NFSe-*.pdf"), recursive=True)):
+        if not _fora_goiania(p):
+            continue
+        linhas_pdf, total = contraparte_pdf.itens_nfse(p)
+        if not linhas_pdf[0][0].startswith("Honorários – serviços de despacho"):
+            continue
+        ch = rel_d4(p) + ":1"
+        docs.append(f"  ({q('nrm:df:extdoc:' + ch)}, {total}, {len(linhas_pdf)})")
+        for k, (desc, v) in enumerate(linhas_pdf, 1):
+            itens.append(f"  ({q('nrm:df:extdoc:' + ch)}, {q('nrm:dfi:extdoc:' + ch + ':' + str(k))}, {k}, {q(desc)}, {v})")
+    n = len(docs)
+    return n, f"""-- ===== G11: NFS-e do despachante com total zero ({n} notas) =====
+CREATE TEMP TABLE g11_doc (chave text PRIMARY KEY, total bigint, n int) ON COMMIT DROP;
+INSERT INTO g11_doc VALUES
+{_valores(docs)};
+CREATE TEMP TABLE g11_item (doc text, chave text PRIMARY KEY, n_item int, descricao text, valor bigint) ON COMMIT DROP;
+INSERT INTO g11_item VALUES
+{_valores(itens)};
+
+{conferir(n, f"SELECT 1 FROM g11_doc g JOIN erp.documento_fiscal d ON d.chave = g.chave WHERE d.tipo_documento = 'NFSe' AND d.valor_total_centavos = 0 AND d.estabelecimento_id IN {EST_D4_SQL}", "G11 NFS-e com total zero")}
+-- A linha que já existe tem de ser a do PDF (mesma chave, mesmo valor).
+{conferir(0, "SELECT 1 FROM erp.documento_fiscal_item i JOIN g11_item g ON g.chave = i.chave WHERE i.valor_total_centavos <> g.valor", "G11 linha existente diferente do PDF")}
+
+INSERT INTO erp.documento_fiscal_item (chave, documento_fiscal_id, n_item, descricao, valor_total_centavos, moeda)
+SELECT g.chave, d.id, g.n_item, g.descricao, g.valor, 'BRL'
+  FROM g11_item g JOIN erp.documento_fiscal d ON d.chave = g.doc
+ON CONFLICT (chave) DO NOTHING;
+
+UPDATE erp.documento_fiscal d SET valor_total_centavos = g.total FROM g11_doc g WHERE g.chave = d.chave AND d.valor_total_centavos = 0;
+
+{conferir(n, "SELECT 1 FROM g11_doc g JOIN erp.documento_fiscal d ON d.chave = g.chave WHERE d.valor_total_centavos = g.total AND g.total = (SELECT sum(i.valor_total_centavos) FROM erp.documento_fiscal_item i WHERE i.documento_fiscal_id = d.id) AND g.n = (SELECT count(*) FROM erp.documento_fiscal_item i WHERE i.documento_fiscal_id = d.id)", "G11 NFS-e com total e linhas do PDF")}
+"""
+
+
+def secao_g11_boletos():
+    """G11: boletos de aluguel de Goiânia gravados com valor zero → o VALOR do boleto."""
+    linhas = [f"  ({q('nrm:tit:extdoc:' + rel_d4(p) + ':1')}, {contraparte_pdf.valor_boleto(p)})"
+              for p in sorted(glob.glob(os.path.join(RAIZ_D4, "Goiania_PDFs_individuais", "**", "*Boleto-aluguel.pdf"), recursive=True))]
+    n = len(linhas)
+    return n, f"""-- ===== G11: boletos de aluguel de Goiânia com valor zero ({n}) =====
+CREATE TEMP TABLE g11_bol (chave text PRIMARY KEY, valor bigint) ON COMMIT DROP;
+INSERT INTO g11_bol VALUES
+{_valores(linhas)};
+
+{conferir(n, f"SELECT 1 FROM erp.titulo t JOIN g11_bol g ON g.chave = t.chave WHERE t.valor_centavos = 0 AND t.estabelecimento_id IN {EST_D4_SQL}", "G11 boletos com valor zero")}
+UPDATE erp.titulo t SET valor_centavos = g.valor FROM g11_bol g WHERE g.chave = t.chave AND t.valor_centavos = 0;
+{conferir(n, "SELECT 1 FROM erp.titulo t JOIN g11_bol g ON g.chave = t.chave WHERE t.valor_centavos = g.valor", "G11 boletos com o valor do PDF")}
+"""
+
+
+# Exportadores estrangeiros já cadastrados (o nome no cadastro tem o endereço colado; a seção G08 limpa).
+EXPORTADORES = {"Deccan Coast Rubber Industries Pvt Ltd": "pes:ext:deccan_coast_rubber_industries_pvt_ltd_14_marina",
+                "Lion Harbour Rubber & Moto Parts Pte Ltd": "pes:ext:lion_harbour_rubber_moto_parts_pte_ltd_88_marina",
+                "Dragon Pearl Rubber & Moto Parts Co., Ltd": "pes:ext:dragon_pearl_rubber_moto_parts_co_ltd_18_harbour"}
+
+
+def secao_g05_cambio():
+    """G05: no contrato de câmbio o exportador gravado era o banco no exterior → o BENEFICIÁRIO NO EXTERIOR."""
+    linhas = [f"  ({q('nrm:camb:extdoc:' + rel_d4(p) + ':1')}, {q(EXPORTADORES[contraparte_pdf.exportador_cambio(p)])})"
+              for p in sorted(glob.glob(os.path.join(RAIZ_D4, "**", "*Contrato-cambio.pdf"), recursive=True))]
+    n = len(linhas)
+    return n, f"""-- ===== G05: exportador do contrato de câmbio ({n} contratos) =====
+CREATE TEMP TABLE g05_camb (chave text PRIMARY KEY, exportador text) ON COMMIT DROP;
+INSERT INTO g05_camb VALUES
+{_valores(linhas)};
+
+{conferir(n, f"SELECT 1 FROM erp.cambio c JOIN g05_camb g ON g.chave = c.chave JOIN erp.pessoa p ON p.chave = g.exportador WHERE c.estabelecimento_id IN {EST_D4_SQL}", "G05 contratos e exportadores achados")}
+UPDATE erp.cambio c SET exportador_pessoa_id = (SELECT id FROM erp.pessoa WHERE chave = g.exportador) FROM g05_camb g WHERE g.chave = c.chave;
+{conferir(n, "SELECT 1 FROM erp.cambio c JOIN g05_camb g ON g.chave = c.chave WHERE c.exportador_pessoa_id = (SELECT id FROM erp.pessoa WHERE chave = g.exportador)", "G05 contratos com o exportador do PDF")}
+"""
+
+
+def secao_g08_g10():
+    """G08: nomes de pessoa com CNPJ ou endereço colado. G10: número da fatura de telefone (era o texto do plano)
+    e número da NF-e de entrada (número da DI com espaço)."""
+    nomes = "\n".join(f"UPDATE erp.pessoa SET nome_canonico = {q(nome)} WHERE chave = {q(ch)};" for nome, ch in EXPORTADORES.items())
+    meia = "(SELECT id FROM erp.estabelecimento WHERE chave = 'est:meia_ponte:matriz')"
+    return 3, f"""-- ===== G08: nomes de pessoa com CNPJ ou endereço colado =====
+-- Locadoras e condomínio: tira o " CNPJ ..." do fim do nome (o CNPJ já está na chave da pessoa).
+UPDATE erp.pessoa SET nome_canonico = regexp_replace(nome_canonico, '\\s+CNPJ\\s+[0-9./-]+$', '')
+ WHERE chave IN ('pes:pj:31112233000101', 'pes:pj:30445566000199', 'pes:pj:31778899000101');
+-- Exportadores: o nome como o contrato de câmbio escreve, sem o endereço.
+{nomes}
+{conferir(0, "SELECT 1 FROM erp.pessoa WHERE chave IN ('pes:pj:31112233000101', 'pes:pj:30445566000199', 'pes:pj:31778899000101', " + ", ".join(q(c) for c in EXPORTADORES.values()) + ") AND (nome_canonico ~ 'CNPJ' OR nome_canonico ~ 'fictitious')", "G08 nomes ainda sujos")}
+
+-- ===== G10: números de documento =====
+-- Fatura de telefone de Goiânia: o PDF não tem número; o campo tinha o texto do plano (as da Rota Sul já estão vazias).
+UPDATE erp.documento_fiscal SET numero = NULL
+ WHERE estabelecimento_id = {meia} AND tipo_documento = 'Fatura_telecom' AND numero = 'Internet fibra 500 Mb + telefonia fixa';
+-- NF-e de entrada de importação: o número da DI quebrou linha no PDF e ficou com espaço.
+UPDATE erp.documento_fiscal SET numero = replace(numero, '- ', '-')
+ WHERE estabelecimento_id = {meia} AND tipo_documento = 'NFe_entrada_importacao' AND numero LIKE '%- %';
+{conferir(0, f"SELECT 1 FROM erp.documento_fiscal WHERE estabelecimento_id = {meia} AND tipo_documento = 'Fatura_telecom' AND numero IS NOT NULL", "G10 faturas de telefone com número")}
+{conferir(4, f"SELECT 1 FROM erp.documento_fiscal d JOIN erp.di ON di.numero_di = d.numero WHERE d.estabelecimento_id = {meia} AND d.tipo_documento = 'NFe_entrada_importacao'", "G10 NF-e de entrada com o número da DI")}
+"""
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    secoes = [secao_g01(), secao_filial_e07(), secao_g04_comprovantes(), secao_g04_recibos(), secao_g03_documentos()]
+    secoes = [secao_g01(), secao_filial_e07(), secao_g04_comprovantes(), secao_g04_recibos(), secao_g03_documentos(),
+              secao_g06_descontos(), secao_g07_tributos_fatura(), secao_g11_nfse(), secao_g11_boletos(),
+              secao_g05_cambio(), secao_g08_g10()]
     corpo = "\n".join(s for _, s in secoes)
     sql = f"""-- D3 · SQL 15: correção dos dados importados (gerado por docs/revisao_d3_sql/gerar_sql15.py; não editar à mão).
 -- Fonte: os próprios PDFs do acervo D4. Achados do validador em validacao/achados_agrupados.md.

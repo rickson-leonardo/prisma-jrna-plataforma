@@ -155,6 +155,22 @@ Uma conferência por script achou erros da importação antiga (feita com extra�
 - **E-08:** nomes de pessoa com CNPJ, endereço ou "(fictitious)".
 - **Correção na raiz (código):** `sistema/extracao/motor.py` passa a ler o prefixo "NF" como "G" (as 183 NF-e estão todas na pasta de Goiânia), e `entidades.py` usa o CNPJ 0002-77 (nenhum PDF do D3 ou do D4 tem 0002-71). As trocas de partes (E-02 a E-06) dependem do layout de cada modelo e ficam só no SQL 15: a plataforma é a fonte de verdade e não há reimportação prevista.
 - **Achados do validador (lote raiz):** desconto comercial gravado como item positivo nas NF-e; tributos informativos da fatura de energia gravados como itens; NFS-e sem valor e sem itens; invoice em USD no campo em centavos de R$; banco no lugar do exportador no câmbio.
+- **SQL 15 (`15_correcao_importacao.sql`, gerado por `gerar_sql15.py`):** lê os PDFs (`contraparte_pdf.py`, `conferir_vendas.py`) e não digita valor. Cada regra vale para o acervo inteiro, não só para o PDF que o validador apontou. Cada seção confere a contagem antes e depois; se não bater, nada é gravado. Seções:
+  - G01: 183 NF-e de venda e suas transações para a Meia Ponte, com UF e indicador de IE do destino.
+  - E-07/G03: CNPJ da filial 0002-77; nome da pessoa da filial; 48 TED entre matriz e filial com a contraparte.
+  - G04: contraparte de comprovantes (686 PDFs lidos; só muda o que apontava para a própria empresa) e beneficiário de recibos (83).
+  - G03: emitente e destinatário de 71 faturas e NF-e de compra/entrada de importação.
+  - G06: 174 descontos comerciais viram a linha "(–) Desconto comercial", negativa, como no PDF.
+  - G07: saem os 111 itens que eram tributos informativos de 37 faturas.
+  - G11: 29 NFS-e do despachante ganham a linha de reembolso e o total do PDF; 8 boletos de aluguel de Goiânia ganham o valor.
+  - G05: exportador dos 33 contratos de câmbio (era o banco no exterior).
+  - G08: nomes de locadoras e exportadores sem CNPJ e endereço.
+  - G10: número da fatura de telefone (vazio, como o PDF) e da NF-e de entrada (número da DI sem espaço).
+- **Decisões do SQL 15:**
+  - Pessoas que os PDFs mostram e o cadastro não tinha (Secretarias da Fazenda, Receita, Banco Meridional, Meridional Pagamentos, Sistema Mercante, um cliente e um autônomo) entram como `acervo_sigaa`.
+  - Ficam como estão: 14 comprovantes de DAS (o PDF não traz órgão); depósitos em espécie (a própria empresa deposita); número da fatura de energia (a UC é a única identificação que a fatura traz).
+  - Falsos positivos do validador: contrato de crédito, tributos da DI (`di_adicao`), apuração por empresa, invoice em USD (a coluna `moeda` diz USD), taxa de câmbio em texto (o número fica em `taxa_micro`), número de recibo/memorando/invoice (o campo é a referência do extrato).
+  - Fica como informação: a NF-e de entrada de importação não tem ICMS-importação e IOF por item (G12); a F5 calcula pela DI.
 
 ### F7 — Fechamento (sistema pronto; roteiro de 02/2026 depois do SQL 15)
 

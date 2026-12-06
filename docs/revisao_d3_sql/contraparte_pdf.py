@@ -116,3 +116,58 @@ def partes_documento(path, tipo):
     else:
         raise ValueError(tipo)
     return emit, dest
+
+
+def _centavos(txt):
+    return int(re.sub(r"\D", "", txt))
+
+
+def desconto_nfe(path):
+    """Desconto comercial da NF-e (linha "(–) Desconto" do quadro de itens), em centavos; None se não há."""
+    ls = _linhas(path)
+    for k, ln in enumerate(ls[:-1]):
+        if ln.startswith("(–) Desconto") or ln.startswith("(-) Desconto"):
+            return _centavos(ls[k + 1])
+    return None
+
+
+def tributos_informativos(path):
+    """Valores (centavos) do quadro "TRIBUTOS INCLUÍDOS NO VALOR (INFORMATIVO...)" da fatura, na ordem do PDF."""
+    ls = _linhas(path)
+    i = next((k for k, ln in enumerate(ls) if ln.startswith("TRIBUTOS INCLUÍDOS")), None)
+    if i is None:
+        return []
+    vals, k = [], ls.index("Valor", i) + 1
+    while k + 3 < len(ls) and ls[k] in ("ICMS", "PIS", "COFINS", "PIS/COFINS"):
+        vals.append(_centavos(ls[k + 3]))
+        k += 4
+    return vals
+
+
+def itens_nfse(path):
+    """Linhas de serviço da NFS-e (descrição, centavos) e o "VALOR TOTAL DOS SERVIÇOS"."""
+    ls = _linhas(path)
+    k = ls.index("Valor", ls.index("DISCRIMINAÇÃO DOS SERVIÇOS")) + 1
+    itens, buf = [], []
+    while ls[k] != "VALOR TOTAL DOS SERVIÇOS":
+        if re.fullmatch(r"[\d.]+,\d\d", ls[k]):
+            itens.append((" ".join(buf), _centavos(ls[k])))
+            buf = []
+        else:
+            buf.append(ls[k])
+        k += 1
+    return itens, _centavos(ls[k + 1])
+
+
+def exportador_cambio(path):
+    """Nome do "BENEFICIÁRIO NO EXTERIOR" do contrato de câmbio (o exportador; o banco fica em outro campo)."""
+    ls = _linhas(path)
+    i = ls.index("BENEFICIÁRIO NO EXTERIOR")
+    return " ".join(ls[i + 2:ls.index("PAÍS", i)])
+
+
+def valor_boleto(path):
+    """Valor do boleto (linha depois de "VALOR" e "R$"), em centavos."""
+    ls = _linhas(path)
+    i = ls.index("VALOR")
+    return _centavos(ls[i + 2] if ls[i + 1] == "R$" else ls[i + 1])
