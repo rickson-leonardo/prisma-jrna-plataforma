@@ -1,0 +1,126 @@
+{
+  "pasta": "docs\\planos_d4\\saida\\pdf_teste",
+  "total": 13,
+  "aprovados": 13,
+  "reprovados": [],
+  "ok": true,
+  "arquivos": [
+    {
+      "arquivo": "00_Indice_Geral_Dossie4.pdf",
+      "paginas": 4,
+      "orientacao": "RRRR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "01_Fundamentacao_Normativa_Parte_I.pdf",
+      "paginas": 2,
+      "orientacao": "RR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "02_Levantamento_Enquadramento_Simples.pdf",
+      "paginas": 6,
+      "orientacao": "RRPPRR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "03_Perfil_Clientes_Vendas.pdf",
+      "paginas": 4,
+      "orientacao": "RRRR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "04_Fornecedores_Compras_Importacoes.pdf",
+      "paginas": 6,
+      "orientacao": "RRPRRR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "05_Simulacao_Integral_Hibrido.pdf",
+      "paginas": 7,
+      "orientacao": "RRPPPPR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "06_Divergencias_Lacunas_Documentos.pdf",
+      "paginas": 13,
+      "orientacao": "RRRPPPPPPPPRR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "07_Recomendacao_Providencias_2027.pdf",
+      "paginas": 4,
+      "orientacao": "RRPR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "08_Parecer_Carta_Socios_Etica.pdf",
+      "paginas": 4,
+      "orientacao": "RRPR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "09_Matriz_Evidencias_Documentais.pdf",
+      "paginas": 5,
+      "orientacao": "RRPPR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "10_Premissas_Riscos_Fontes.pdf",
+      "paginas": 3,
+      "orientacao": "RRR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "11_Declaracao_Uso_IA.pdf",
+      "paginas": 3,
+      "orientacao": "RRR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    },
+    {
+      "arquivo": "13_Registro_Revisao_D4.pdf",
+      "paginas": 4,
+      "orientacao": "RRRR",
+      "paginas_curtas": [],
+      "tem_paginacao": true,
+      "jargao_encontrado": [],
+      "ok": true
+    }
+  ]
+}

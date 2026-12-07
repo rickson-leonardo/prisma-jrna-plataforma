@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fornecedores, compras nacionais, importações e despesas creditáveis</title>
+<style>
+@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Regular.ttf");font-weight:400;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-SemiBold.ttf");font-weight:650;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Bold.ttf");font-weight:700;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Italic.ttf");font-weight:400;font-style:italic}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-SemiBoldItalic.ttf");font-weight:650;font-style:italic}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-BoldItalic.ttf");font-weight:700;font-style:italic}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Regular.ttf");font-weight:400}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Bold.ttf");font-weight:700}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Italic.ttf");font-weight:400;font-style:italic}
+:root{--g900:#111827;--g800:#1F2937;--c700:#374151;--a600:#4B5563;--m500:#6B7280;--l300:#D1D5DB;--l200:#E5E7EB;--n100:#F3F4F6;--n50:#F9FAFB;
+ --mono:"Adwaita Mono";--sans:"Adwaita Sans"}
+@page{size:A4 portrait;margin:25mm 20mm 20mm 20mm;
+ @top-left{content:"PRISMA JRNA  ·  Auditoria e Contabilidade";font:650 7.5pt "Adwaita Sans";color:#1F2937;letter-spacing:.04em;
+   background:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/simbolo_prisma_jrna.png") no-repeat left center/auto 7mm;padding-left:9mm;border-bottom:.6pt solid #D1D5DB;vertical-align:middle;margin-top:9mm;margin-bottom:3mm}
+ @top-right{content:"DOC. 04  ·  Fornecedores, compras e importações\A DMA-PRISMA-2026-v3";font:400 7.5pt "Adwaita Sans";color:#6B7280;border-bottom:.6pt solid #D1D5DB;vertical-align:middle;text-align:right;margin-top:9mm;margin-bottom:3mm;white-space:pre}
+ @bottom-left{content:"Rota Sul Importadora Ltda  ·  PRISMA JRNA (RT Nathalia Peres Araujo, CRC-DF 025.431/O-7)";font:400 7pt "Adwaita Sans";color:#6B7280;border-top:.6pt solid #D1D5DB;vertical-align:top;padding-top:2mm;margin-bottom:9mm}
+ @bottom-right{content:"Página " counter(page) " de " counter(pages);font:400 7pt "Adwaita Mono";color:#1F2937;border-top:.6pt solid #D1D5DB;vertical-align:top;padding-top:2mm;text-align:right;margin-bottom:9mm}}
+@page land{size:A4 landscape;margin:22mm 18mm 18mm 18mm}
+@page :first{margin-top:0;@top-left{content:none;border:0;background:none}@top-right{content:none;border:0}@bottom-left{content:none;border:0}@bottom-right{content:none;border:0}}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff}
+body{font-family:var(--sans);color:var(--g900);font-size:9.5pt;line-height:1.47;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums;hyphens:auto}
+.wm{position:fixed;left:50%;top:50%;width:85mm;transform:translate(-50%,-50%);opacity:.04;z-index:-1}
+/* capa: pagina 1 inteira em branco opaco (marca d'agua nao aparece na capa) */
+.capa{background:#fff;min-height:262mm;break-after:page;display:flex;flex-direction:column}
+.capa .band{height:9mm;background:var(--g800);margin:0 -20mm 10mm}
+.capa .logo{height:44mm;margin:0 auto 5mm;display:block}
+.capa h1{font-size:20pt;line-height:1.2;font-weight:700;margin:0 auto 3mm;letter-spacing:-.01em;max-width:150mm;text-align:center;border:0;padding:0}
+.capa .meta{font-size:9pt;color:var(--m500);text-align:center}
+.capa .rule{width:16mm;height:1.2pt;background:var(--g800);margin:5mm auto 5mm}
+.capa .ficha{margin:0 0 4mm}
+.capa .ficha td:first-child{width:48mm;color:var(--c700);font-weight:650}
+.capa h2{margin-top:3mm}
+.sumario{columns:2;column-gap:10mm;margin:0;padding-left:5mm;font-size:8.3pt;line-height:1.35}
+.sumario li{margin-bottom:.4mm}
+.capa p,.capa li,.capa td{text-align:left!important;text-indent:0!important}
+h1{font-size:14pt;font-weight:700;margin:6mm 0 2.5mm;line-height:1.25;break-after:avoid}
+h2{font-size:11pt;font-weight:650;color:var(--g800);margin:6mm 0 2mm;line-height:1.3;break-after:avoid;padding-bottom:1mm;border-bottom:.6pt solid var(--l200)}
+h3{font-size:9.5pt;font-weight:650;color:var(--c700);margin:4mm 0 1.5mm;break-after:avoid}
+h4{font-size:9pt;font-weight:650;color:var(--c700);margin:3mm 0 1mm;break-after:avoid}
+p{margin:0 0 2.2mm;orphans:3;widows:3}
+.just p,.just li{text-align:justify;hyphens:auto}
+.just .clausula p{text-indent:1.25cm}
+.clausula{break-inside:auto;margin-bottom:3mm}
+.clausula h3{color:var(--g900)}
+ul,ol{margin:0 0 2.5mm;padding-left:6mm} li{margin-bottom:1.1mm}
+code,.mono{font-family:var(--mono);font-size:.92em;white-space:nowrap;color:var(--g900);background:none;padding:0;font-style:normal}
+strong{font-weight:650}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--l300)}
+hr{border:0;border-top:.6pt solid var(--l200);margin:5mm 0}
+blockquote,.caixa{margin:3mm 0;padding:2.5mm 3.5mm;border-left:1.6mm solid var(--a600);background:var(--n50);border-radius:0 1mm 1mm 0;font-size:9pt;break-inside:avoid}
+blockquote p:last-child,.caixa p:last-child{margin-bottom:0}
+.caixa .rot{font-weight:700;display:block;margin-bottom:1mm}
+.caixa.at{border-left-color:#92400E;background:#FFFBEB}
+.caixa.at .rot{color:#92400E}
+.caixa.in{border-left-color:#1E40AF;background:#EFF6FF}
+.caixa.in .rot{color:#1E40AF}
+table{width:100%;border-collapse:collapse;font-size:8.5pt;line-height:1.35;margin:2mm 0 1.5mm;break-inside:auto}
+thead{display:table-header-group} tr{break-inside:avoid}
+th{background:var(--g800);color:#fff;font-weight:650;text-align:left;padding:1.7mm 2mm;font-size:8pt;vertical-align:bottom}
+td{padding:1.5mm 2mm;border-bottom:.5pt solid var(--l200);vertical-align:top}
+tbody tr:nth-child(even) td{background:var(--n50)}
+td.num{font-family:var(--mono);font-size:8.2pt;white-space:nowrap;text-align:right}
+.mono.url,.url{white-space:normal;word-break:break-all;overflow-wrap:anywhere;font-size:7.4pt}
+table.fixa{table-layout:fixed}
+table.fixa .badge{white-space:normal}
+th.num{text-align:right}
+tr.total td{font-weight:700;border-top:1.2pt solid var(--g800);border-bottom:1.2pt solid var(--g800);background:#fff!important}
+.tt{font-size:8.5pt;font-weight:650;margin:4mm 0 0;break-after:avoid;color:var(--g900)}
+.fonte{font-size:7.5pt;color:var(--m500);margin:0 0 4mm}
+.badge{display:inline-block;font-size:7.2pt;font-weight:700;padding:.3mm 1.6mm;border-radius:.8mm;white-space:nowrap;text-indent:0}
+.b-ok{color:#166534;background:#F0FDF4;border:.5pt solid #BBF7D0}.b-at{color:#92400E;background:#FFFBEB;border:.5pt solid #FDE68A}
+.b-cr{color:#991B1B;background:#FEF2F2;border:.5pt solid #FECACA}.b-in{color:#1E40AF;background:#EFF6FF;border:.5pt solid #BFDBFE}
+.b-neutro{color:#374151;background:#F3F4F6;border:.5pt solid #D1D5DB}
+.land{page:land}
+.land table{font-size:8pt}
+.quebra{break-before:page}
+.manter{break-inside:avoid}
+.figura{break-before:page;break-inside:avoid;text-align:center}
+.figura svg{width:170mm;height:auto;max-height:225mm}
+.legenda{font-size:7.5pt;color:var(--m500);margin:1.5mm 0 4mm}
+.ass{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin:14mm 0 6mm;break-inside:avoid}
+.ass div{border-top:.8pt solid var(--g900);padding-top:1.5mm;font-size:8.5pt;text-align:center}
+.ass strong{display:block}
+.xl td,.xl th{border:.4pt solid #E5E7EB;padding:1.1mm 1.6mm;font-size:7.6pt}
+.xl tbody tr:nth-child(even) td{background:transparent}
+.xl td.in{color:#1D4ED8;background:#EFF6FF!important}
+.xl td.lk{color:#15803D}
+.xl td.ok{color:#166534;background:#F0FDF4!important;font-weight:700}
+.xl td.cr{color:#991B1B;background:#FEF2F2!important;font-weight:700}
+.sheet-leg{font-size:7.5pt;color:var(--m500);font-style:italic;margin:0 0 2mm}
+.etapa{border:.5pt solid var(--l200);border-radius:1mm;padding:2.5mm 3mm;margin:0 0 3mm;break-inside:avoid}
+.etapa h3{margin-top:0}
+.etapa dl{display:grid;grid-template-columns:34mm 1fr;gap:.8mm 3mm;margin:0;font-size:8.5pt}
+.etapa dt{color:var(--c700);font-weight:650}
+.etapa dd{margin:0}
+
+.texto-d4 p,.texto-d4 li{text-align:justify;hyphens:auto}
+.texto-d4 table{break-inside:auto}
+td small,.fonte,.legenda,.mono.url,.url,.badge,.xl td,.xl th{font-size:7.8pt}
+td small{color:#374151}
+
+
+</style>
+</head>
+<body class="">
+
+<img class="wm" src="file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/simbolo_prisma_jrna.png" alt="">
+<section class="capa">
+  <div class="band"></div>
+  <img class="logo" src="file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/logo_prisma_jrna_hd.png" alt="PRISMA JRNA">
+  <h1>Fornecedores, compras nacionais, importações e despesas creditáveis</h1>
+  <div class="meta">Doc. <span class="mono">04</span> · Dossiê 4 · Laboratório Contábil (CCA 0174 / UnB)</div>
+  <div class="rule"></div>
+  
+<div class="caixa at"><span class="rot">Atenção — pré-visualização com itens não homologados</span>
+  <p>Este documento foi emitido diretamente do banco em 06/12/2026 às 21:11 com
+  <strong>6</strong> registro(s) deste documento e <strong>1277</strong> registro(s) do Dossiê 4
+  ainda em quarentena (pendentes de revisão ou com inconsistência). Os itens afetados estão marcados no corpo do texto.
+  Não utilizar como versão final até a homologação pela contadora responsável.</p></div>
+
+  
+<table class="ficha keep">
+  <tbody>
+    <tr><td>Documento</td><td>Doc. <span class="mono">04</span> — Fornecedores, compras e importações (Dossiê 4)</td></tr>
+    <tr><td>Sociedade</td><td>Rota Sul Importadora Ltda </td></tr>
+    <tr><td>CNPJ</td><td><span class="mono">12.345.678/0001-90</span> — dado didático fictício</td></tr>
+    <tr><td>Sede</td><td>Rua das Hortênsias, 1.250 – Distrito Industrial — Joinville/SC</td></tr>
+    <tr><td>Responsável técnica</td><td>Nathalia Peres Araujo — <span class="mono">CRC-DF 025.431/O-7</span></td></tr>
+    <tr><td>Emissão</td><td><span class="mono">06/12/2026 21:11</span> — gerado a partir da base contábil oficial</td></tr>
+  </tbody>
+</table>
+
+</section>
+<main>
+
+
+<div class="texto-d4">
+  <h2>Objetivo e escopo</h2>
+  <p>Este documento consolida o levantamento de fornecedores, aquisições nacionais, importações diretas, tributos aduaneiros, despesas operacionais, transferências internas e controles de estoque da <strong>Rota Sul</strong> e da <strong>Meia Ponte</strong>, respondendo aos itens 6 e 7 da seção 10 e às perguntas <strong>II-10 a II-17</strong> do enunciado.</p>
+<p>O objetivo é mapear com precisão documental a estrutura de entradas e despesas potencialmente geradoras de crédito sob o modelo híbrido, registrando todas as lacunas sem suprir nem estimar documentos faltantes.</p>
+</div>
+
+<div class="texto-d4">
+  <h2>Método de apuração das entradas e como ler as tabelas</h2>
+  <p>As informações foram consolidadas a partir dos contratos de câmbio, NF-e de entrada de importação, NF-e de compra nacional, conhecimentos de transporte (CT-e), notas fiscais de serviços (NFS-e), faturas de utilidades, recibos e boletos de aluguel, guias de tributos, extratos bancários classificados, fichas de estoque e balancetes contábeis.</p>
+<p>Cada categoria de saída financeira e de documento de entrada foi classificada em potencialmente creditável, sujeita a verificação documental/tributária ou não creditável, exclusivamente para alimentar a modelagem comparativa do <strong>Doc 05</strong>.</p>
+<p><strong>Como ler.</strong> A <strong>Tabela 1</strong> apresenta o volume de aquisições por origem e os principais produtos adquiridos; a <strong>Tabela 2</strong> detalha as importações diretas e as guias de tributos localizadas; a <strong>Tabela 3</strong> consolida fretes, armazenagem, serviços aduaneiros e outras despesas operacionais; e a <strong>Tabela 4</strong> resume as transferências entre matriz e filial e a situação dos controles de estoque.</p>
+</div>
+
+
+<section class="land">
+    <h2>1. Aquisições por Origem — Importações e Compras Nacionais (2026)</h2>
+    <p class="tt">Tabela 1 — Compras de mercadorias e operações de importação (jan–ago/2026)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th class="num">NF-e importação</th>
+          <th class="num">Contratos câmbio 2026</th>
+          <th class="num">Extrato câmbio 2026</th>
+          <th class="num">Tributos aduaneiros / AFRMM</th>
+          <th class="num">Compras nac. (NF-e)</th>
+          <th class="num">Compras nac. (Extrato)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="num">R$ 0,00<br><small>0 NF-e</small></td>
+            <td class="num">R$ 1.581.581,62<br><small>13 contrato(s)</small></td>
+            <td class="num">R$ 1.581.581,62</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 0,00<br><small>0 NF-e</small></td>
+            <td class="num">R$ 0,00</td>
+          </tr>
+        <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="num">R$ 1.954.463,61<br><small>4 NF-e</small></td>
+            <td class="num">R$ 1.099.560,57<br><small>4 contrato(s)</small></td>
+            <td class="num">R$ 1.099.560,57</td>
+            <td class="num">R$ 507.181,34</td>
+            <td class="num">R$ 41.888,00<br><small>8 NF-e</small></td>
+            <td class="num">R$ 41.888,00</td>
+          </tr>
+        
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: documentos fiscais de entrada, contratos de câmbio e extratos bancários classificados (jan–ago/2026).</p>
+  </section>
+
+  <section class="land">
+    <h2>2. Fretes, Armazenagem, Despacho e Despesas Creditáveis (2026)</h2>
+    <p class="tt">Tabela 2 — Serviços logísticos, fretes e outras despesas operacionais (jan–ago/2026)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th class="num">CT-e total</th>
+          <th class="num">Frete imp./transf. (ext.)</th>
+          <th class="num">Frete s/ vendas (ext.)</th>
+          <th class="num">Armaz./desp. (NFS-e)</th>
+          <th class="num">Armaz./desp. (ext.)</th>
+          <th class="num">Outras creditáveis (ext.)</th>
+          <th class="num">A verificar (hon./aut.)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="num">R$ 48.443,55<br><small>11 CT-e</small></td>
+            <td class="num">R$ 48.443,55</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 83.415,51<br><small>25 NFS-e</small></td>
+            <td class="num">R$ 83.415,51</td>
+            <td class="num">R$ 113.074,16</td>
+            <td class="num">R$ 0,00</td>
+          </tr>
+        <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="num">R$ 191.223,53<br><small>12 CT-e</small></td>
+            <td class="num">R$ 106.412,38</td>
+            <td class="num">R$ 84.811,15</td>
+            <td class="num">R$ 109.323,48<br><small>8 NFS-e</small></td>
+            <td class="num">R$ 109.323,48</td>
+            <td class="num">R$ 168.967,19</td>
+            <td class="num">R$ 40.400,00</td>
+          </tr>
+        
+      </tbody>
+    </table>
+    <p class="fonte">Outras creditáveis: aluguel, energia elétrica, telecomunicações, água e manutenção (critério do enunciado). A verificar: honorários contábeis e serviços autônomos.</p>
+  </section><h2>3. Transferências Matriz ↔ Filial (Rota Sul)</h2>
+  <table class="ficha keep">
+    <tbody>
+      <tr><td>NF-e de transferência (CFOP 5.152 / 6.152)</td><td>não localizado (0 documento(s))</td></tr>
+      <tr><td>Fretes filial–matriz (CT-e em 2026)</td><td class="mono">R$ 48.443,55 (11 CT-e)</td></tr>
+      <tr><td>Transferências financeiras matriz → filial (2026)</td><td class="mono">R$ 130.079,70</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: documentos fiscais, CT-e e extratos bancários da Rota Sul.</p><h2>4. Posição dos Estoques na Base Documental</h2>
+  <p class="tt">Tabela 3 — Disponibilidade e saldos de estoque por empresa</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Empresa</th>
+        <th>Situação na base</th>
+        <th class="num">Abertura (movimentação)</th>
+        <th class="num">Ficha de abertura</th>
+        <th class="num">Saldo contábil (2026-08)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Rota Sul</strong></td>
+        <td>localizado</td>
+        <td class="num">R$ 205.000,00</td>
+        <td class="num">R$ 205.000,00</td>
+        <td class="num">R$ 2.657.499,10</td>
+      </tr>
+      <tr>
+        <td><strong>Meia Ponte</strong></td>
+        <td>não localizado</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: movimentação de estoques, ficha de abertura e balancetes contábeis do acervo.</p>
+
+
+
+
+<div class="texto-d4">
+  <h2>Aquisições, regime dos fornecedores e créditos potenciais (II-10 a II-12)</h2>
+  <p><strong>Pergunta II-10 — Qual é o volume de aquisições por origem e por tipo de produto?</strong></p>
+<p>Conforme a <strong>Tabela 1</strong>, o suprimento de mercadorias das duas empresas depende majoritariamente de importações diretas de pneus e câmaras de ar para motocicletas:</p>
+<ul>
+<li><strong>Importações:</strong> representam o principal volume de compras tanto na Rota Sul (evidenciado pelos contratos de câmbio no extrato) quanto na Meia Ponte (evidenciado pelos contratos de câmbio e pelas NF-e de entrada de importação, com itens discriminados por NCM e quantidade na <strong>Tabela 1</strong>).</li>
+<li><strong>Compras nacionais para revenda:</strong> ocorrem exclusivamente na Meia Ponte, correspondendo à aquisição de capacetes abertos e fechados para motociclistas junto a fornecedor distribuidor nacional (evidência de NF-e de compra catalogada no <strong>Doc 09</strong>).</li>
+<li><strong>Material de consumo e escritório:</strong> localizado apenas na Rota Sul, em notas fiscais de compra de suprimentos sem destinação à revenda.</li>
+</ul>
+<p><strong>Pergunta II-11 — Qual é o regime tributário dos fornecedores nacionais e do exterior?</strong></p>
+<ul>
+<li><strong>Fornecedores do exterior:</strong> são exportadores não residentes (dois exportadores distintos atendendo a Rota Sul e um exportador na Índia atendendo a Meia Ponte, sem fornecedor estrangeiro em comum entre as duas empresas). Nessas operações, não se aplica enquadramento tributário doméstico do exportador, incidindo os tributos brasileiros sobre a operação de importação.</li>
+<li><strong>Fornecedores nacionais:</strong> incluem distribuidora de capacetes, transportadoras rodoviárias (emissoras de CT-e), terminais portuários e despachantes aduaneiros (emissores de NFS-e), concessionárias de energia elétrica, água e telecomunicações, prestador de manutenção predial/refrigeração, papelaria, escritório contábil, locadores comerciais e prestadores autônomos. Contudo, os documentos do acervo não informam o regime tributário dos fornecedores nacionais (Simples Nacional, Lucro Presumido ou Lucro Real), nem esclarecem se os locadores de imóveis são pessoas físicas ou jurídicas contribuintes regulares — lacuna cadastral incluída na solicitação de documentos do <strong>Doc 06</strong>.</li>
+</ul>
+<p><strong>Pergunta II-12 — Quais aquisições e despesas são potencialmente creditáveis no modelo híbrido?</strong></p>
+<p>Com base na natureza operacional documentada e nos critérios didáticos adotados na simulação (<strong>Doc 05</strong>), classificam-se como potencialmente creditáveis na <strong>Tabela 3</strong>: (a) importações de mercadorias para revenda; (b) compras nacionais de mercadorias para revenda; (c) fretes rodoviários vinculados à importação, transferência e distribuição de vendas amparados por CT-e; (d) serviços portuários de armazenagem e despacho aduaneiro amparados por NFS-e; e (e) utilidades operacionais (energia elétrica, telecomunicações e água).</p>
+<p>Por outro lado, despesas de aluguel comercial, manutenção/material de escritório e desembolsos de honorários e autônomos permanecem sinalizadas para verificação prévia do suporte documental e do regime tributário do prestador ou locador. A conclusão normativa sobre o direito ao crédito em cada rubrica específica cabe aos <strong>Docs 01, 05 e 07</strong>.</p>
+</div>
+
+<div class="texto-d4">
+  <h2>Importações diretas, tributos aduaneiros e despesas operacionais (II-13 a II-15)</h2>
+  <p><strong>Pergunta II-13 — Quais empresas realizam importação direta e quais documentos foram localizados?</strong></p>
+<p>Ambas as empresas realizam importação direta, porém com níveis distintos de cobertura documental na base, conforme a <strong>Tabela 2</strong>:</p>
+<ul>
+<li><strong>Rota Sul:</strong> foram localizados contratos de câmbio vinculados a pagamentos a fornecedores estrangeiros em 2025 e em 2026 (evidência de contrato de câmbio no <strong>Doc 09</strong>), além de despesas portuárias e aduaneiras, mas não consta nenhuma NF-e de entrada de importação nem declaração de importação completa na base.</li>
+<li><strong>Meia Ponte:</strong> foram localizados contratos de câmbio em 2026 conciliados com as respectivas NF-e de entrada de importação, além de guias estaduais e comprovantes bancários (evidências de câmbio, NF-e de importação e DARE de ICMS-importação no <strong>Doc 09</strong>).</li>
+</ul>
+<p><strong>Pergunta II-14 — Quais valores e tributos constam nos documentos de importação?</strong></p>
+<p>Conforme a <strong>Tabela 2</strong>, na Meia Ponte o valor total das NF-e de entrada de importação supera o montante dos contratos de câmbio correspondentes por incorporar tributos aduaneiros e encargos de nacionalização. Constam na base guias específicas de ICMS-importação, AFRMM, IPI e ICMS-ST (estadual e interestadual), além de pagamentos de tributos federais aduaneiros debitados via Siscomex no extrato bancário sem guia individual associada na base (divergência registrada no <strong>Doc 06</strong>). Na Rota Sul, há registro de guias estaduais e de DAS, mas a ausência das NF-e de importação e das declarações aduaneiras impede a recomposição completa da carga tributária por embarque.</p>
+<p><strong>Pergunta II-15 — Há fretes, armazenagem, serviços aduaneiros e outras despesas operacionais relevantes?</strong></p>
+<p>Sim. Conforme a <strong>Tabela 3</strong>, ambas as empresas incorrem em volume recorrente de despesas operacionais vinculadas à cadeia logística e à manutenção dos estabelecimentos:</p>
+<ul>
+<li><strong>Fretes:</strong> amparados por CT-e em ambas as empresas, abrangendo fretes de importação e transferência na Rota Sul e na Meia Ponte, além de fretes sobre vendas exclusivamente na Meia Ponte (evidência de CT-e no <strong>Doc 09</strong>).</li>
+<li><strong>Armazenagem e despacho aduaneiro:</strong> serviços portuários e aduaneiros recorrentes em ambas as empresas, amparados por NFS-e e débitos bancários.</li>
+<li><strong>Outras despesas operacionais:</strong> aluguel comercial, energia elétrica, telecomunicações, água e manutenção (evidências de fatura de energia e boleto de aluguel no <strong>Doc 09</strong>), além de pagamentos de honorários e autônomos na Meia Ponte que demandam conferência documental antes de qualquer consideração de crédito.</li>
+</ul>
+</div>
+
+<div class="texto-d4">
+  <h2>Transferências entre estabelecimentos e controle de estoques (II-16 e II-17)</h2>
+  <p><strong>Pergunta II-16 — Como ocorrem as transferências entre matriz e filial da Rota Sul?</strong></p>
+<p>Conforme registrado na <strong>Tabela 4</strong>, não foi localizada nenhuma NF-e de transferência de mercadorias (CFOP 5.152 ou CFOP 6.152) no acervo da Rota Sul. Em contrapartida, a base comprova circulação física e financeira contínua entre os estabelecimentos por meio de dois conjuntos de documentos:</p>
+<ul>
+<li><strong>Fretes rodoviários (CT-e):</strong> conhecimentos de transporte vinculados ao deslocamento de cargas entre a filial de Itajaí e a matriz de Joinville tanto em 2025 quanto em 2026.</li>
+<li><strong>Transferências financeiras entre contas:</strong> remessas recorrentes da conta bancária da matriz para a conta bancária da filial, devidamente refletidas em lançamentos contábeis.</li>
+</ul>
+<p>A ausência das NF-e de transferência é registrada como lacuna e divergência operacional no <strong>Doc 06</strong>, ficando a avaliação do risco fiscal correspondente reservada aos <strong>Docs 07 e 08</strong>.</p>
+<p><strong>Pergunta II-17 — Há controle de estoque e de custo das mercadorias nas duas empresas?</strong></p>
+<p>Conforme a <strong>Tabela 4</strong>, a situação dos estoques é assimétrica entre as empresas:</p>
+<ul>
+<li><strong>Rota Sul:</strong> dispõe de controle de estoque com ficha de abertura em janeiro de 2025, movimentações registradas e saldo contábil de estoques de mercadorias em agosto de 2026. Entretanto, o valor final apurado na planilha de coerência de estoques diverge do saldo contábil da conta de estoques, diferença documentada no <strong>Doc 06</strong>.</li>
+<li><strong>Meia Ponte:</strong> não foi localizado nenhum registro de movimentação de estoque, inventário ou ficha de abertura na base, impossibilitando a verificação direta do custo das mercadorias vendidas e do saldo físico e financeiro em estoque.</li>
+</ul>
+</div>
+
+<div class="texto-d4">
+  <h2>Conclusão descritiva</h2>
+  <p>A estrutura de entradas das duas empresas caracteriza-se por elevada dependência de importação direta de pneus e câmaras de ar, associada a custos expressivos de frete rodoviário, armazenagem portuária, despacho aduaneiro e utilidades operacionais (<strong>II-10 a II-15</strong>). Essa composição gera base relevante de aquisições potencialmente creditáveis para o exercício comparativo do <strong>Doc 05</strong>, mas sua efetivação prática depende de saneamento documental prévio.</p>
+<p>Destacam-se quatro limitações objetivas apuradas: ausência de informação sobre o regime tributário dos fornecedores nacionais e locadores (<strong>II-11</strong> e <strong>II-12</strong>), falta de NF-e de importação da Rota Sul e de guias Siscomex individuais da Meia Ponte (<strong>II-13</strong> e <strong>II-14</strong>), ausência de NF-e de transferência matriz × filial na Rota Sul (<strong>II-16</strong>) e inexistência de controle de estoque na Meia Ponte somada à diferença de estoque na Rota Sul (<strong>II-17</strong>). Os impactos desses achados seguem consolidados nos <strong>Docs 05, 06 e 07</strong>.</p>
+</div>
+
+
+</main>
+
+</body>
+</html>

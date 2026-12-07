@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Simulação: Simples integral × Simples híbrido e quadro comparativo</title>
+<style>
+@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Regular.ttf");font-weight:400;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-SemiBold.ttf");font-weight:650;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Bold.ttf");font-weight:700;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Italic.ttf");font-weight:400;font-style:italic}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-SemiBoldItalic.ttf");font-weight:650;font-style:italic}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-BoldItalic.ttf");font-weight:700;font-style:italic}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Regular.ttf");font-weight:400}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Bold.ttf");font-weight:700}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Italic.ttf");font-weight:400;font-style:italic}
+:root{--g900:#111827;--g800:#1F2937;--c700:#374151;--a600:#4B5563;--m500:#6B7280;--l300:#D1D5DB;--l200:#E5E7EB;--n100:#F3F4F6;--n50:#F9FAFB;
+ --mono:"Adwaita Mono";--sans:"Adwaita Sans"}
+@page{size:A4 portrait;margin:25mm 20mm 20mm 20mm;
+ @top-left{content:"PRISMA JRNA  ·  Auditoria e Contabilidade";font:650 7.5pt "Adwaita Sans";color:#1F2937;letter-spacing:.04em;
+   background:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/simbolo_prisma_jrna.png") no-repeat left center/auto 7mm;padding-left:9mm;border-bottom:.6pt solid #D1D5DB;vertical-align:middle;margin-top:9mm;margin-bottom:3mm}
+ @top-right{content:"DOC. 05  ·  Simulação integral × híbrido\A DMA-PRISMA-2026-v3";font:400 7.5pt "Adwaita Sans";color:#6B7280;border-bottom:.6pt solid #D1D5DB;vertical-align:middle;text-align:right;margin-top:9mm;margin-bottom:3mm;white-space:pre}
+ @bottom-left{content:"Rota Sul Importadora Ltda  ·  PRISMA JRNA (RT Nathalia Peres Araujo, CRC-DF 025.431/O-7)";font:400 7pt "Adwaita Sans";color:#6B7280;border-top:.6pt solid #D1D5DB;vertical-align:top;padding-top:2mm;margin-bottom:9mm}
+ @bottom-right{content:"Página " counter(page) " de " counter(pages);font:400 7pt "Adwaita Mono";color:#1F2937;border-top:.6pt solid #D1D5DB;vertical-align:top;padding-top:2mm;text-align:right;margin-bottom:9mm}}
+@page land{size:A4 landscape;margin:22mm 18mm 18mm 18mm}
+@page :first{margin-top:0;@top-left{content:none;border:0;background:none}@top-right{content:none;border:0}@bottom-left{content:none;border:0}@bottom-right{content:none;border:0}}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff}
+body{font-family:var(--sans);color:var(--g900);font-size:9.5pt;line-height:1.47;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums;hyphens:auto}
+.wm{position:fixed;left:50%;top:50%;width:85mm;transform:translate(-50%,-50%);opacity:.04;z-index:-1}
+/* capa: pagina 1 inteira em branco opaco (marca d'agua nao aparece na capa) */
+.capa{background:#fff;min-height:262mm;break-after:page;display:flex;flex-direction:column}
+.capa .band{height:9mm;background:var(--g800);margin:0 -20mm 10mm}
+.capa .logo{height:44mm;margin:0 auto 5mm;display:block}
+.capa h1{font-size:20pt;line-height:1.2;font-weight:700;margin:0 auto 3mm;letter-spacing:-.01em;max-width:150mm;text-align:center;border:0;padding:0}
+.capa .meta{font-size:9pt;color:var(--m500);text-align:center}
+.capa .rule{width:16mm;height:1.2pt;background:var(--g800);margin:5mm auto 5mm}
+.capa .ficha{margin:0 0 4mm}
+.capa .ficha td:first-child{width:48mm;color:var(--c700);font-weight:650}
+.capa h2{margin-top:3mm}
+.sumario{columns:2;column-gap:10mm;margin:0;padding-left:5mm;font-size:8.3pt;line-height:1.35}
+.sumario li{margin-bottom:.4mm}
+.capa p,.capa li,.capa td{text-align:left!important;text-indent:0!important}
+h1{font-size:14pt;font-weight:700;margin:6mm 0 2.5mm;line-height:1.25;break-after:avoid}
+h2{font-size:11pt;font-weight:650;color:var(--g800);margin:6mm 0 2mm;line-height:1.3;break-after:avoid;padding-bottom:1mm;border-bottom:.6pt solid var(--l200)}
+h3{font-size:9.5pt;font-weight:650;color:var(--c700);margin:4mm 0 1.5mm;break-after:avoid}
+h4{font-size:9pt;font-weight:650;color:var(--c700);margin:3mm 0 1mm;break-after:avoid}
+p{margin:0 0 2.2mm;orphans:3;widows:3}
+.just p,.just li{text-align:justify;hyphens:auto}
+.just .clausula p{text-indent:1.25cm}
+.clausula{break-inside:auto;margin-bottom:3mm}
+.clausula h3{color:var(--g900)}
+ul,ol{margin:0 0 2.5mm;padding-left:6mm} li{margin-bottom:1.1mm}
+code,.mono{font-family:var(--mono);font-size:.92em;white-space:nowrap;color:var(--g900);background:none;padding:0;font-style:normal}
+strong{font-weight:650}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--l300)}
+hr{border:0;border-top:.6pt solid var(--l200);margin:5mm 0}
+blockquote,.caixa{margin:3mm 0;padding:2.5mm 3.5mm;border-left:1.6mm solid var(--a600);background:var(--n50);border-radius:0 1mm 1mm 0;font-size:9pt;break-inside:avoid}
+blockquote p:last-child,.caixa p:last-child{margin-bottom:0}
+.caixa .rot{font-weight:700;display:block;margin-bottom:1mm}
+.caixa.at{border-left-color:#92400E;background:#FFFBEB}
+.caixa.at .rot{color:#92400E}
+.caixa.in{border-left-color:#1E40AF;background:#EFF6FF}
+.caixa.in .rot{color:#1E40AF}
+table{width:100%;border-collapse:collapse;font-size:8.5pt;line-height:1.35;margin:2mm 0 1.5mm;break-inside:auto}
+thead{display:table-header-group} tr{break-inside:avoid}
+th{background:var(--g800);color:#fff;font-weight:650;text-align:left;padding:1.7mm 2mm;font-size:8pt;vertical-align:bottom}
+td{padding:1.5mm 2mm;border-bottom:.5pt solid var(--l200);vertical-align:top}
+tbody tr:nth-child(even) td{background:var(--n50)}
+td.num{font-family:var(--mono);font-size:8.2pt;white-space:nowrap;text-align:right}
+.mono.url,.url{white-space:normal;word-break:break-all;overflow-wrap:anywhere;font-size:7.4pt}
+table.fixa{table-layout:fixed}
+table.fixa .badge{white-space:normal}
+th.num{text-align:right}
+tr.total td{font-weight:700;border-top:1.2pt solid var(--g800);border-bottom:1.2pt solid var(--g800);background:#fff!important}
+.tt{font-size:8.5pt;font-weight:650;margin:4mm 0 0;break-after:avoid;color:var(--g900)}
+.fonte{font-size:7.5pt;color:var(--m500);margin:0 0 4mm}
+.badge{display:inline-block;font-size:7.2pt;font-weight:700;padding:.3mm 1.6mm;border-radius:.8mm;white-space:nowrap;text-indent:0}
+.b-ok{color:#166534;background:#F0FDF4;border:.5pt solid #BBF7D0}.b-at{color:#92400E;background:#FFFBEB;border:.5pt solid #FDE68A}
+.b-cr{color:#991B1B;background:#FEF2F2;border:.5pt solid #FECACA}.b-in{color:#1E40AF;background:#EFF6FF;border:.5pt solid #BFDBFE}
+.b-neutro{color:#374151;background:#F3F4F6;border:.5pt solid #D1D5DB}
+.land{page:land}
+.land table{font-size:8pt}
+.quebra{break-before:page}
+.manter{break-inside:avoid}
+.figura{break-before:page;break-inside:avoid;text-align:center}
+.figura svg{width:170mm;height:auto;max-height:225mm}
+.legenda{font-size:7.5pt;color:var(--m500);margin:1.5mm 0 4mm}
+.ass{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin:14mm 0 6mm;break-inside:avoid}
+.ass div{border-top:.8pt solid var(--g900);padding-top:1.5mm;font-size:8.5pt;text-align:center}
+.ass strong{display:block}
+.xl td,.xl th{border:.4pt solid #E5E7EB;padding:1.1mm 1.6mm;font-size:7.6pt}
+.xl tbody tr:nth-child(even) td{background:transparent}
+.xl td.in{color:#1D4ED8;background:#EFF6FF!important}
+.xl td.lk{color:#15803D}
+.xl td.ok{color:#166534;background:#F0FDF4!important;font-weight:700}
+.xl td.cr{color:#991B1B;background:#FEF2F2!important;font-weight:700}
+.sheet-leg{font-size:7.5pt;color:var(--m500);font-style:italic;margin:0 0 2mm}
+.etapa{border:.5pt solid var(--l200);border-radius:1mm;padding:2.5mm 3mm;margin:0 0 3mm;break-inside:avoid}
+.etapa h3{margin-top:0}
+.etapa dl{display:grid;grid-template-columns:34mm 1fr;gap:.8mm 3mm;margin:0;font-size:8.5pt}
+.etapa dt{color:var(--c700);font-weight:650}
+.etapa dd{margin:0}
+
+.texto-d4 p,.texto-d4 li{text-align:justify;hyphens:auto}
+.texto-d4 table{break-inside:auto}
+td small,.fonte,.legenda,.mono.url,.url,.badge,.xl td,.xl th{font-size:7.8pt}
+td small{color:#374151}
+
+
+</style>
+</head>
+<body class="">
+
+<img class="wm" src="file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/simbolo_prisma_jrna.png" alt="">
+<section class="capa">
+  <div class="band"></div>
+  <img class="logo" src="file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/logo_prisma_jrna_hd.png" alt="PRISMA JRNA">
+  <h1>Simulação: Simples integral × Simples híbrido e quadro comparativo</h1>
+  <div class="meta">Doc. <span class="mono">05</span> · Dossiê 4 · Laboratório Contábil (CCA 0174 / UnB)</div>
+  <div class="rule"></div>
+  
+<div class="caixa at"><span class="rot">Atenção — pré-visualização com itens não homologados</span>
+  <p>Este documento foi emitido diretamente do banco em 06/12/2026 às 21:11 com
+  <strong>4</strong> registro(s) deste documento e <strong>1277</strong> registro(s) do Dossiê 4
+  ainda em quarentena (pendentes de revisão ou com inconsistência). Os itens afetados estão marcados no corpo do texto.
+  Não utilizar como versão final até a homologação pela contadora responsável.</p></div>
+
+  
+<table class="ficha keep">
+  <tbody>
+    <tr><td>Documento</td><td>Doc. <span class="mono">05</span> — Simulação integral × híbrido (Dossiê 4)</td></tr>
+    <tr><td>Sociedade</td><td>Rota Sul Importadora Ltda </td></tr>
+    <tr><td>CNPJ</td><td><span class="mono">12.345.678/0001-90</span> — dado didático fictício</td></tr>
+    <tr><td>Sede</td><td>Rua das Hortênsias, 1.250 – Distrito Industrial — Joinville/SC</td></tr>
+    <tr><td>Responsável técnica</td><td>Nathalia Peres Araujo — <span class="mono">CRC-DF 025.431/O-7</span></td></tr>
+    <tr><td>Emissão</td><td><span class="mono">06/12/2026 21:11</span> — gerado a partir da base contábil oficial</td></tr>
+  </tbody>
+</table>
+
+</section>
+<main>
+
+
+<div class="texto-d4">
+  <h2>Objetivo e escopo da simulação comparativa</h2>
+  <p>Este documento compara quantitativa e qualitativamente o <strong>Modelo A (Simples integral)</strong> e o <strong>Modelo B (Simples híbrido)</strong> para a Rota Sul, para a Meia Ponte e para o conjunto das duas operações, atendendo aos itens 8, 9, 10 e 11 da seção 10 e às seções 5 e 9 do Documento 1 do Dossiê 4.</p>
+<p>Os cálculos são apresentados em base mensal (média do período de referência) e em projeção anual, reproduzidos tanto sobre as premissas do enunciado quanto sobre os valores apurados diretamente nos documentos do acervo, permitindo verificar eventual sensibilidade entre os dois cenários.</p>
+</div>
+
+<div class="texto-d4">
+  <h2>Método de cálculo das fórmulas A e B e leitura do quadro comparativo</h2>
+  <p>As tabelas deste documento aplicam de forma uniforme as fórmulas da seção 5 do enunciado sobre as bases mensais consolidadas (e respectiva projeção anual obtida pela multiplicação da média mensal pelos meses do ano), usando a alíquota conjunta hipotética do regime regular e o percentual efetivo hipotético dentro do DAS registrados nas tabelas:</p>
+<ul>
+<li><strong>Modelo A (Simples integral):</strong> o valor hipotético de IBS e CBS no DAS corresponde à receita bruta total multiplicada pelo percentual efetivo hipotético no DAS; a empresa não apropria crédito próprio sobre aquisições; o crédito hipotético dos clientes pessoas jurídicas corresponde às vendas B2B multiplicadas pelo mesmo percentual efetivo hipotético no DAS.</li>
+<li><strong>Modelo B (Simples híbrido):</strong> o débito sobre vendas resulta da receita bruta total multiplicada pela alíquota conjunta hipotética; o crédito sobre aquisições resulta do total de aquisições potencialmente creditáveis multiplicado pela alíquota conjunta hipotética; o valor líquido hipotético corresponde à diferença entre o débito sobre vendas e o crédito sobre aquisições; o crédito hipotético dos clientes pessoas jurídicas corresponde às vendas B2B multiplicadas pela alíquota conjunta hipotética.</li>
+<li><strong>Caráter didático das alíquotas:</strong> os percentuais adotados na simulação constituem premissas exclusivamente didáticas para comparar a lógica econômica dos dois modelos e não representam alíquotas oficiais ou definitivas. Os valores numéricos de ambos os cenários e as diferenças linha a linha constam nas tabelas deste documento e na planilha de memória de cálculo (arquivo 12).</li>
+<li><strong>Quadro comparativo (seção 9):</strong> consolida o confronto entre Simples integral e Simples híbrido nos critérios obrigatórios de permanência no regime, forma de recolhimento, créditos próprios e dos clientes, efeitos em vendas B2B e B2C, preços e margens, complexidade operacional, sistemas, capital de giro, riscos, vantagens e desvantagens.</li>
+</ul>
+</div>
+
+
+<section class="land">
+    <h2>1. Premissas Mensais — Enunciado × Apurado (jan–ago/2026)</h2>
+    <p class="tt">Tabela 1 — Confronto das premissas médias mensais por empresa</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Premissa / Rubrica</th>
+          <th class="num">Rota Sul (Enunc.)</th>
+          <th class="num">Rota Sul (Apur.)</th>
+          <th class="num">Rota Sul (Dif.)</th>
+          <th class="num">Meia Ponte (Enunc.)</th>
+          <th class="num">Meia Ponte (Apur.)</th>
+          <th class="num">Meia Ponte (Dif.)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td>Receita bruta mensal</td>
+            
+              <td class="num">R$ 234.211,84</td>
+              <td class="num">R$ 234.211,84</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 397.111,63</td>
+              <td class="num">R$ 397.111,63</td>
+              <td class="num">R$ 0,00</td>
+            
+          </tr>
+        <tr>
+            <td>Vendas B2B mensal</td>
+            
+              <td class="num">R$ 177.699,31</td>
+              <td class="num">R$ 177.699,31</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 396.353,44</td>
+              <td class="num">R$ 396.353,44</td>
+              <td class="num">R$ 0,00</td>
+            
+          </tr>
+        <tr>
+            <td>Vendas B2C mensal</td>
+            
+              <td class="num">R$ 56.512,53</td>
+              <td class="num">R$ 56.512,53</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 758,19</td>
+              <td class="num">R$ 758,19</td>
+              <td class="num">R$ 0,00</td>
+            
+          </tr>
+        <tr>
+            <td>Aquisições — Importados</td>
+            
+              <td class="num">R$ 197.697,70</td>
+              <td class="num">R$ 197.697,70</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 137.445,07</td>
+              <td class="num">R$ 137.445,07</td>
+              <td class="num">R$ 0,00</td>
+            
+          </tr>
+        <tr>
+            <td>Aquisições — Compras nacionais</td>
+            
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 5.236,00</td>
+              <td class="num">R$ 5.236,00</td>
+              <td class="num">R$ 0,00</td>
+            
+          </tr>
+        <tr>
+            <td>Serviços logísticos e aduaneiros</td>
+            
+              <td class="num">R$ 16.482,38</td>
+              <td class="num">R$ 16.482,38</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 26.966,98</td>
+              <td class="num">R$ 26.966,98</td>
+              <td class="num">R$ 0,00</td>
+            
+          </tr>
+        <tr>
+            <td>Fretes sobre vendas</td>
+            
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 10.601,39</td>
+              <td class="num">R$ 10.601,39</td>
+              <td class="num">R$ 0,00</td>
+            
+          </tr>
+        <tr>
+            <td>Outras despesas creditáveis</td>
+            
+              <td class="num">R$ 14.134,27</td>
+              <td class="num">R$ 14.134,27</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 21.120,90</td>
+              <td class="num">R$ 21.120,90</td>
+              <td class="num">R$ 0,00</td>
+            
+          </tr>
+        <tr class="total">
+            <td>Total de aquisições e despesas creditáveis</td>
+            
+              <td class="num">R$ 228.314,36</td>
+              <td class="num">R$ 228.314,36</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 201.370,35</td>
+              <td class="num">R$ 201.370,35</td>
+              <td class="num">R$ 0,00</td>
+            
+          </tr>
+        <tr>
+            <td>% vendas interestaduais</td>
+            
+              <td class="num">0,00%</td>
+              <td class="num">0,00%</td>
+              <td class="num">0,00%</td>
+              <td class="num">62,23%</td>
+              <td class="num">62,23%</td>
+              <td class="num">0,00%</td>
+            
+          </tr>
+        
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: seção 4 do enunciado (Doc 1) confrontada com a média mensal apurada em jan–ago/2026.</p>
+  </section>
+
+  
+    <section class="land">
+    <h2>2. Simulação — Cenário (A): Premissas do Enunciado</h2>
+    <p class="tt">Tabela 2 — Simples Integral (Modelo A) × Simples Híbrido (Modelo B) — Premissas do Enunciado</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Rubrica / Métrica</th>
+          <th class="num">Rota Sul (mensal)</th>
+          <th class="num">Meia Ponte (mensal)</th>
+          <th class="num">Conjunto (mensal)</th>
+          <th class="num">Rota Sul (anual ×12)</th>
+          <th class="num">Meia Ponte (anual ×12)</th>
+          <th class="num">Conjunto (anual ×12)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Modelo A — IBS/CBS no DAS</strong></td>
+          <td class="num">R$ 8.197,41</td>
+          <td class="num">R$ 13.898,91</td>
+          <td class="num"><strong>R$ 22.096,32</strong></td>
+          <td class="num">R$ 98.368,92</td>
+          <td class="num">R$ 166.786,92</td>
+          <td class="num"><strong>R$ 265.155,84</strong></td>
+        </tr>
+        <tr>
+          <td>Modelo A — Crédito clientes B2B</td>
+          <td class="num">R$ 6.219,48</td>
+          <td class="num">R$ 13.872,37</td>
+          <td class="num">R$ 20.091,85</td>
+          <td class="num">R$ 74.633,76</td>
+          <td class="num">R$ 166.468,44</td>
+          <td class="num">R$ 241.102,20</td>
+        </tr>
+        <tr>
+          <td>Modelo A — Crédito próprio</td>
+          <td class="num">R$ 0,00</td>
+          <td class="num">R$ 0,00</td>
+          <td class="num">R$ 0,00</td>
+          <td class="num">R$ 0,00</td>
+          <td class="num">R$ 0,00</td>
+          <td class="num">R$ 0,00</td>
+        </tr>
+        <tr>
+          <td>Modelo B — Débito sobre receita bruta</td>
+          <td class="num">R$ 23.421,18</td>
+          <td class="num">R$ 39.711,16</td>
+          <td class="num">R$ 63.132,34</td>
+          <td class="num">R$ 281.054,16</td>
+          <td class="num">R$ 476.533,92</td>
+          <td class="num">R$ 757.588,08</td>
+        </tr>
+        <tr>
+          <td>Modelo B — Crédito sobre aquisições e despesas</td>
+          <td class="num">R$ 22.831,44</td>
+          <td class="num">R$ 20.137,04</td>
+          <td class="num">R$ 42.968,48</td>
+          <td class="num">R$ 273.977,28</td>
+          <td class="num">R$ 241.644,48</td>
+          <td class="num">R$ 515.621,76</td>
+        </tr>
+        <tr>
+          <td><strong>Modelo B — Recolhimento líquido IBS/CBS</strong></td>
+          <td class="num">R$ 589,74</td>
+          <td class="num">R$ 19.574,12</td>
+          <td class="num"><strong>R$ 20.163,86</strong></td>
+          <td class="num">R$ 7.076,88</td>
+          <td class="num">R$ 234.889,44</td>
+          <td class="num"><strong>R$ 241.966,32</strong></td>
+        </tr>
+        <tr>
+          <td>Modelo B — Crédito clientes B2B</td>
+          <td class="num">R$ 17.769,93</td>
+          <td class="num">R$ 39.635,34</td>
+          <td class="num">R$ 57.405,27</td>
+          <td class="num">R$ 213.239,16</td>
+          <td class="num">R$ 475.624,08</td>
+          <td class="num">R$ 688.863,24</td>
+        </tr>
+        <tr class="total">
+          <td>Diferença de recolhimento (B − A)</td>
+          <td class="num">-R$ 7.607,67</td>
+          <td class="num">R$ 5.675,21</td>
+          <td class="num">-R$ 1.932,46</td>
+          <td class="num">-R$ 91.292,04</td>
+          <td class="num">R$ 68.102,52</td>
+          <td class="num">-R$ 23.189,52</td>
+        </tr>
+        <tr>
+          <td><strong>Ganho de crédito clientes B2B (B − A)</strong></td>
+          <td class="num">R$ 11.550,45</td>
+          <td class="num">R$ 25.762,97</td>
+          <td class="num"><strong>R$ 37.313,42</strong></td>
+          <td class="num">R$ 138.605,40</td>
+          <td class="num">R$ 309.155,64</td>
+          <td class="num"><strong>R$ 447.761,04</strong></td>
+        </tr>
+        <tr>
+          <td>Participação B2B sobre receita bruta</td>
+          <td class="num">75,87%</td>
+          <td class="num">99,81%</td>
+          <td class="num">90,93%</td>
+          <td class="num">75,87%</td>
+          <td class="num">99,81%</td>
+          <td class="num">90,93%</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fonte">Parâmetros didáticos: premissa didática; não é alíquota oficial; no Simples integral a empresa não apropria crédito; projeção anual = média mensal × 12. Valor negativo na diferença (B − A) indica menor desembolso líquido no Modelo B.</p>
+  </section>
+  
+
+  
+    <section class="land">
+    <h2>3. Simulação — Cenário (B): Premissas Apuradas na Base</h2>
+    <p class="tt">Tabela 3 — Simples Integral (Modelo A) × Simples Híbrido (Modelo B) — Premissas Apuradas (jan–ago/2026)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Rubrica / Métrica</th>
+          <th class="num">Rota Sul (mensal)</th>
+          <th class="num">Meia Ponte (mensal)</th>
+          <th class="num">Conjunto (mensal)</th>
+          <th class="num">Rota Sul (anual ×12)</th>
+          <th class="num">Meia Ponte (anual ×12)</th>
+          <th class="num">Conjunto (anual ×12)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Modelo A — IBS/CBS no DAS</strong></td>
+          <td class="num">R$ 8.197,41</td>
+          <td class="num">R$ 13.898,91</td>
+          <td class="num"><strong>R$ 22.096,32</strong></td>
+          <td class="num">R$ 98.368,92</td>
+          <td class="num">R$ 166.786,92</td>
+          <td class="num"><strong>R$ 265.155,84</strong></td>
+        </tr>
+        <tr>
+          <td>Modelo A — Crédito clientes B2B</td>
+          <td class="num">R$ 6.219,48</td>
+          <td class="num">R$ 13.872,37</td>
+          <td class="num">R$ 20.091,85</td>
+          <td class="num">R$ 74.633,76</td>
+          <td class="num">R$ 166.468,44</td>
+          <td class="num">R$ 241.102,20</td>
+        </tr>
+        <tr>
+          <td>Modelo A — Crédito próprio</td>
+          <td class="num">R$ 0,00</td>
+          <td class="num">R$ 0,00</td>
+          <td class="num">R$ 0,00</td>
+          <td class="num">R$ 0,00</td>
+          <td class="num">R$ 0,00</td>
+          <td class="num">R$ 0,00</td>
+        </tr>
+        <tr>
+          <td>Modelo B — Débito sobre receita bruta</td>
+          <td class="num">R$ 23.421,18</td>
+          <td class="num">R$ 39.711,16</td>
+          <td class="num">R$ 63.132,34</td>
+          <td class="num">R$ 281.054,16</td>
+          <td class="num">R$ 476.533,92</td>
+          <td class="num">R$ 757.588,08</td>
+        </tr>
+        <tr>
+          <td>Modelo B — Crédito sobre aquisições e despesas</td>
+          <td class="num">R$ 22.831,44</td>
+          <td class="num">R$ 20.137,04</td>
+          <td class="num">R$ 42.968,48</td>
+          <td class="num">R$ 273.977,28</td>
+          <td class="num">R$ 241.644,48</td>
+          <td class="num">R$ 515.621,76</td>
+        </tr>
+        <tr>
+          <td><strong>Modelo B — Recolhimento líquido IBS/CBS</strong></td>
+          <td class="num">R$ 589,74</td>
+          <td class="num">R$ 19.574,12</td>
+          <td class="num"><strong>R$ 20.163,86</strong></td>
+          <td class="num">R$ 7.076,88</td>
+          <td class="num">R$ 234.889,44</td>
+          <td class="num"><strong>R$ 241.966,32</strong></td>
+        </tr>
+        <tr>
+          <td>Modelo B — Crédito clientes B2B</td>
+          <td class="num">R$ 17.769,93</td>
+          <td class="num">R$ 39.635,34</td>
+          <td class="num">R$ 57.405,27</td>
+          <td class="num">R$ 213.239,16</td>
+          <td class="num">R$ 475.624,08</td>
+          <td class="num">R$ 688.863,24</td>
+        </tr>
+        <tr class="total">
+          <td>Diferença de recolhimento (B − A)</td>
+          <td class="num">-R$ 7.607,67</td>
+          <td class="num">R$ 5.675,21</td>
+          <td class="num">-R$ 1.932,46</td>
+          <td class="num">-R$ 91.292,04</td>
+          <td class="num">R$ 68.102,52</td>
+          <td class="num">-R$ 23.189,52</td>
+        </tr>
+        <tr>
+          <td><strong>Ganho de crédito clientes B2B (B − A)</strong></td>
+          <td class="num">R$ 11.550,45</td>
+          <td class="num">R$ 25.762,97</td>
+          <td class="num"><strong>R$ 37.313,42</strong></td>
+          <td class="num">R$ 138.605,40</td>
+          <td class="num">R$ 309.155,64</td>
+          <td class="num"><strong>R$ 447.761,04</strong></td>
+        </tr>
+        <tr>
+          <td>Participação B2B sobre receita bruta</td>
+          <td class="num">75,87%</td>
+          <td class="num">99,81%</td>
+          <td class="num">90,93%</td>
+          <td class="num">75,87%</td>
+          <td class="num">99,81%</td>
+          <td class="num">90,93%</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fonte">Parâmetros didáticos: premissa didática; não é alíquota oficial; no Simples integral a empresa não apropria crédito; projeção anual = média mensal × 12. Valor negativo na diferença (B − A) indica menor desembolso líquido no Modelo B.</p>
+  </section>
+  
+
+  
+    <section class="land">
+      <h2>4. Sensibilidade — Diferença entre Cenários (Apurado − Enunciado)</h2>
+      <p class="tt">Tabela 4 — Variação mensal e anual por entidade (Apurado − Enunciado)</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Métrica</th>
+            <th class="num">Rota Sul (mensal)</th>
+            <th class="num">Meia Ponte (mensal)</th>
+            <th class="num">Conjunto (mensal)</th>
+            <th class="num">Rota Sul (anual)</th>
+            <th class="num">Meia Ponte (anual)</th>
+            <th class="num">Conjunto (anual)</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+            <tr>
+              <td>Modelo A — IBS/CBS no DAS</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+            </tr>
+          
+            <tr>
+              <td>Modelo B — Recolhimento líquido</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+            </tr>
+          
+            <tr class="total">
+              <td>Diferença de recolhimento (B − A)</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+            </tr>
+          
+            <tr>
+              <td>Ganho de crédito clientes B2B (B − A)</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+              <td class="num">R$ 0,00</td>
+            </tr>
+          
+        </tbody>
+      </table>
+      <p class="fonte">Fonte: diferença linha a linha entre a simulação com premissas apuradas e a simulação com premissas do enunciado.</p>
+    </section>
+  <section class="land">
+    <h2>5. Quadro Comparativo Obrigatório — Modelo A × Modelo B (Seção 9)</h2>
+    <p class="tt">Tabela 5 — Quadro comparativo entre Simples Integral (Modelo A) e Simples Híbrido (Modelo B)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Critério</th>
+          <th>Modelo A — Simples integral</th>
+          <th>Modelo B — Simples híbrido</th>
+          <th>Referência numérica / síntese</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+          <tr>
+            <td><strong>Permanência no Simples Nacional</strong></td>
+            <td>Permanece integralmente no Simples Nacional (LC 123/2006); empresas isoladas ficam abaixo do teto legal, mas a soma conjunta supera o limite anual.</td>
+            <td>Permanece no Simples Nacional para os demais tributos do DAS, apurando IBS/CBS pelo regime regular fora do DAS (LC 214/2025); também sujeito à análise de grupo econômico.</td>
+            <td>Ver comparação com o teto legal (Doc. 02).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Forma de recolhimento</strong></td>
+            <td>Recolhimento unificado no DAS mediante percentual reduzido de IBS/CBS sobre a receita bruta mensal, sem aproveitamento de crédito próprio.</td>
+            <td>DAS sem IBS/CBS combinado à apuração não cumulativa regular (débito sobre a receita bruta menos créditos sobre aquisições e despesas creditáveis).</td>
+            <td>Diferença mensal (B − A): -R$ 1.932,46</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Crédito das aquisições das empresas</strong></td>
+            <td>Não apropria crédito próprio de IBS/CBS sobre importações, compras nacionais, fretes ou despesas operacionais.</td>
+            <td>Apropria crédito integral pela alíquota regular sobre aquisições creditáveis (importações, compras nacionais, logística/aduana, fretes e despesas com lastro fiscal).</td>
+            <td>Crédito mensal conjunto: R$ 42.968,48</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Crédito dos clientes</strong></td>
+            <td>Transfere ao cliente PJ apenas o crédito equivalente ao percentual de IBS/CBS recolhido no DAS, reduzindo o aproveitamento na cadeia.</td>
+            <td>Transfere ao cliente PJ no regime regular o crédito integral destacado à alíquota regular sobre as vendas B2B.</td>
+            <td>Ganho mensal B2B (B − A): R$ 37.313,42</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Impacto nas vendas B2B</strong></td>
+            <td>Perda de competitividade comercial perante clientes PJ do regime regular devido ao menor crédito transferido.</td>
+            <td>Preserva competitividade no atacado B2B (predominante nas duas empresas) ao transferir crédito integral ao adquirente.</td>
+            <td>Participação B2B conjunta: 90,93%</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Impacto nas vendas B2C</strong></td>
+            <td>Mantém alíquota efetiva menor no varejo ao consumidor final (não tomador de crédito), favorecendo o canal B2C da Rota Sul.</td>
+            <td>Eleva a carga destacada na ponta para consumidor final que não aproveita crédito, exigindo repasse ou compressão de margem no B2C.</td>
+            <td>Participação B2C conjunta: 9,07%</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Impacto sobre preços e margens</strong></td>
+            <td>Menor débito nominal na saída, porém o custo tributário embutido nas aquisições sem crédito pressiona a margem ou exige repasse no preço.</td>
+            <td>Alíquota cheia na saída é compensada pelos créditos de entrada; produz efeitos distintos entre Rota Sul e Meia Ponte conforme a relação crédito/receita.</td>
+            <td>Ver tabelas mensais e anuais por empresa.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Complexidade operacional</strong></td>
+            <td>Baixa: apuração centralizada no PGDAS-D sem controle de débito e crédito de IBS/CBS por operação.</td>
+            <td>Alta: exige conciliação de documentos fiscais de entrada e saída, classificação de itens creditáveis, estoque e escrituração contábil regular.</td>
+            <td>Exige contabilidade e estoque estruturados nas duas empresas.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Necessidade de sistema</strong></td>
+            <td>Atendida por emissor fiscal e rotina padrão do Simples Nacional, com baixa exigência de parametrização.</td>
+            <td>Exige sistema integrado com parametrização fiscal por produto, registro de importações, CT-e/NFS-e, controle de estoque e apuração assistida.</td>
+            <td>Ver lacunas de parametrização e cobertura no Doc. 06.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Capital de giro</strong></td>
+            <td>Desembolso previsível em data única do DAS, porém sem recuperação financeira dos tributos pagos na importação e despesas.</td>
+            <td>Sensível ao descasamento de prazos entre pagamento de tributos na importação/estoques e aproveitamento dos créditos nas vendas.</td>
+            <td>Ver variação anual consolidada na linha de síntese.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Riscos</strong></td>
+            <td>Perda de clientes B2B por transferência parcial de crédito e risco de exclusão retroativa caso caracterizado grupo econômico acima do teto.</td>
+            <td>Glosa de créditos por lacunas documentais (despesas sem nota fiscal, importações sem registro completo, ausência de contabilidade/estoque na Meia Ponte).</td>
+            <td>Ver divergências e riscos nos Docs. 06 e 08.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Vantagens</strong></td>
+            <td>Simplicidade operacional, menor custo administrativo e menor alíquota nominal nas vendas ao consumidor final (B2C).</td>
+            <td>Aproveitamento integral de créditos nas aquisições e despesas, transferência de crédito cheio ao cliente B2B e comparação favorável no conjunto.</td>
+            <td>Ganho anual B2B: R$ 447.761,04</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Desvantagens</strong></td>
+            <td>Não gera crédito nas aquisições (custo embutido), transfere crédito reduzido no B2B e mantém exposição comercial na cadeia.</td>
+            <td>Exige estrutura contábil e fiscal completa inexistente na Meia Ponte, eleva o custo de conformidade e exige controle rigoroso de lastro documental.</td>
+            <td>Requer regularização prévia de contabilidade e estoques.</td>
+          </tr>
+        
+        
+          <tr class="total">
+            <td>Síntese numérica — Projeção anual (conjunto, cenário apurado)</td>
+            <td class="num">R$ 265.155,84</td>
+            <td class="num">R$ 241.966,32</td>
+            <td class="num">Dif. (B − A): -R$ 23.189,52</td>
+          </tr>
+        
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: seção 9 do Doc 1 e simulação tributária sobre a base apurada (jan–ago/2026, projeção anual ×12).</p>
+  </section>
+
+
+
+
+<div class="texto-d4">
+  <h2>Vantagens, desvantagens, riscos, capital de giro e leitura estratégica</h2>
+  <p>Em redação pela RT — aguarda análise estratégica dos resultados das tabelas e do quadro comparativo: vantagens, desvantagens, riscos, efetividade dos créditos nas aquisições e importações, impacto sobre clientes B2B e B2C, preços e margens, capital de giro, sistemas e custos de conformidade.</p>
+</div>
+
+<div class="texto-d4">
+  <h2>Conclusão da simulação comparativa</h2>
+  <p>Em redação pela RT — aguarda síntese conclusiva do confronto entre Modelo A (Simples integral) e Modelo B (Simples híbrido) para a Rota Sul, para a Meia Ponte e para o conjunto.</p>
+</div>
+
+
+</main>
+
+</body>
+</html>

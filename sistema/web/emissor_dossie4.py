@@ -888,7 +888,7 @@ def emitir_pacote(
                 html = html_documento(doc, dados=d, usar_caixa=usar_caixa)
                 hp = tmp / f"{doc}.html"
                 hp.write_text(html, encoding="utf-8")
-                pagina.goto(hp.as_uri(), wait_until="networkidle")
+                pagina.goto(hp.resolve().as_uri(), wait_until="networkidle")
                 pagina.evaluate("document.fonts.ready")
                 pagina.evaluate(JS_ORIENTACAO)
                 saida = destino / DOCUMENTOS[doc]["arquivo"]

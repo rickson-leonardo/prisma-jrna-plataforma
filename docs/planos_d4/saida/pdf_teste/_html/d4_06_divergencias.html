@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Divergências, lacunas documentais e documentos adicionais solicitados</title>
+<style>
+@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Regular.ttf");font-weight:400;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-SemiBold.ttf");font-weight:650;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Bold.ttf");font-weight:700;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Italic.ttf");font-weight:400;font-style:italic}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-SemiBoldItalic.ttf");font-weight:650;font-style:italic}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-BoldItalic.ttf");font-weight:700;font-style:italic}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Regular.ttf");font-weight:400}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Bold.ttf");font-weight:700}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Italic.ttf");font-weight:400;font-style:italic}
+:root{--g900:#111827;--g800:#1F2937;--c700:#374151;--a600:#4B5563;--m500:#6B7280;--l300:#D1D5DB;--l200:#E5E7EB;--n100:#F3F4F6;--n50:#F9FAFB;
+ --mono:"Adwaita Mono";--sans:"Adwaita Sans"}
+@page{size:A4 portrait;margin:25mm 20mm 20mm 20mm;
+ @top-left{content:"PRISMA JRNA  ·  Auditoria e Contabilidade";font:650 7.5pt "Adwaita Sans";color:#1F2937;letter-spacing:.04em;
+   background:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/simbolo_prisma_jrna.png") no-repeat left center/auto 7mm;padding-left:9mm;border-bottom:.6pt solid #D1D5DB;vertical-align:middle;margin-top:9mm;margin-bottom:3mm}
+ @top-right{content:"DOC. 06  ·  Divergências, lacunas e documentos\A DMA-PRISMA-2026-v3";font:400 7.5pt "Adwaita Sans";color:#6B7280;border-bottom:.6pt solid #D1D5DB;vertical-align:middle;text-align:right;margin-top:9mm;margin-bottom:3mm;white-space:pre}
+ @bottom-left{content:"Rota Sul Importadora Ltda  ·  PRISMA JRNA (RT Nathalia Peres Araujo, CRC-DF 025.431/O-7)";font:400 7pt "Adwaita Sans";color:#6B7280;border-top:.6pt solid #D1D5DB;vertical-align:top;padding-top:2mm;margin-bottom:9mm}
+ @bottom-right{content:"Página " counter(page) " de " counter(pages);font:400 7pt "Adwaita Mono";color:#1F2937;border-top:.6pt solid #D1D5DB;vertical-align:top;padding-top:2mm;text-align:right;margin-bottom:9mm}}
+@page land{size:A4 landscape;margin:22mm 18mm 18mm 18mm}
+@page :first{margin-top:0;@top-left{content:none;border:0;background:none}@top-right{content:none;border:0}@bottom-left{content:none;border:0}@bottom-right{content:none;border:0}}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff}
+body{font-family:var(--sans);color:var(--g900);font-size:9.5pt;line-height:1.47;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums;hyphens:auto}
+.wm{position:fixed;left:50%;top:50%;width:85mm;transform:translate(-50%,-50%);opacity:.04;z-index:-1}
+/* capa: pagina 1 inteira em branco opaco (marca d'agua nao aparece na capa) */
+.capa{background:#fff;min-height:262mm;break-after:page;display:flex;flex-direction:column}
+.capa .band{height:9mm;background:var(--g800);margin:0 -20mm 10mm}
+.capa .logo{height:44mm;margin:0 auto 5mm;display:block}
+.capa h1{font-size:20pt;line-height:1.2;font-weight:700;margin:0 auto 3mm;letter-spacing:-.01em;max-width:150mm;text-align:center;border:0;padding:0}
+.capa .meta{font-size:9pt;color:var(--m500);text-align:center}
+.capa .rule{width:16mm;height:1.2pt;background:var(--g800);margin:5mm auto 5mm}
+.capa .ficha{margin:0 0 4mm}
+.capa .ficha td:first-child{width:48mm;color:var(--c700);font-weight:650}
+.capa h2{margin-top:3mm}
+.sumario{columns:2;column-gap:10mm;margin:0;padding-left:5mm;font-size:8.3pt;line-height:1.35}
+.sumario li{margin-bottom:.4mm}
+.capa p,.capa li,.capa td{text-align:left!important;text-indent:0!important}
+h1{font-size:14pt;font-weight:700;margin:6mm 0 2.5mm;line-height:1.25;break-after:avoid}
+h2{font-size:11pt;font-weight:650;color:var(--g800);margin:6mm 0 2mm;line-height:1.3;break-after:avoid;padding-bottom:1mm;border-bottom:.6pt solid var(--l200)}
+h3{font-size:9.5pt;font-weight:650;color:var(--c700);margin:4mm 0 1.5mm;break-after:avoid}
+h4{font-size:9pt;font-weight:650;color:var(--c700);margin:3mm 0 1mm;break-after:avoid}
+p{margin:0 0 2.2mm;orphans:3;widows:3}
+.just p,.just li{text-align:justify;hyphens:auto}
+.just .clausula p{text-indent:1.25cm}
+.clausula{break-inside:auto;margin-bottom:3mm}
+.clausula h3{color:var(--g900)}
+ul,ol{margin:0 0 2.5mm;padding-left:6mm} li{margin-bottom:1.1mm}
+code,.mono{font-family:var(--mono);font-size:.92em;white-space:nowrap;color:var(--g900);background:none;padding:0;font-style:normal}
+strong{font-weight:650}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--l300)}
+hr{border:0;border-top:.6pt solid var(--l200);margin:5mm 0}
+blockquote,.caixa{margin:3mm 0;padding:2.5mm 3.5mm;border-left:1.6mm solid var(--a600);background:var(--n50);border-radius:0 1mm 1mm 0;font-size:9pt;break-inside:avoid}
+blockquote p:last-child,.caixa p:last-child{margin-bottom:0}
+.caixa .rot{font-weight:700;display:block;margin-bottom:1mm}
+.caixa.at{border-left-color:#92400E;background:#FFFBEB}
+.caixa.at .rot{color:#92400E}
+.caixa.in{border-left-color:#1E40AF;background:#EFF6FF}
+.caixa.in .rot{color:#1E40AF}
+table{width:100%;border-collapse:collapse;font-size:8.5pt;line-height:1.35;margin:2mm 0 1.5mm;break-inside:auto}
+thead{display:table-header-group} tr{break-inside:avoid}
+th{background:var(--g800);color:#fff;font-weight:650;text-align:left;padding:1.7mm 2mm;font-size:8pt;vertical-align:bottom}
+td{padding:1.5mm 2mm;border-bottom:.5pt solid var(--l200);vertical-align:top}
+tbody tr:nth-child(even) td{background:var(--n50)}
+td.num{font-family:var(--mono);font-size:8.2pt;white-space:nowrap;text-align:right}
+.mono.url,.url{white-space:normal;word-break:break-all;overflow-wrap:anywhere;font-size:7.4pt}
+table.fixa{table-layout:fixed}
+table.fixa .badge{white-space:normal}
+th.num{text-align:right}
+tr.total td{font-weight:700;border-top:1.2pt solid var(--g800);border-bottom:1.2pt solid var(--g800);background:#fff!important}
+.tt{font-size:8.5pt;font-weight:650;margin:4mm 0 0;break-after:avoid;color:var(--g900)}
+.fonte{font-size:7.5pt;color:var(--m500);margin:0 0 4mm}
+.badge{display:inline-block;font-size:7.2pt;font-weight:700;padding:.3mm 1.6mm;border-radius:.8mm;white-space:nowrap;text-indent:0}
+.b-ok{color:#166534;background:#F0FDF4;border:.5pt solid #BBF7D0}.b-at{color:#92400E;background:#FFFBEB;border:.5pt solid #FDE68A}
+.b-cr{color:#991B1B;background:#FEF2F2;border:.5pt solid #FECACA}.b-in{color:#1E40AF;background:#EFF6FF;border:.5pt solid #BFDBFE}
+.b-neutro{color:#374151;background:#F3F4F6;border:.5pt solid #D1D5DB}
+.land{page:land}
+.land table{font-size:8pt}
+.quebra{break-before:page}
+.manter{break-inside:avoid}
+.figura{break-before:page;break-inside:avoid;text-align:center}
+.figura svg{width:170mm;height:auto;max-height:225mm}
+.legenda{font-size:7.5pt;color:var(--m500);margin:1.5mm 0 4mm}
+.ass{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin:14mm 0 6mm;break-inside:avoid}
+.ass div{border-top:.8pt solid var(--g900);padding-top:1.5mm;font-size:8.5pt;text-align:center}
+.ass strong{display:block}
+.xl td,.xl th{border:.4pt solid #E5E7EB;padding:1.1mm 1.6mm;font-size:7.6pt}
+.xl tbody tr:nth-child(even) td{background:transparent}
+.xl td.in{color:#1D4ED8;background:#EFF6FF!important}
+.xl td.lk{color:#15803D}
+.xl td.ok{color:#166534;background:#F0FDF4!important;font-weight:700}
+.xl td.cr{color:#991B1B;background:#FEF2F2!important;font-weight:700}
+.sheet-leg{font-size:7.5pt;color:var(--m500);font-style:italic;margin:0 0 2mm}
+.etapa{border:.5pt solid var(--l200);border-radius:1mm;padding:2.5mm 3mm;margin:0 0 3mm;break-inside:avoid}
+.etapa h3{margin-top:0}
+.etapa dl{display:grid;grid-template-columns:34mm 1fr;gap:.8mm 3mm;margin:0;font-size:8.5pt}
+.etapa dt{color:var(--c700);font-weight:650}
+.etapa dd{margin:0}
+
+.texto-d4 p,.texto-d4 li{text-align:justify;hyphens:auto}
+.texto-d4 table{break-inside:auto}
+td small,.fonte,.legenda,.mono.url,.url,.badge,.xl td,.xl th{font-size:7.8pt}
+td small{color:#374151}
+
+
+</style>
+</head>
+<body class="">
+
+<img class="wm" src="file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/simbolo_prisma_jrna.png" alt="">
+<section class="capa">
+  <div class="band"></div>
+  <img class="logo" src="file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/logo_prisma_jrna_hd.png" alt="PRISMA JRNA">
+  <h1>Divergências, lacunas documentais e documentos adicionais solicitados</h1>
+  <div class="meta">Doc. <span class="mono">06</span> · Dossiê 4 · Laboratório Contábil (CCA 0174 / UnB)</div>
+  <div class="rule"></div>
+  
+<div class="caixa at"><span class="rot">Atenção — pré-visualização com itens não homologados</span>
+  <p>Este documento foi emitido diretamente do banco em 06/12/2026 às 21:11 com
+  <strong>6</strong> registro(s) deste documento e <strong>1277</strong> registro(s) do Dossiê 4
+  ainda em quarentena (pendentes de revisão ou com inconsistência). Os itens afetados estão marcados no corpo do texto.
+  Não utilizar como versão final até a homologação pela contadora responsável.</p></div>
+
+  
+<table class="ficha keep">
+  <tbody>
+    <tr><td>Documento</td><td>Doc. <span class="mono">06</span> — Divergências, lacunas e documentos (Dossiê 4)</td></tr>
+    <tr><td>Sociedade</td><td>Rota Sul Importadora Ltda </td></tr>
+    <tr><td>CNPJ</td><td><span class="mono">12.345.678/0001-90</span> — dado didático fictício</td></tr>
+    <tr><td>Sede</td><td>Rua das Hortênsias, 1.250 – Distrito Industrial — Joinville/SC</td></tr>
+    <tr><td>Responsável técnica</td><td>Nathalia Peres Araujo — <span class="mono">CRC-DF 025.431/O-7</span></td></tr>
+    <tr><td>Emissão</td><td><span class="mono">06/12/2026 21:11</span> — gerado a partir da base contábil oficial</td></tr>
+  </tbody>
+</table>
+
+</section>
+<main>
+
+
+<div class="texto-d4">
+  <h2>Objetivo e escopo</h2>
+  <p>Este documento reúne a avaliação da suficiência dos controles internos, o inventário de divergências entre fontes documentais, o levantamento de informações não localizadas e a lista de documentos adicionais a solicitar aos sócios, respondendo aos itens 12, 13 e 14 da seção 10 e às perguntas <strong>II-18 a II-21</strong> do enunciado.</p>
+<p>Todos os apontamentos aqui listados restringem-se a fatos objetivos verificados no acervo. O parecer jurídico e ético sobre a carta dos sócios, sobre a divergência do PGDAS-D e sobre eventual grupo econômico consta exclusivamente do <strong>Doc 08</strong>, e o plano de providências integra o <strong>Doc 07</strong>.</p>
+</div>
+
+<div class="texto-d4">
+  <h2>Método de conciliação e registro de divergências</h2>
+  <p>O trabalho seguiu a regra de registrar toda diferença observada entre fontes sem corrigir artificialmente os dados originais nem estimar registros inexistentes:</p>
+<ul>
+<li><strong>Conferência contábil:</strong> verificação de integridade de partidas dobradas (débitos iguais a créditos por lançamento) e comparação entre razão contábil e saldos de balancete.</li>
+<li><strong>Conciliação bancária:</strong> pareamento entre lançamentos de extrato bancário, contabilidade (na Rota Sul), NF-e de saída, contratos de câmbio, NF-e de importação e guias de tributos (na Meia Ponte), respeitando janelas temporais definidas.</li>
+<li><strong>Cruzamento fonte × fonte:</strong> comparação sistemática entre carta dos sócios, contabilidade, NF-e, PGDAS-D, extratos bancários, contratos de câmbio e registros de estoque.</li>
+</ul>
+<p><strong>Como ler.</strong> A <strong>Tabela 1</strong> expõe as divergências entre a carta dos sócios e os documentos apurados; a <strong>Tabela 2</strong> detalha as divergências fonte × fonte e de conciliação bancária; a <strong>Tabela 3</strong> resume a cobertura documental, as lacunas e os sinais financeiros observados; e a <strong>Tabela 4</strong> consolida a relação de documentos adicionais a solicitar aos sócios.</p>
+</div>
+
+
+<h2>1. Citações do Enunciado × Documentação Localizada</h2>
+  <p class="tt">Tabela 1 — Confronto quantitativo entre citações do enunciado e acervo analisado</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Citação</th>
+        <th>Fonte</th>
+        <th class="num">Citado</th>
+        <th class="num">Encontrado</th>
+        <th class="num">Diferença</th>
+        <th>Observação</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+        <tr>
+          <td>168 NF-e da Rota Sul</td>
+          <td>Atividade D4 Doc 1, seção 4 (NF-e de saída: 168 da Rota Sul)</td>
+          <td class="num">168</td>
+          <td class="num">168</td>
+          <td class="num">+0</td>
+          <td>—</td>
+        </tr>
+      
+        <tr>
+          <td>167 NF-e da Meia Ponte para PJ</td>
+          <td>Atividade D4 Doc 1, seção 4 (NF-e de saída: 167 da Meia Ponte para PJ)</td>
+          <td class="num">167</td>
+          <td class="num">167</td>
+          <td class="num">+0</td>
+          <td>—</td>
+        </tr>
+      
+        <tr>
+          <td>16 NF-e a pessoa física</td>
+          <td>Atividade D4 Doc 1, seção 4 (Meia Ponte: 16 NF-e a pessoa física)</td>
+          <td class="num">16</td>
+          <td class="num">16</td>
+          <td class="num">+0</td>
+          <td>—</td>
+        </tr>
+      
+        <tr>
+          <td>13 câmbios da Rota Sul</td>
+          <td>Atividade D4 Doc 1, seção 4 (Extratos: 13 câmbios da Rota Sul e 4 da Meia Ponte)</td>
+          <td class="num">13</td>
+          <td class="num">29</td>
+          <td class="num">+16</td>
+          <td>13 em 2026; 16 em 2025</td>
+        </tr>
+      
+        <tr>
+          <td>4 câmbios da Meia Ponte</td>
+          <td>Atividade D4 Doc 1, seção 4 (Extratos: 13 câmbios da Rota Sul e 4 da Meia Ponte)</td>
+          <td class="num">4</td>
+          <td class="num">4</td>
+          <td class="num">+0</td>
+          <td>—</td>
+        </tr>
+      
+        <tr>
+          <td>8 NF-e de capacetes</td>
+          <td>Atividade D4 Doc 1, seção 4 (8 NF-e de capacetes (Meia Ponte))</td>
+          <td class="num">8</td>
+          <td class="num">8</td>
+          <td class="num">+0</td>
+          <td>34 NF-e de saída também citam capacetes</td>
+        </tr>
+      
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: diagnóstico documental do acervo do Dossiê 4.</p>
+
+  <h2>2. Lacunas Objetivas de Cobertura na Base</h2>
+  <table class="ficha keep">
+    <tbody>
+      <tr><td>Meses sem extrato (Rota Sul Importadora Ltda)</td><td>Nenhum</td></tr>
+        <tr><td>Meses sem lançamento contábil (Rota Sul Importadora Ltda)</td><td>Nenhum</td></tr>
+      <tr><td>Meses sem extrato (Meia Ponte Pneus e Acessórios Ltda – ME)</td><td>2025-01, 2025-02, 2025-03, 2025-04, 2025-05, 2025-06, 2025-07, 2025-08, 2025-09, 2025-10, 2025-11, 2025-12</td></tr>
+        <tr><td>Meses sem lançamento contábil (Meia Ponte Pneus e Acessórios Ltda – ME)</td><td>2025-01, 2025-02, 2025-03, 2025-04, 2025-05, 2025-06, 2025-07, 2025-08, 2025-09, 2025-10, 2025-11, 2025-12, 2026-01, 2026-02, 2026-03, 2026-04, 2026-05, 2026-06, 2026-07, 2026-08</td></tr>
+      
+      <tr><td>Empresas sem contabilidade</td><td>Meia Ponte Pneus e Acessórios Ltda – ME</td></tr>
+      <tr><td>Contas bancárias sem saldo inicial</td><td>3 conta(s)</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: diagnóstico de cobertura mensal (jan/2025 a ago/2026).</p>
+
+  <h2>3. Conferência Contábil</h2>
+  <p class="tt">Tabela 2 — Achados da conferência contábil (partidas dobradas, razão, balancetes e bancos)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Empresa</th>
+        <th>Severidade</th>
+        <th>Título</th>
+        <th>Descrição</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+        <tr>
+          <td><strong>Meia Ponte</strong></td>
+          <td><span class="badge b-cr">Crítico</span></td>
+          <td>Meia Ponte sem lançamentos contábeis</td>
+          <td>A empresa 3 (Meia Ponte) possui 0 lançamentos contábeis na base; nenhuma contabilidade foi inferida ou inventada.</td>
+        </tr>
+      
+        <tr>
+          <td><strong>Rota Sul</strong></td>
+          <td><span class="badge b-in">Conforme / Nota</span></td>
+          <td>Partidas dobradas fechadas na Rota Sul</td>
+          <td>Todos os 1873 lançamentos (3869 partidas) fecham D = C.</td>
+        </tr>
+      
+        <tr>
+          <td><strong>Rota Sul</strong></td>
+          <td><span class="badge b-in">Conforme / Nota</span></td>
+          <td>Razão recalculado coincide com saldos contábeis</td>
+          <td>Todas as 1375 linhas de saldos contábeis coincidem com o razão recalculado.</td>
+        </tr>
+      
+        <tr>
+          <td><strong>Rota Sul</strong></td>
+          <td><span class="badge b-in">Conforme / Nota</span></td>
+          <td>Saldo recalculado coincide com balancete extraído</td>
+          <td>Todas as 1294 linhas de balancetes extraídos coincidem com o razão recalculado.</td>
+        </tr>
+      
+        <tr>
+          <td><strong>Rota Sul</strong></td>
+          <td><span class="badge b-in">Conforme / Nota</span></td>
+          <td>Contas cadastradas no banco ausentes nos balancetes mensais</td>
+          <td>4 contas de plano de contas não aparecem em balancetes extraídos.</td>
+        </tr>
+      
+        <tr>
+          <td><strong>Rota Sul</strong></td>
+          <td><span class="badge b-in">Conforme / Nota</span></td>
+          <td>Saldos contábeis de bancos conciliados com extratos</td>
+          <td>Todas as 40 comparações mensais das contas bancárias coincidem ao centavo com o extrato.</td>
+        </tr>
+      
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: conferência contábil independente sobre lançamentos, partidas, saldos, balancetes e extratos.</p>
+
+  <section class="land">
+    <h2>4. Conciliação Bancária — Rota Sul e Meia Ponte</h2>
+    <p class="tt">Tabela 3 — Conciliação extrato × contabilidade (Rota Sul) por conta bancária</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Conta bancária</th>
+          <th>Conta contábil</th>
+          <th class="num">Movs extrato</th>
+          <th class="num">Partidas</th>
+          <th class="num">Conciliados</th>
+          <th class="num">Só extrato</th>
+          <th class="num">Só contab.</th>
+          <th class="num">Valor conciliado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td><strong>Conta 1</strong></td>
+            <td>1.1.02.001 — Bancos c/c Meridional – Matriz</td>
+            <td class="num">553</td>
+            <td class="num">552</td>
+            <td class="num">552</td>
+            <td class="num">1</td>
+            <td class="num">0</td>
+            <td class="num">R$ 11.106.206,92</td>
+          </tr>
+        <tr>
+            <td><strong>Conta 2</strong></td>
+            <td>1.1.02.002 — Bancos c/c Meridional – Filial Itajaí</td>
+            <td class="num">141</td>
+            <td class="num">140</td>
+            <td class="num">140</td>
+            <td class="num">1</td>
+            <td class="num">0</td>
+            <td class="num">R$ 679.117,01</td>
+          </tr>
+        
+      </tbody>
+    </table><p class="tt">Tabela 4 — Conciliação extrato × documentos, guias e câmbios (Meia Ponte)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Frente de conciliação</th>
+          <th class="num">Qtd doc./guia</th>
+          <th class="num">Qtd extrato</th>
+          <th class="num">Conciliados</th>
+          <th class="num">Só doc./guia</th>
+          <th class="num">Só extrato</th>
+          <th class="num">Total doc./guia</th>
+          <th class="num">Total extrato</th>
+          <th class="num">Diferença</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Recebimentos × NF-e de saída</strong></td>
+          <td class="num">183</td>
+          <td class="num">175</td>
+          <td class="num">175</td>
+          <td class="num">8</td>
+          <td class="num">0</td>
+          <td class="num">R$ 3.176.893,05</td>
+          <td class="num">R$ 3.011.855,49</td>
+          <td class="num"><strong>R$ 165.037,56</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Tributos pagos × Guias</strong></td>
+          <td class="num">140</td>
+          <td class="num">144</td>
+          <td class="num">140</td>
+          <td class="num">0</td>
+          <td class="num">4</td>
+          <td class="num">R$ 1.206.713,24</td>
+          <td class="num">R$ 1.678.063,18</td>
+          <td class="num"><strong>R$ 471.349,94</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Câmbios × NF-e de importação</strong></td>
+          <td class="num">4</td>
+          <td class="num">4</td>
+          <td class="num">4</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num">R$ 1.954.463,61</td>
+          <td class="num">R$ 1.099.560,57</td>
+          <td class="num"><strong>R$ 854.903,04</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: conciliação bancária automatizada sobre extratos, contabilidade da Rota Sul e documentos da Meia Ponte.</p>
+  </section>
+
+  <section class="land">
+    <h2>5. Relação de Divergências Apuradas</h2>
+    <p class="tt">Tabela 5 — Divergências entre fontes documentais (56 ocorrência(s))</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th>Período</th>
+          <th>Fonte A</th>
+          <th>Fonte B</th>
+          <th class="num">Valor A</th>
+          <th class="num">Valor B</th>
+          <th class="num">Diferença</th>
+          <th>Descrição / Evidência</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-01</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 176.665,21</td>
+            <td class="num">R$ 164.388,28</td>
+            <td class="num">R$ 12.276,93</td>
+            <td>Diferença mensal em 2025-01 entre receita contábil (17666521) e ingressos de vendas/clientes no extrato (16438828).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-02</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 157.602,86</td>
+            <td class="num">R$ 157.109,91</td>
+            <td class="num">R$ 492,95</td>
+            <td>Diferença mensal em 2025-02 entre receita contábil (15760286) e ingressos de vendas/clientes no extrato (15710991).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-03</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 148.573,77</td>
+            <td class="num">R$ 155.615,19</td>
+            <td class="num">-R$ 7.041,42</td>
+            <td>Diferença mensal em 2025-03 entre receita contábil (14857377) e ingressos de vendas/clientes no extrato (15561519).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-04</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 144.184,98</td>
+            <td class="num">R$ 156.028,48</td>
+            <td class="num">-R$ 11.843,50</td>
+            <td>Diferença mensal em 2025-04 entre receita contábil (14418498) e ingressos de vendas/clientes no extrato (15602848).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-05</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 174.527,69</td>
+            <td class="num">R$ 161.738,38</td>
+            <td class="num">R$ 12.789,31</td>
+            <td>Diferença mensal em 2025-05 entre receita contábil (17452769) e ingressos de vendas/clientes no extrato (16173838).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-06</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 158.920,43</td>
+            <td class="num">R$ 156.565,27</td>
+            <td class="num">R$ 2.355,16</td>
+            <td>Diferença mensal em 2025-06 entre receita contábil (15892043) e ingressos de vendas/clientes no extrato (15656527).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-07</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 201.688,56</td>
+            <td class="num">R$ 203.841,67</td>
+            <td class="num">-R$ 2.153,11</td>
+            <td>Diferença mensal em 2025-07 entre receita contábil (20168856) e ingressos de vendas/clientes no extrato (20384167).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-08</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 147.649,06</td>
+            <td class="num">R$ 397.130,81</td>
+            <td class="num">-R$ 249.481,75</td>
+            <td>Diferença mensal em 2025-08 entre receita contábil (14764906) e ingressos de vendas/clientes no extrato (39713081).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-09</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 190.751,45</td>
+            <td class="num">R$ 159.845,60</td>
+            <td class="num">R$ 30.905,85</td>
+            <td>Diferença mensal em 2025-09 entre receita contábil (19075145) e ingressos de vendas/clientes no extrato (15984560).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-10</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 146.093,81</td>
+            <td class="num">R$ 294.620,98</td>
+            <td class="num">-R$ 148.527,17</td>
+            <td>Diferença mensal em 2025-10 entre receita contábil (14609381) e ingressos de vendas/clientes no extrato (29462098).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-11</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 142.615,65</td>
+            <td class="num">R$ 257.346,61</td>
+            <td class="num">-R$ 114.730,96</td>
+            <td>Diferença mensal em 2025-11 entre receita contábil (14261565) e ingressos de vendas/clientes no extrato (25734661).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-12</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 137.014,22</td>
+            <td class="num">R$ 1.311.650,47</td>
+            <td class="num">-R$ 1.174.636,25</td>
+            <td>Diferença mensal em 2025-12 entre receita contábil (13701422) e ingressos de vendas/clientes no extrato (131165047).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2025-12</td>
+            <td>apurações PGDAS-D (PGDAS-D)</td>
+            <td>documentos fiscais (NFe saída)</td>
+            <td class="num">R$ 72.000,00</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 72.000,00</td>
+            <td>Receita declarada no PGDAS-D (DAS415080) em 2025-12 diverge da soma das NF-e emitidas.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2026-01</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 252.683,06</td>
+            <td class="num">R$ 238.329,01</td>
+            <td class="num">R$ 14.354,05</td>
+            <td>Diferença mensal em 2026-01 entre receita contábil (25268306) e ingressos de vendas/clientes no extrato (23832901).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-01</td>
+            <td>apurações PGDAS-D (PGDAS-D)</td>
+            <td>documentos fiscais (NFe saída)</td>
+            <td class="num">R$ 247.935,00</td>
+            <td class="num">R$ 339.305,95</td>
+            <td class="num">-R$ 91.370,95</td>
+            <td>Receita declarada no PGDAS-D (DAS864351) em 2026-01 diverge da soma das NF-e emitidas.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2026-02</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 228.327,49</td>
+            <td class="num">R$ 237.585,67</td>
+            <td class="num">-R$ 9.258,18</td>
+            <td>Diferença mensal em 2026-02 entre receita contábil (22832749) e ingressos de vendas/clientes no extrato (23758567).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-02</td>
+            <td>apurações PGDAS-D (PGDAS-D)</td>
+            <td>documentos fiscais (NFe saída)</td>
+            <td class="num">R$ 262.584,00</td>
+            <td class="num">R$ 345.519,03</td>
+            <td class="num">-R$ 82.935,03</td>
+            <td>Receita declarada no PGDAS-D (DAS246447) em 2026-02 diverge da soma das NF-e emitidas.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2026-03</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 254.240,70</td>
+            <td class="num">R$ 238.418,59</td>
+            <td class="num">R$ 15.822,11</td>
+            <td>Diferença mensal em 2026-03 entre receita contábil (25424070) e ingressos de vendas/clientes no extrato (23841859).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-03</td>
+            <td>apurações PGDAS-D (PGDAS-D)</td>
+            <td>documentos fiscais (NFe saída)</td>
+            <td class="num">R$ 287.590,00</td>
+            <td class="num">R$ 378.784,85</td>
+            <td class="num">-R$ 91.194,85</td>
+            <td>Receita declarada no PGDAS-D (DAS620026) em 2026-03 diverge da soma das NF-e emitidas.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2026-04</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 235.492,39</td>
+            <td class="num">R$ 235.171,13</td>
+            <td class="num">R$ 321,26</td>
+            <td>Diferença mensal em 2026-04 entre receita contábil (23549239) e ingressos de vendas/clientes no extrato (23517113).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-04</td>
+            <td>apurações PGDAS-D (PGDAS-D)</td>
+            <td>documentos fiscais (NFe saída)</td>
+            <td class="num">R$ 296.904,00</td>
+            <td class="num">R$ 402.864,68</td>
+            <td class="num">-R$ 105.960,68</td>
+            <td>Receita declarada no PGDAS-D (DAS414746) em 2026-04 diverge da soma das NF-e emitidas.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2026-05</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 224.733,28</td>
+            <td class="num">R$ 238.488,49</td>
+            <td class="num">-R$ 13.755,21</td>
+            <td>Diferença mensal em 2026-05 entre receita contábil (22473328) e ingressos de vendas/clientes no extrato (23848849).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-05</td>
+            <td>apurações PGDAS-D (PGDAS-D)</td>
+            <td>documentos fiscais (NFe saída)</td>
+            <td class="num">R$ 316.528,00</td>
+            <td class="num">R$ 410.355,21</td>
+            <td class="num">-R$ 93.827,21</td>
+            <td>Receita declarada no PGDAS-D (DAS259699) em 2026-05 diverge da soma das NF-e emitidas.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2026-06</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 243.408,55</td>
+            <td class="num">R$ 236.476,81</td>
+            <td class="num">R$ 6.931,74</td>
+            <td>Diferença mensal em 2026-06 entre receita contábil (24340855) e ingressos de vendas/clientes no extrato (23647681).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-06</td>
+            <td>apurações PGDAS-D (PGDAS-D)</td>
+            <td>documentos fiscais (NFe saída)</td>
+            <td class="num">R$ 326.805,50</td>
+            <td class="num">R$ 432.095,35</td>
+            <td class="num">-R$ 105.289,85</td>
+            <td>Receita declarada no PGDAS-D (DAS136043) em 2026-06 diverge da soma das NF-e emitidas.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2026-07</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 226.425,24</td>
+            <td class="num">R$ 240.376,55</td>
+            <td class="num">-R$ 13.951,31</td>
+            <td>Diferença mensal em 2026-07 entre receita contábil (22642524) e ingressos de vendas/clientes no extrato (24037655).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-07</td>
+            <td>apurações PGDAS-D (PGDAS-D)</td>
+            <td>documentos fiscais (NFe saída)</td>
+            <td class="num">R$ 321.811,50</td>
+            <td class="num">R$ 437.485,63</td>
+            <td class="num">-R$ 115.674,13</td>
+            <td>Receita declarada no PGDAS-D (DAS906627) em 2026-07 diverge da soma das NF-e emitidas.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2026-08</td>
+            <td>Contabilidade (contas de receita)</td>
+            <td>Extrato bancário classificado (vendas + recebimentos)</td>
+            <td class="num">R$ 186.310,49</td>
+            <td class="num">R$ 417.268,28</td>
+            <td class="num">-R$ 230.957,79</td>
+            <td>Diferença mensal em 2026-08 entre receita contábil (18631049) e ingressos de vendas/clientes no extrato (41726828).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-08</td>
+            <td>apurações PGDAS-D (PGDAS-D)</td>
+            <td>documentos fiscais (NFe saída)</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 430.482,35</td>
+            <td class="num">-R$ 430.482,35</td>
+            <td>Não há PGDAS-D na base para 2026-08, mas constam 22 NF-e emitidas.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-01..2026-08</td>
+            <td>Extrato bancário (recebimento_cliente)</td>
+            <td>documentos fiscais (NFe saída)</td>
+            <td class="num">R$ 3.011.855,49</td>
+            <td class="num">R$ 3.176.893,05</td>
+            <td class="num">-R$ 165.037,56</td>
+            <td>Diferença entre recebimentos de clientes no extrato (caixa) e NF-e emitidas (competência) em jan–ago/2026.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-09..2026-08</td>
+            <td>Carta dos sócios ao contador (14/09/2026), seção 3</td>
+            <td>Contabilidade (contas de receita 12m)</td>
+            <td class="num">R$ 2.400.000,00</td>
+            <td class="num">R$ 2.468.096,33</td>
+            <td class="num">-R$ 68.096,33</td>
+            <td>Carta cita ~R$ 2,4 milhões nos últimos 12 meses para a Rota Sul; contabilidade apura valor distinto.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-01..2026-08</td>
+            <td>Carta dos sócios ao contador (14/09/2026), seção 2</td>
+            <td>documentos fiscais (NFe saída mensal 2026)</td>
+            <td class="num">R$ 330.000,00</td>
+            <td class="num">R$ 397.111,63</td>
+            <td class="num">-R$ 67.111,63</td>
+            <td>Carta cita R$ 250 mil a R$ 330 mil/mês, mas NF-e da Meia Ponte superam R$ 330 mil em 8 mês(es): 2026-01, 2026-02, 2026-03, 2026-04, 2026-05, 2026-06, 2026-07, 2026-08.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2025-01..2026-08</td>
+            <td>documentos fiscais.uf_destino</td>
+            <td>itens das notas fiscais.cfop</td>
+            <td class="num">R$ 1,68</td>
+            <td class="num">R$ 1,68</td>
+            <td class="num">R$ 0,00</td>
+            <td>168 NF-e da Rota Sul não têm uf_destino preenchido; CFOP dos itens indica 168 internas (5xxx) e 0 interestaduais (6xxx).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2026-01..2026-08</td>
+            <td>Extrato matriz (venda_numerario + venda_cartao)</td>
+            <td>Contabilidade (4.1.01.002 Receita varejo)</td>
+            <td class="num">R$ 452.100,25</td>
+            <td class="num">R$ 430.026,76</td>
+            <td class="num">R$ 22.073,49</td>
+            <td>Diferença entre B2C pelo critério (i) do extrato (caixa) e receita de varejo contábil (competência) em jan–ago/2026.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2026-01..2026-08</td>
+            <td>documentos fiscais (NFe_compra 2026)</td>
+            <td>Extrato bancário (compra_mercadoria 2026)</td>
+            <td class="num">R$ 3.460,84</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 3.460,84</td>
+            <td>Diferença entre total de NFe_compra e categoria compra_mercadoria no extrato (rota_sul); parte refere-se a material de consumo/escritório (346084 centavos).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-01..2026-08</td>
+            <td>documentos fiscais (NFe_entrada_importacao)</td>
+            <td>contratos de câmbio (valor_total_brl_centavos 2026)</td>
+            <td class="num">R$ 1.954.463,61</td>
+            <td class="num">R$ 1.099.560,57</td>
+            <td class="num">R$ 854.903,04</td>
+            <td>Valor total das NF-e de entrada de importação inclui tributos aduaneiros/despesas de nacionalização além do câmbio (meia_ponte).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">2026-08</td>
+            <td>ficha de estoque extraída (Coerência 2025-2026)</td>
+            <td>saldos contábeis (1.1.05.001 Estoques de mercadorias)</td>
+            <td class="num">R$ 2.992.329,19</td>
+            <td class="num">R$ 2.657.499,10</td>
+            <td class="num">R$ 334.830,09</td>
+            <td>Valor do saldo final de estoque em 31/08/2026 na planilha de coerência difere do saldo contábil de Estoques de mercadorias.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">2026-01..2026-08</td>
+            <td>premissas apuradas</td>
+            <td>Recálculo em memória</td>
+            <td class="num">62,23%</td>
+            <td class="num">62,23%</td>
+            <td class="num">-0,00%</td>
+            <td>Premissa persistida em premissas apuradas (pct_interestadual) difere do recálculo em memória.</td>
+          </tr>
+        
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">—</td>
+            <td>extratos bancários:conta_1</td>
+            <td>partida:conta_1.1.02.001</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 0,00</td>
+            <td>Movimento 537 (TED418550) na conta bancaria 1 sem partida correspondente em 1.1.02.001 (janela +/-3 dias).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Rota Sul</strong></td>
+            <td class="mono">—</td>
+            <td>extratos bancários:conta_2</td>
+            <td>partida:conta_1.1.02.002</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 0,00</td>
+            <td>Movimento 689 (TED418550) na conta bancaria 2 sem partida correspondente em 1.1.02.002 (janela +/-3 dias).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_entrada_importacao</td>
+            <td>extratos bancários:cambio_importacao</td>
+            <td class="num">R$ 657.611,87</td>
+            <td class="num">R$ 368.859,03</td>
+            <td class="num">R$ 288.752,84</td>
+            <td>NF-e de importacao 26/0001619-6 (DARE412784) difere do cambio CAMB424161 em 28875284 centavos (inclui tributos de importacao/variacao cambial).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_entrada_importacao</td>
+            <td>extratos bancários:cambio_importacao</td>
+            <td class="num">R$ 469.907,87</td>
+            <td class="num">R$ 264.739,47</td>
+            <td class="num">R$ 205.168,40</td>
+            <td>NF-e de importacao 26/0001505-3 (DARE187550) difere do cambio CAMB546217 em 20516840 centavos (inclui tributos de importacao/variacao cambial).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_entrada_importacao</td>
+            <td>extratos bancários:cambio_importacao</td>
+            <td class="num">R$ 439.453,27</td>
+            <td class="num">R$ 245.537,44</td>
+            <td class="num">R$ 193.915,83</td>
+            <td>NF-e de importacao 26/0001562-4 (DARE307550) difere do cambio CAMB919423 em 19391583 centavos (inclui tributos de importacao/variacao cambial).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_entrada_importacao</td>
+            <td>extratos bancários:cambio_importacao</td>
+            <td class="num">R$ 387.490,60</td>
+            <td class="num">R$ 220.424,63</td>
+            <td class="num">R$ 167.065,97</td>
+            <td>NF-e de importacao 26/0001585-5 (DARE876318) difere do cambio CAMB899769 em 16706597 centavos (inclui tributos de importacao/variacao cambial).</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_saida</td>
+            <td>extratos bancários:conta_3</td>
+            <td class="num">R$ 16.921,03</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 16.921,03</td>
+            <td>NF-e NF3352 emitida em 2026-08-20 para Auto Moto Tigre Ltda sem recebimento correspondente no extrato em ate 60 dias.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_saida</td>
+            <td>extratos bancários:conta_3</td>
+            <td class="num">R$ 11.131,45</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 11.131,45</td>
+            <td>NF-e NF3355 emitida em 2026-08-25 para Distribuidora de Pneus Nova Era Ltda sem recebimento correspondente no extrato em ate 60 dias.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_saida</td>
+            <td>extratos bancários:conta_3</td>
+            <td class="num">R$ 23.086,30</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 23.086,30</td>
+            <td>NF-e NF3356 emitida em 2026-08-26 para Auto Moto Sol Nascente Ltda sem recebimento correspondente no extrato em ate 60 dias.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_saida</td>
+            <td>extratos bancários:conta_3</td>
+            <td class="num">R$ 25.929,74</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 25.929,74</td>
+            <td>NF-e NF3357 emitida em 2026-08-26 para Pit Stop Moto Tigre Ltda sem recebimento correspondente no extrato em ate 60 dias.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_saida</td>
+            <td>extratos bancários:conta_3</td>
+            <td class="num">R$ 26.468,44</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 26.468,44</td>
+            <td>NF-e NF3358 emitida em 2026-08-26 para Moto Peças Brasil Ltda sem recebimento correspondente no extrato em ate 60 dias.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_saida</td>
+            <td>extratos bancários:conta_3</td>
+            <td class="num">R$ 18.670,83</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 18.670,83</td>
+            <td>NF-e NF3360 emitida em 2026-08-28 para Rodas &amp; Cia Planalto Ltda sem recebimento correspondente no extrato em ate 60 dias.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_saida</td>
+            <td>extratos bancários:conta_3</td>
+            <td class="num">R$ 27.885,33</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 27.885,33</td>
+            <td>NF-e NF3361 emitida em 2026-08-28 para Rodas &amp; Cia Estrela Ltda sem recebimento correspondente no extrato em ate 60 dias.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>documento_fiscal:NFe_saida</td>
+            <td>extratos bancários:conta_3</td>
+            <td class="num">R$ 14.944,44</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 14.944,44</td>
+            <td>NF-e NF3362 emitida em 2026-08-28 para Moto Center Alvorada Ltda sem recebimento correspondente no extrato em ate 60 dias.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>extratos bancários:tributos</td>
+            <td>guia</td>
+            <td class="num">R$ 159.002,86</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 159.002,86</td>
+            <td>Pagamento de tributo 1097 (tributo_aduaneiro, DI557533) sem guia correspondente em guias fiscais.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>extratos bancários:tributos</td>
+            <td>guia</td>
+            <td class="num">R$ 112.554,44</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 112.554,44</td>
+            <td>Pagamento de tributo 753 (tributo_aduaneiro, DI423697) sem guia correspondente em guias fiscais.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>extratos bancários:tributos</td>
+            <td>guia</td>
+            <td class="num">R$ 105.202,06</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 105.202,06</td>
+            <td>Pagamento de tributo 872 (tributo_aduaneiro, DI898380) sem guia correspondente em guias fiscais.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Meia Ponte</strong></td>
+            <td class="mono">—</td>
+            <td>extratos bancários:tributos</td>
+            <td>guia</td>
+            <td class="num">R$ 94.590,58</td>
+            <td class="num">R$ 0,00</td>
+            <td class="num">R$ 94.590,58</td>
+            <td>Pagamento de tributo 986 (tributo_aduaneiro, DI957961) sem guia correspondente em guias fiscais.</td>
+          </tr>
+        
+        
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: confrontos numéricos dos indicadores da Parte II e da conciliação bancária.</p>
+  </section>
+
+
+
+
+<div class="texto-d4">
+  <h2>Suficiência dos controles para débitos e créditos (II-18)</h2>
+  <p><strong>Pergunta II-18 — Os controles contábeis e fiscais atuais são suficientes para controlar débitos e créditos?</strong></p>
+<p>Não integralmente. A análise por empresa revela estágios muito distintos de maturidade documental e contábil, conforme a <strong>Tabela 3</strong>:</p>
+<ul>
+<li><strong>Rota Sul:</strong> apresenta escrituração contábil fechada e consistente (sem lançamentos desbalanceados e sem divergência entre razão e balancete), com ampla conciliação entre movimentação bancária e contas contábeis. Contudo, seus controles fiscais ainda apresentam lacunas relevantes para a apuração de créditos e débitos: ausência de NF-e de importação na base, ausência de NF-e de transferência matriz × filial, inexistência de documentos fiscais itemizados para as vendas de varejo no balcão (NFC-e), ausência de preenchimento de UF de destino nas NF-e B2B e diferença entre a planilha de estoque e o saldo contábil.</li>
+<li><strong>Meia Ponte:</strong> apresenta achado crítico por não possuir escrituração contábil nem controle de estoque na base. Embora disponha de NF-e de saída, NF-e de importação, CT-e, NFS-e e extratos bancários de 2026, a ausência de contabilidade formal, a falta de inventário e a presença de desembolsos de honorários, autônomos e aluguéis pendentes de comprovação documental impedem o controle seguro de débitos, créditos e resultados.</li>
+</ul>
+</div>
+
+<div class="texto-d4">
+  <h2>Divergências entre carta dos sócios, declarações e documentos (II-19)</h2>
+  <p><strong>Pergunta II-19 — Quais divergências foram identificadas entre a carta dos sócios e os documentos e entre as próprias fontes?</strong></p>
+<p>As <strong>Tabelas 1 e 2</strong> consolidam as divergências objetivas apuradas, todas vinculadas às respectivas fontes e respaldadas pelas evidências do <strong>Doc 09</strong>:</p>
+<ul>
+<li><strong>Carta dos sócios × documentos (Tabela 1):</strong> na Rota Sul, o faturamento de doze meses citado na carta diverge para menor do total apurado na contabilidade; na Meia Ponte, a faixa mensal informada na carta é superada pelas NF-e de saída em todos os meses de janeiro a agosto de 2026.</li>
+<li><strong>PGDAS-D × NF-e na Meia Ponte (Tabela 2):</strong> em todos os meses declarados de janeiro a julho de 2026, a receita informada no PGDAS-D fica abaixo da soma das NF-e de saída emitidas (havendo ainda receita declarada em dezembro de 2025 sem NF-e correspondente na base e ausência completa de PGDAS-D em agosto de 2026 apesar das NF-e emitidas).</li>
+<li><strong>Contabilidade × extrato bancário na Rota Sul (Tabela 2):</strong> há diferenças mensais entre receita contábil (competência) e ingressos bancários classificados como vendas/recebimentos (caixa), com desvios acentuados em meses específicos, além de diferença entre o varejo apurado no extrato da matriz e a conta contábil de receita de varejo, e dois lançamentos de transferência bancária sem partida contábil pareada na janela de conciliação.</li>
+<li><strong>NF-e × extrato, câmbio × importação e tributos na Meia Ponte (Tabela 2):</strong> há diferença entre recebimentos bancários e NF-e emitidas em 2026 (incluindo notas fiscais emitidas no final de agosto sem recebimento liquidado no extrato), diferença esperada entre o valor total das NF-e de importação e os contratos de câmbio (incorporação de tributos e encargos de nacionalização) e débitos Siscomex de tributos aduaneiros federais no extrato sem guia individual correspondente na base.</li>
+<li><strong>Estoque, cadastro fiscal e citações do enunciado (Tabela 2):</strong> na Rota Sul, o saldo final da planilha de coerência de estoques diverge do saldo contábil da conta de estoques; todas as NF-e de saída estão sem UF de destino preenchida; as NF-e de compra nacional referem-se a material de consumo sem correspondência na categoria bancária de compra de mercadorias; e a quantidade total de contratos de câmbio na base supera a citada no enunciado porque o enunciado refere-se apenas aos contratos de 2026, enquanto a base inclui também os de 2025.</li>
+</ul>
+<p>Adicionalmente, a <strong>Tabela 3</strong> registra fatos financeiros objetivos observados nos extratos — aportes e retiradas dos mesmos sócios em ambas as empresas, contrapartes compartilhadas e pagamentos mensais de pró-labore — sem emissão de juízo jurídico ou ético, matéria integralmente remetida ao <strong>Doc 08</strong>.</p>
+</div>
+
+<div class="texto-d4">
+  <h2>Informações não localizadas e documentos adicionais a solicitar (II-20 e II-21)</h2>
+  <p><strong>Pergunta II-20 — Quais informações relevantes não foram localizadas no acervo?</strong></p>
+<p>Conforme detalhado na <strong>Tabela 3</strong>, permanecem não localizados no acervo recebido:</p>
+<ul>
+<li><strong>Na Meia Ponte:</strong> escrituração contábil completa (plano de contas, diário, razão e balancetes de todo o período), controle e ficha de abertura de estoques, extratos bancários de janeiro a dezembro de 2025, declaração PGDAS-D e guia DAS de agosto de 2026, e guias individuais dos débitos Siscomex de tributos federais aduaneiros.</li>
+<li><strong>Na Rota Sul:</strong> NF-e de entrada de importação e declarações aduaneiras completas correspondentes aos contratos de câmbio, NF-e de transferência de mercadorias entre filial e matriz (CFOP 5.152 ou CFOP 6.152), documentos fiscais itemizados das vendas de varejo no balcão (NFC-e) e preenchimento da UF de destino nas NF-e B2B.</li>
+<li><strong>Em ambas as empresas:</strong> saldo inicial explícito nos extratos das contas bancárias e identificação do regime tributário dos clientes B2B, fornecedores nacionais e locadores de imóveis.</li>
+</ul>
+<p><strong>Pergunta II-21 — Quais documentos adicionais devem ser solicitados formalmente aos sócios?</strong></p>
+<p>Para sanar as lacunas acima e fundamentar decisões definitivas, a <strong>Tabela 4</strong> organiza os documentos a requisitar aos sócios:</p>
+<ol>
+<li><strong>Contabilidade, estoque e declarações da Meia Ponte:</strong> livros diário e razão (ou confirmação formal de inexistência), inventário físico e valorado de estoques, extratos bancários de 2025 e PGDAS-D/DAS de agosto de 2026.</li>
+<li><strong>Esclarecimento das divergências de receita e estoque:</strong> memória de apuração que explique as diferenças mensais entre PGDAS-D e NF-e emitidas na Meia Ponte, além da reconciliação entre a planilha de estoque e o saldo contábil de estoques na Rota Sul.</li>
+<li><strong>Documentação aduaneira e de circulação interna:</strong> declarações de importação (DI/DUIMP), comprovantes individuais Siscomex e NF-e de entrada de importação da Rota Sul, bem como esclarecimento fiscal sobre os fretes matriz × filial sem NF-e e sobre o varejo de balcão (NFC-e).</li>
+<li><strong>Documentação societária, financeira e contratual:</strong> contratos sociais e alterações atualizadas, suporte contábil e societário dos aportes, retiradas e pró-labore dos sócios, contratos de locação comercial e notas fiscais ou recibos dos honorários e serviços autônomos.</li>
+<li><strong>Cadastro tributário da cadeia comercial:</strong> relação atualizada do regime tributário dos principais clientes B2B e dos fornecedores nacionais relevantes.</li>
+</ol>
+</div>
+
+<div class="texto-d4">
+  <h2>Conclusão descritiva</h2>
+  <p>Os controles disponíveis não permitem sustentar, de imediato, uma operação de apuração não cumulativa plena sem correção prévia das lacunas contábeis e fiscais — especialmente na Meia Ponte (<strong>II-18</strong> e <strong>II-20</strong>). Todas as divergências entre a carta dos sócios e os documentos e entre as fontes primárias foram isoladas, documentadas e vinculadas às evidências correspondentes sem qualquer alteração artificial da base (<strong>II-19</strong>).</p>
+<p>A entrega dos documentos listados em <strong>II-21</strong> é condição necessária para o saneamento cadastral e contábil. O exame jurídico e ético das divergências apuradas consta do <strong>Doc 08</strong>, e a consolidação das recomendações e providências para 2027 integra o <strong>Doc 07</strong>.</p>
+</div>
+
+
+</main>
+
+</body>
+</html>

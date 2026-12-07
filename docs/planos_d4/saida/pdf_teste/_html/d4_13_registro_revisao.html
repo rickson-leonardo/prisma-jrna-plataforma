@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Registro de revisão do Dossiê 4</title>
+<style>
+@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Regular.ttf");font-weight:400;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-SemiBold.ttf");font-weight:650;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Bold.ttf");font-weight:700;font-style:normal}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-Italic.ttf");font-weight:400;font-style:italic}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-SemiBoldItalic.ttf");font-weight:650;font-style:italic}@font-face{font-family:"Adwaita Sans";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/estaticas/AdwaitaSans-BoldItalic.ttf");font-weight:700;font-style:italic}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Regular.ttf");font-weight:400}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Bold.ttf");font-weight:700}
+@font-face{font-family:"Adwaita Mono";src:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/fonts/AdwaitaMono-Italic.ttf");font-weight:400;font-style:italic}
+:root{--g900:#111827;--g800:#1F2937;--c700:#374151;--a600:#4B5563;--m500:#6B7280;--l300:#D1D5DB;--l200:#E5E7EB;--n100:#F3F4F6;--n50:#F9FAFB;
+ --mono:"Adwaita Mono";--sans:"Adwaita Sans"}
+@page{size:A4 portrait;margin:25mm 20mm 20mm 20mm;
+ @top-left{content:"PRISMA JRNA  ·  Auditoria e Contabilidade";font:650 7.5pt "Adwaita Sans";color:#1F2937;letter-spacing:.04em;
+   background:url("file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/simbolo_prisma_jrna.png") no-repeat left center/auto 7mm;padding-left:9mm;border-bottom:.6pt solid #D1D5DB;vertical-align:middle;margin-top:9mm;margin-bottom:3mm}
+ @top-right{content:"DOC. 13  ·  Registro de revisão\A DMA-PRISMA-2026-v3";font:400 7.5pt "Adwaita Sans";color:#6B7280;border-bottom:.6pt solid #D1D5DB;vertical-align:middle;text-align:right;margin-top:9mm;margin-bottom:3mm;white-space:pre}
+ @bottom-left{content:"Rota Sul Importadora Ltda  ·  PRISMA JRNA (RT Nathalia Peres Araujo, CRC-DF 025.431/O-7)";font:400 7pt "Adwaita Sans";color:#6B7280;border-top:.6pt solid #D1D5DB;vertical-align:top;padding-top:2mm;margin-bottom:9mm}
+ @bottom-right{content:"Página " counter(page) " de " counter(pages);font:400 7pt "Adwaita Mono";color:#1F2937;border-top:.6pt solid #D1D5DB;vertical-align:top;padding-top:2mm;text-align:right;margin-bottom:9mm}}
+@page land{size:A4 landscape;margin:22mm 18mm 18mm 18mm}
+@page :first{margin-top:0;@top-left{content:none;border:0;background:none}@top-right{content:none;border:0}@bottom-left{content:none;border:0}@bottom-right{content:none;border:0}}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff}
+body{font-family:var(--sans);color:var(--g900);font-size:9.5pt;line-height:1.47;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums;hyphens:auto}
+.wm{position:fixed;left:50%;top:50%;width:85mm;transform:translate(-50%,-50%);opacity:.04;z-index:-1}
+/* capa: pagina 1 inteira em branco opaco (marca d'agua nao aparece na capa) */
+.capa{background:#fff;min-height:262mm;break-after:page;display:flex;flex-direction:column}
+.capa .band{height:9mm;background:var(--g800);margin:0 -20mm 10mm}
+.capa .logo{height:44mm;margin:0 auto 5mm;display:block}
+.capa h1{font-size:20pt;line-height:1.2;font-weight:700;margin:0 auto 3mm;letter-spacing:-.01em;max-width:150mm;text-align:center;border:0;padding:0}
+.capa .meta{font-size:9pt;color:var(--m500);text-align:center}
+.capa .rule{width:16mm;height:1.2pt;background:var(--g800);margin:5mm auto 5mm}
+.capa .ficha{margin:0 0 4mm}
+.capa .ficha td:first-child{width:48mm;color:var(--c700);font-weight:650}
+.capa h2{margin-top:3mm}
+.sumario{columns:2;column-gap:10mm;margin:0;padding-left:5mm;font-size:8.3pt;line-height:1.35}
+.sumario li{margin-bottom:.4mm}
+.capa p,.capa li,.capa td{text-align:left!important;text-indent:0!important}
+h1{font-size:14pt;font-weight:700;margin:6mm 0 2.5mm;line-height:1.25;break-after:avoid}
+h2{font-size:11pt;font-weight:650;color:var(--g800);margin:6mm 0 2mm;line-height:1.3;break-after:avoid;padding-bottom:1mm;border-bottom:.6pt solid var(--l200)}
+h3{font-size:9.5pt;font-weight:650;color:var(--c700);margin:4mm 0 1.5mm;break-after:avoid}
+h4{font-size:9pt;font-weight:650;color:var(--c700);margin:3mm 0 1mm;break-after:avoid}
+p{margin:0 0 2.2mm;orphans:3;widows:3}
+.just p,.just li{text-align:justify;hyphens:auto}
+.just .clausula p{text-indent:1.25cm}
+.clausula{break-inside:auto;margin-bottom:3mm}
+.clausula h3{color:var(--g900)}
+ul,ol{margin:0 0 2.5mm;padding-left:6mm} li{margin-bottom:1.1mm}
+code,.mono{font-family:var(--mono);font-size:.92em;white-space:nowrap;color:var(--g900);background:none;padding:0;font-style:normal}
+strong{font-weight:650}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--l300)}
+hr{border:0;border-top:.6pt solid var(--l200);margin:5mm 0}
+blockquote,.caixa{margin:3mm 0;padding:2.5mm 3.5mm;border-left:1.6mm solid var(--a600);background:var(--n50);border-radius:0 1mm 1mm 0;font-size:9pt;break-inside:avoid}
+blockquote p:last-child,.caixa p:last-child{margin-bottom:0}
+.caixa .rot{font-weight:700;display:block;margin-bottom:1mm}
+.caixa.at{border-left-color:#92400E;background:#FFFBEB}
+.caixa.at .rot{color:#92400E}
+.caixa.in{border-left-color:#1E40AF;background:#EFF6FF}
+.caixa.in .rot{color:#1E40AF}
+table{width:100%;border-collapse:collapse;font-size:8.5pt;line-height:1.35;margin:2mm 0 1.5mm;break-inside:auto}
+thead{display:table-header-group} tr{break-inside:avoid}
+th{background:var(--g800);color:#fff;font-weight:650;text-align:left;padding:1.7mm 2mm;font-size:8pt;vertical-align:bottom}
+td{padding:1.5mm 2mm;border-bottom:.5pt solid var(--l200);vertical-align:top}
+tbody tr:nth-child(even) td{background:var(--n50)}
+td.num{font-family:var(--mono);font-size:8.2pt;white-space:nowrap;text-align:right}
+.mono.url,.url{white-space:normal;word-break:break-all;overflow-wrap:anywhere;font-size:7.4pt}
+table.fixa{table-layout:fixed}
+table.fixa .badge{white-space:normal}
+th.num{text-align:right}
+tr.total td{font-weight:700;border-top:1.2pt solid var(--g800);border-bottom:1.2pt solid var(--g800);background:#fff!important}
+.tt{font-size:8.5pt;font-weight:650;margin:4mm 0 0;break-after:avoid;color:var(--g900)}
+.fonte{font-size:7.5pt;color:var(--m500);margin:0 0 4mm}
+.badge{display:inline-block;font-size:7.2pt;font-weight:700;padding:.3mm 1.6mm;border-radius:.8mm;white-space:nowrap;text-indent:0}
+.b-ok{color:#166534;background:#F0FDF4;border:.5pt solid #BBF7D0}.b-at{color:#92400E;background:#FFFBEB;border:.5pt solid #FDE68A}
+.b-cr{color:#991B1B;background:#FEF2F2;border:.5pt solid #FECACA}.b-in{color:#1E40AF;background:#EFF6FF;border:.5pt solid #BFDBFE}
+.b-neutro{color:#374151;background:#F3F4F6;border:.5pt solid #D1D5DB}
+.land{page:land}
+.land table{font-size:8pt}
+.quebra{break-before:page}
+.manter{break-inside:avoid}
+.figura{break-before:page;break-inside:avoid;text-align:center}
+.figura svg{width:170mm;height:auto;max-height:225mm}
+.legenda{font-size:7.5pt;color:var(--m500);margin:1.5mm 0 4mm}
+.ass{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin:14mm 0 6mm;break-inside:avoid}
+.ass div{border-top:.8pt solid var(--g900);padding-top:1.5mm;font-size:8.5pt;text-align:center}
+.ass strong{display:block}
+.xl td,.xl th{border:.4pt solid #E5E7EB;padding:1.1mm 1.6mm;font-size:7.6pt}
+.xl tbody tr:nth-child(even) td{background:transparent}
+.xl td.in{color:#1D4ED8;background:#EFF6FF!important}
+.xl td.lk{color:#15803D}
+.xl td.ok{color:#166534;background:#F0FDF4!important;font-weight:700}
+.xl td.cr{color:#991B1B;background:#FEF2F2!important;font-weight:700}
+.sheet-leg{font-size:7.5pt;color:var(--m500);font-style:italic;margin:0 0 2mm}
+.etapa{border:.5pt solid var(--l200);border-radius:1mm;padding:2.5mm 3mm;margin:0 0 3mm;break-inside:avoid}
+.etapa h3{margin-top:0}
+.etapa dl{display:grid;grid-template-columns:34mm 1fr;gap:.8mm 3mm;margin:0;font-size:8.5pt}
+.etapa dt{color:var(--c700);font-weight:650}
+.etapa dd{margin:0}
+
+.texto-d4 p,.texto-d4 li{text-align:justify;hyphens:auto}
+.texto-d4 table{break-inside:auto}
+td small,.fonte,.legenda,.mono.url,.url,.badge,.xl td,.xl th{font-size:7.8pt}
+td small{color:#374151}
+
+.texto-d4 code{white-space:normal;word-break:break-word}
+</style>
+</head>
+<body>
+<img class="wm" src="file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/simbolo_prisma_jrna.png" alt="">
+<section class="capa">
+  <div class="band"></div>
+  <img class="logo" src="file:///C:/Users/Asa%20Branca/Github/UnB-Laboratorio-Contabil/plataforma/docs/planos_d4/d4-fase2-logs/worktrees/F2-11/sistema/web/static/brand/logo_prisma_jrna_hd.png" alt="PRISMA JRNA">
+  <h1>Registro de revisão do Dossiê 4</h1>
+  <div class="meta">Doc. <span class="mono">13</span> · Dossiê 4 · Laboratório Contábil (CCA 0174 / UnB)</div>
+  <div class="rule"></div>
+  <table class="ficha keep">
+    <tbody>
+      <tr><td>Documento</td><td>Doc. <span class="mono">13</span> — Registro de revisão (governança e trilha técnica)</td></tr>
+      <tr><td>Escopo</td><td>Rota Sul Importadora Ltda</td></tr>
+      <tr><td>Fonte</td><td><span class="mono">D4_REGISTRO_REVISAO.md</span></td></tr>
+      <tr><td>Responsável técnica</td><td>Nathalia Peres Araujo — <span class="mono">CRC-DF 025.431/O-7</span></td></tr>
+      <tr><td>Emissão</td><td><span class="mono">06/12/2026 21:12</span> — gerado a partir do registro técnico do Dossiê 4</td></tr>
+    </tbody>
+  </table>
+</section>
+<main class="texto-d4">
+<p>Diário técnico das decisões, isolamento de banco, entregas por fase, achados e lacunas do Dossiê 4 (consulta complementar de Rota Sul Importadora Ltda. e Meia Ponte Pneus e Acessórios Ltda. – ME sobre IBS e CBS a partir de 2027).</p>
+<h2>Como ler</h2>
+<ul>
+<li><strong>Premissa apurada</strong>: dado calculado por script determinístico sobre os documentos carregados (<code>sistema/d4/</code>), sem digitação manual nos textos.</li>
+<li><strong>Lacuna registrada</strong>: informação não localizada no acervo original; não é estimada nem preenchida por suposição.</li>
+<li><strong>Pendente de revisão (<code>pendente_revisao</code>)</strong>: registro gravado na plataforma para conferência e homologação pela contadora responsável técnica (RT), na quarentena (<code>auditoria.vw_pendencias_quarentena</code>).</li>
+<li><strong>Em redação pela RT</strong>: seção-vaga de parecer normativo, comparativo estratégico, recomendação ou posicionamento ético-societário reservada à redação posterior de Claude / RT.</li>
+</ul>
+<h2>Linha do tempo (Fases 1 e 2)</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Etapa</th>
+<th>O que foi feito</th>
+<th>Artefato / SQL / commit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>06/12/2026</td>
+<td>Plano Fase 1</td>
+<td>Definição da arquitetura técnica, regras de isolamento e canal de propostas SQL</td>
+<td><code>00_PLANO_D4_TECNICO.md</code>; <code>9dc2ba0</code>, <code>9571a4b</code>, <code>34843b2</code></td>
+</tr>
+<tr>
+<td>06/12/2026</td>
+<td>Caixa de areia</td>
+<td>Cópia local <code>lab_d4_caixa</code> gerada a partir do Supabase com conferência de hashes e trava em <code>sistema/d4/conexao.py</code></td>
+<td><code>criar_caixa.ps1</code>, <code>ultima_criacao.txt</code>; <code>d2591c3</code></td>
+</tr>
+<tr>
+<td>06/12/2026</td>
+<td>Lote Fase 1 (T01–T10)</td>
+<td>Implementação dos módulos <code>base.py</code>, diagnóstico, classificador bancário, conferência contábil, motor A/B, indicadores, conciliação, evidências, planilha e <code>rodar_tudo</code></td>
+<td><code>77db418</code> a <code>a86a8c7</code></td>
+</tr>
+<tr>
+<td>06/12/2026</td>
+<td>Migração 014 e teste de fogo</td>
+<td>Consolidação de <code>PB-T03-1</code>, <code>PB-T04-1</code> e <code>PB-T08-1</code> na <code>014_d4_homologacao.sql</code>; recriação da caixa via dump e validação de saídas idênticas</td>
+<td><code>014_d4_homologacao.sql</code>, <code>PROPOSTAS_BANCO.md</code>; <code>fc0e471</code>, <code>5e9a932</code></td>
+</tr>
+<tr>
+<td>06/12/2026</td>
+<td>Plano Fase 2</td>
+<td>Definição dos 14 entregáveis documentais, estrutura do emissor, régua e separação entre fatos (Gemini) e pareceres (Claude/RT)</td>
+<td><code>01_PLANO_D4_FASE2_DOCUMENTOS.md</code>, <code>batch_d4_f2.json</code>; <code>78d1dd5</code>, <code>5047afe</code></td>
+</tr>
+<tr>
+<td>06/12/2026</td>
+<td>Planilha (F2-03)</td>
+<td>Acréscimo da aba <code>Quadro_Comparativo</code> e geração em bytes em <code>sistema/d4/planilha_d4.py</code></td>
+<td><code>c2a0043</code></td>
+</tr>
+<tr>
+<td>06/12/2026</td>
+<td>SQL 01 (F2-01)</td>
+<td>Gerador de carga das 3 tabelas <code>d4_*</code> (<code>gerar_sql_dados.py</code>)</td>
+<td><code>docs/revisao_d4_sql/01_popular_tabelas_d4.sql</code>; <code>04cc457</code></td>
+</tr>
+<tr>
+<td>06/12/2026</td>
+<td>Migração 015 (F2-02)</td>
+<td>Vínculo <code>D4</code>, ampliação superconjunto dos <code>CHECK</code>s, blocos D4 em quarentena e placar de conformidade</td>
+<td><code>sistema/pg/migrations/015_d4_documentos.sql</code>; <code>fcf38e0</code></td>
+</tr>
+<tr>
+<td>06/12/2026</td>
+<td>SQLs 02, 03 e 04 (F2-05–F2-07)</td>
+<td>Textos dos Docs 02–04, 06, 09–11; estrutura e 14 vagas dos Docs 00, 01, 05, 07 e 08; régua <code>R4-01</code> a <code>R4-22</code></td>
+<td><code>02_textos_docs_gemini.sql</code>, <code>03_vagas_docs_claude.sql</code>, <code>04_regua_d4.sql</code>; <code>088a162</code>, <code>2f6242e</code>, <code>7e2c71a</code></td>
+</tr>
+<tr>
+<td>06/12/2026</td>
+<td>Registro e guia (F2-10)</td>
+<td>Registro de revisão do D4 e guia auto-contido para redação das vagas por Claude</td>
+<td><code>docs/D4_REGISTRO_REVISAO.md</code>, <code>docs/planos_d4/saida/PARA_CLAUDE.md</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Decisões técnicas e de isolamento</h2>
+<h3>Caixa local <code>lab_d4_caixa</code> e proteção da produção</h3>
+<ul>
+<li><strong>Produção intocável</strong>: nenhum script ou worker do D4 conecta no Supabase. Toda execução local passa por <code>sistema/d4/conexao.py</code> (<code>conectar_caixa()</code>), que valida o host local e o nome <code>lab_d4_caixa</code>, recusando qualquer outro destino.</li>
+<li><strong>Reprodutibilidade (teste de fogo)</strong>: a caixa foi criada por <code>docs/planos_d4/caixa_areia/criar_caixa.ps1</code> com dump de segurança prévio (<code>%TEMP%\d4_caixa_inicial.dump</code>). Na Fase 1, a caixa foi destruída, restaurada do dump e atualizada apenas com <code>014_d4_homologacao.sql</code>, reproduzindo exatamente os mesmos JSONs e <code>RELATORIO_TECNICO.md</code>.</li>
+<li><strong>Isolamento de D1, D2 e D3</strong>: as empresas <code>1</code>, <code>4</code>, <code>5</code> e <code>6</code> não são lidas nem alteradas pelo D4. O D4 opera exclusivamente sobre <code>empresa_id = 2</code> (Rota Sul Importadora Ltda., Joinville/SC e Itajaí/SC) e <code>empresa_id = 3</code> (Meia Ponte Pneus e Acessórios Ltda. – ME, Goiânia/GO).</li>
+<li><strong>Regras de cálculo e texto</strong>: valores monetários trafegam em centavos inteiros (<code>int</code>), percentuais em <code>Decimal</code> com arredondamento <code>ROUND_HALF_UP</code> apenas na apresentação, e divergências entre fontes são registradas sem ajuste artificial. Os textos nas seções dos documentos não contêm valores calculados digitados e remetem às tabelas e à matriz de evidências.</li>
+</ul>
+<h3>Migrações e scripts SQL (<code>014</code>, <code>015</code> e <code>01</code> a <code>04</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Papel e conteúdo</th>
+<th>Travas e garantias</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sistema/pg/migrations/014_d4_homologacao.sql</code></td>
+<td>Consolida <code>PB-T03-1</code>, <code>PB-T04-1</code> e <code>PB-T08-1</code>, criando <code>erp.d4_classificacao_bancaria</code>, <code>erp.d4_premissas_apuradas</code> (<code>CHECK empresa_id IN (2, 3)</code>) e <code>erp.d4_evidencia_documental</code> (<code>CHECK empresa_id IN (2, 3)</code>)</td>
+<td>Trava por <code>to_regclass(...)</code>; somente aditiva; registra em <code>auditoria.schema_migration</code></td>
+</tr>
+<tr>
+<td><code>sistema/pg/migrations/015_d4_documentos.sql</code></td>
+<td>Vincula <code>erp.dossie</code> (<code>codigo = 'D4'</code>) a <code>emp:rota_sul_d4</code>; amplia <code>documento_secao_documento_check</code> (<code>d4_00_indice</code> a <code>d4_11_ia</code>) e <code>d1_matriz_criterio_matriz_check</code> (<code>d4_p1</code> a <code>d4_p10</code>) como superconjunto; adiciona blocos D4 em <code>vw_pendencias_quarentena</code> (<code>UNION ALL</code>) e <code>D4</code> em <code>vw_placar_conformidade</code></td>
+<td>Trava por <code>auditoria.schema_migration</code>; valida presença de todos os valores de D1, D2, D3 e D4 nos <code>CHECK</code>s antes do <code>COMMIT</code></td>
+</tr>
+<tr>
+<td><code>docs/revisao_d4_sql/01_popular_tabelas_d4.sql</code></td>
+<td>Carga gerada por <code>sistema/d4/gerar_sql_dados.py</code>: 1.122 classificações bancárias, 2 registros de premissas apuradas e 765 evidências (13 selecionadas), com <code>origem_registro = 'motor_d4'</code> e <code>status_validacao = 'pendente_revisao'</code></td>
+<td>Exige <code>014</code>; trava se já houver linhas <code>motor_d4</code>; valida contagens exatas e ausência de <code>empresa_id IN (1, 4, 5, 6)</code></td>
+</tr>
+<tr>
+<td><code>docs/revisao_d4_sql/02_textos_docs_gemini.sql</code></td>
+<td>Insere 36 seções (<code>pendente_revisao</code>) dos Docs 02, 03, 04, 06, 09, 10 e 11 vinculadas a <code>emp:rota_sul_d4</code>, cobrindo objetivo, método, leitura das tabelas e conclusão descritiva</td>
+<td>Trava se <code>sec:d4:02:%</code> já existir; valida exatamente 36 seções inseridas</td>
+</tr>
+<tr>
+<td><code>docs/revisao_d4_sql/03_vagas_docs_claude.sql</code></td>
+<td>Insere 23 seções (<code>pendente_revisao</code>) dos Docs 00, 01, 05, 07 e 08, incluindo estrutura/método/mapa e 14 seções-vaga (<code>"Em redação pela RT"</code>)</td>
+<td>Trava se <code>sec:d4:00:%</code> já existir; valida 23 seções totais e 14 vagas</td>
+</tr>
+<tr>
+<td><code>docs/revisao_d4_sql/04_regua_d4.sql</code></td>
+<td>Cria 22 critérios (<code>R4-01</code> a <code>R4-22</code>, matrizes <code>d4_p1</code> a <code>d4_p10</code>, peso 100 cada) e 22 avaliações iniciais para <code>emp:rota_sul_d4</code> (12 com nota 4 para blocos quantitativos/documentais e 10 com nota <code>NULL</code> aguardando RT/Claude)</td>
+<td>Exige <code>015</code>; trava contra duplicação em <code>criterio_conformidade</code> e <code>avaliacao_conformidade</code>; valida 22 critérios, 10 matrizes e 22 avaliações</td>
+</tr>
+</tbody>
+</table>
+<h2>Achados principais (remetendo aos documentos e tabelas)</h2>
+<p>Os valores apurados constam exclusivamente das tabelas geradas pelas rotinas em <code>sistema/d4/</code>, do <code>RELATORIO_TECNICO.md</code> e da planilha <code>D4_Memoria_Calculo.xlsx</code>:</p>
+<ul>
+<li><strong>Enquadramento e faturamento (Doc 02, Tabelas 1–3; <code>RELATORIO_TECNICO.md</code> §2 q. 1–3 e §5)</strong>: isoladamente, Rota Sul (contabilidade) e Meia Ponte (NF-e de saída) ficam abaixo do teto do Simples Nacional (LC 123/2006, art. 3º, II) tanto em 12 meses quanto na projeção de 2026, embora a Meia Ponte se aproxime do limite na projeção anual. Somadas, as duas operações superam o teto nos dois critérios. Na Rota Sul, a matriz concentra as entradas operacionais no extrato bancário e a filial de Itajaí concentra parcela minoritária de saídas sem ingressos próprios de receita.</li>
+<li><strong>Perfil de clientes e vendas (Doc 03, Tabelas 1–3; <code>RELATORIO_TECNICO.md</code> §2 q. 4–7)</strong>: o conjunto tem forte predominância de vendas B2B, com diferença marcante entre as empresas — a Rota Sul opera apenas internamente em SC segundo o CFOP, com parcela relevante de varejo B2C e carteira B2B mais concentrada, enquanto a Meia Ponte realiza maioria de vendas interestaduais (DF, ES, MG), foco quase exclusivo em B2B e carteira pulverizada.</li>
+<li><strong>Fornecedores, compras e importações (Doc 04, Tabelas 1–4; <code>RELATORIO_TECNICO.md</code> §2 q. 10, 13–17)</strong>: ambas dependem majoritariamente de importações diretas (com fornecedores distintos no exterior), complementadas na Meia Ponte por compras nacionais de capacetes. Há despesas recorrentes de frete rodoviário (CT-e), armazenagem e despacho aduaneiro (NFS-e) e utilidades, além de pagamentos de aluguel e honorários/autônomos sujeitos a verificação documental.</li>
+<li><strong>Simulação Modelo A × Modelo B (Doc 05; <code>D4_Memoria_Calculo.xlsx</code>, incluindo aba <code>Quadro_Comparativo</code>; <code>RELATORIO_TECNICO.md</code> §4)</strong>: os cenários com premissas do enunciado e valores apurados nos documentos coincidem na média mensal (jan–ago/2026), com alíquotas didáticas. No conjunto, o Modelo B reduz ligeiramente o desembolso líquido mensal em comparação ao DAS do Modelo A e amplia expressivamente o crédito transferido aos clientes B2B, porém com efeitos opostos entre Rota Sul e Meia Ponte.</li>
+<li><strong>Divergências e sinais societários (Doc 06, Tabelas 1–4; Doc 08; <code>RELATORIO_TECNICO.md</code> §6–7)</strong>: os números da Carta dos Sócios (14/09/2026) divergem para menor do faturamento contábil da Rota Sul e da faixa mensal das NF-e da Meia Ponte; na Meia Ponte, os valores declarados no PGDAS-D (jan–jul/2026) ficam abaixo das NF-e emitidas e não há PGDAS-D localizado em ago/2026; os extratos registram aportes e retiradas dos mesmos sócios em ambas as empresas, contrapartes em comum e pagamentos mensais de pró-labore à titular formal.</li>
+<li><strong>Matriz de evidências (Doc 09, Tabela 1; <code>RELATORIO_TECNICO.md</code> §8)</strong>: selecionadas 13 evidências distintas sobre 765 candidatas, com existência física verificada dos arquivos originais no acervo e cobertura das categorias presentes para ambas as empresas.</li>
+</ul>
+<h2>Lacunas conhecidas</h2>
+<h3>Lacunas do acervo e dos dados (<code>Doc 06</code>, <code>00_diagnostico.md</code> e <code>RELATORIO_TECNICO.md</code> §8)</h3>
+<ul>
+<li><strong>Meia Ponte sem contabilidade e sem estoque</strong>: 20 meses sem lançamentos contábeis na base e 0 registros de movimentação ou abertura de estoque.</li>
+<li><strong>Extratos de 2025 e PGDAS-D 08/2026 da Meia Ponte</strong>: 12 meses de 2025 sem movimentos bancários e ausência do PGDAS-D de agosto/2026 apesar das NF-e emitidas no mês.</li>
+<li><strong>Débitos Siscomex sem guia individual (Meia Ponte)</strong>: pagamentos de tributos aduaneiros no extrato sem guia correspondente em <code>erp.guia</code>, além de 8 NF-e de saída de ago/2026 sem recebimento liquidado no extrato na janela de conciliação.</li>
+<li><strong>Documentos da Rota Sul ausentes na base</strong>: 0 NF-e de entrada de importação (apesar dos contratos de câmbio de 2025 e 2026), 0 NF-e de transferência matriz × filial (CFOP 5.152/6.152) apesar dos CT-e entre Itajaí e Joinville, ausência de NFC-e itemizadas de balcão, 168 NF-e sem <code>uf_destino</code> preenchida e diferença entre o saldo da planilha de coerência de estoques e o saldo contábil.</li>
+<li><strong>Dados cadastrais e bancários faltantes</strong>: 3 contas bancárias sem saldo inicial explícito no extrato; ausência de identificação do regime tributário dos clientes B2B, fornecedores nacionais, locadores e prestadores de serviços; movimentos <code>537</code> e <code>689</code> (<code>TED418550</code>) da Rota Sul gravados com <code>valor_centavos = 0</code> na base original.</li>
+</ul>
+<h3>Pendências de execução da Fase 2</h3>
+<ul>
+<li>Concluir na Fase 2 os módulos paralelos/subsequentes previstos em <code>01_PLANO_D4_FASE2_DOCUMENTOS.md</code> e <code>batch_d4_f2.json</code> (<code>LEVANTAMENTO_NORMATIVO.md</code>, <code>emissor_dossie4.py</code>, <code>d4_doc.html</code>, ligação web D4 em <code>app.py</code>/<code>repo.py</code>, verificador/emissão de PDFs de teste e atualização final do <code>PROPOSTAS_BANCO.md</code> com a ordem para produção).</li>
+<li>Preenchimento das 14 seções-vaga nos Docs 00, 01, 05, 07 e 08 e avaliação dos 10 itens abertos da régua (<code>R4-01</code>–<code>R4-03</code>, <code>R4-12</code>–<code>R4-14</code>, <code>R4-18</code>–<code>R4-20</code>), seguido da homologação pela RT antes da emissão definitiva.</li>
+</ul>
+</main>
+</body>
+</html>

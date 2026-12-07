@@ -1440,10 +1440,10 @@
     <p>Todo registro ou minuta apoiado por inteligência artificial ingressa na quarentena como pendente de revisão e só adquire validade técnica após conferência documental, verificação em fonte oficial e homologação pela contadora responsável.</p>
   </div>
 
-  <section class="land">
+  {% if diario_ia %}<section class="land">{% endif %}
     <h2>1. Registro Transparente de Uso de IA — Dossiê 4</h2>
     <p class="tt">Tabela 1 — Diário de uso de inteligência artificial ({{ diario_ia|length }})</p>
-    <table>
+    <table{% if not diario_ia %} class="keep"{% endif %}>
       <thead>
         <tr>
           <th>Ferramenta</th>
@@ -1472,7 +1472,7 @@
       </tbody>
     </table>
     <p class="fonte">Fonte: diário de uso de IA do Grupo G07 (Dossiê 4).</p>
-  </section>
+  {% if diario_ia %}</section>{% endif %}
 {% endif %}
 
 {% for s in secoes_fecho %}
