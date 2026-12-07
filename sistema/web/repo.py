@@ -12,8 +12,14 @@ from sistema.pg.db import conectar_pg
 
 EMPRESA_CHAVE_D1 = "emp:prisma_jrna_g07"
 EMPRESA_CHAVE_D2 = "emp:rota_sul_d2"
-DOSSIES_VALIDOS = ("D1", "D2", "D3")
-EMPRESAS_POR_DOSSIE = {"D1": EMPRESA_CHAVE_D1, "D2": EMPRESA_CHAVE_D2, "D3": EMPRESA_CHAVE_D2}
+EMPRESA_CHAVE_D4 = "emp:rota_sul_d4"
+DOSSIES_VALIDOS = ("D1", "D2", "D3", "D4")
+EMPRESAS_POR_DOSSIE = {
+    "D1": EMPRESA_CHAVE_D1,
+    "D2": EMPRESA_CHAVE_D2,
+    "D3": EMPRESA_CHAVE_D2,
+    "D4": EMPRESA_CHAVE_D4,
+}
 
 
 def dossie_em_foco(dossie: str | None = None) -> str:
@@ -39,6 +45,8 @@ def _validar_coerencia(conn: Any, emp_id: int) -> list[dict[str, Any]]:
         cur.execute("SELECT chave FROM erp.empresa WHERE id = %s", (emp_id,))
         r = cur.fetchone()
         chave = r["chave"] if r else EMPRESA_CHAVE_D1
+    if chave == EMPRESA_CHAVE_D4:
+        return []
     if chave == EMPRESA_CHAVE_D2:
         try:
             from sistema.erp.motor_folha import validar_coerencia_dossie2
@@ -216,7 +224,7 @@ def carregar_painel_geral() -> dict[str, Any]:
 def revalidar_coerencia() -> list[dict[str, Any]]:
     with conectar_pg() as conn:
         emp = empresa_em_foco(conn)
-        if emp.get("chave") != EMPRESA_CHAVE_D2:
+        if emp.get("chave") not in (EMPRESA_CHAVE_D2, EMPRESA_CHAVE_D4):
             # D1: o M1 dos cenarios vem do enquadramento (Cadastro); recalcula antes de auditar
             recalcular_cenarios_empresa(conn, int(emp["id"]))
         alertas = _validar_coerencia(conn, int(emp["id"]))
@@ -1100,6 +1108,7 @@ def excluir_cenario(cenario_id: int) -> bool:
 MATRIZES_D1 = ("plano_negocios", "contrato_social", "memorando", "fluxo_abertura")
 MATRIZES_D2 = ("d2_p1", "d2_p2", "d2_p3", "d2_p4", "d2_p5", "d2_p6", "d2_p7", "d2_p8", "d2_p9")
 MATRIZES_D3 = ("d3_p1", "d3_p2", "d3_p3", "d3_p4", "d3_p5", "d3_p6", "d3_p7", "d3_p8", "d3_p9", "d3_p10")
+MATRIZES_D4 = ("d4_p1", "d4_p2", "d4_p3", "d4_p4", "d4_p5", "d4_p6", "d4_p7", "d4_p8", "d4_p9", "d4_p10")
 
 
 def carregar_sustentacao(matriz: str | None = None, apenas_pendentes: bool = False) -> dict[str, Any]:
@@ -1107,7 +1116,11 @@ def carregar_sustentacao(matriz: str | None = None, apenas_pendentes: bool = Fal
         emp = empresa_em_foco(conn)
         emp_id = int(emp["id"])
         cod = emp["dossie"]
-        validas = MATRIZES_D3 if cod == "D3" else (MATRIZES_D2 if cod == "D2" else MATRIZES_D1)
+        validas = (
+            MATRIZES_D4
+            if cod == "D4"
+            else (MATRIZES_D3 if cod == "D3" else (MATRIZES_D2 if cod == "D2" else MATRIZES_D1))
+        )
         if not matriz or matriz not in validas:
             matriz = validas[0]
         with conn.cursor() as cur:
@@ -1146,6 +1159,12 @@ def carregar_sustentacao(matriz: str | None = None, apenas_pendentes: bool = Fal
 
             def _destino_criterio(cr: dict[str, Any]) -> tuple[str, str]:
                 mat, blk, cr_cod = cr["matriz"], cr["bloco"], str(cr["codigo"]).strip().upper()
+                if mat.startswith("d4_p"):
+                    if mat == "d4_p8":
+                        return ("/sustentacao#consultas", "Abrir Premissas e Fontes Oficiais (abaixo)")
+                    if mat == "d4_p10":
+                        return ("/sustentacao#diario-ia", "Abrir Diário de Uso de IA (abaixo)")
+                    return ("/emissao#secoes", "Abrir Emissão Dossiê 4 (Estação 6)")
                 if mat.startswith("d2_p"):
                     mapa_d2 = {
                         "d2_p1": ("/instrumentos", "Abrir Análise da 2ª Alteração (Estação 2)"),
@@ -1220,7 +1239,7 @@ def salvar_consulta(cons_id: int | None, form: dict[str, str]) -> None:
             if cons_id is None:
                 cur.execute("SELECT COALESCE(MAX(numero_questao), 0) + 1 AS prox FROM erp.consulta_normativa WHERE empresa_id = %s AND dossie = %s", (emp_id, cod))
                 num = int(form.get("numero_questao") or cur.fetchone()["prox"])
-                if cod in ("D2", "D3"):
+                if cod in ("D2", "D3", "D4"):
                     cur.execute(
                         """
                         INSERT INTO erp.consulta_normativa
@@ -1256,7 +1275,7 @@ def salvar_consulta(cons_id: int | None, form: dict[str, str]) -> None:
                         ),
                     )
             else:
-                if cod in ("D2", "D3"):
+                if cod in ("D2", "D3", "D4"):
                     cur.execute(
                         """
                         UPDATE erp.consulta_normativa
@@ -1435,7 +1454,12 @@ DOCUMENTOS_SECAO_D3 = (
     "d3_04_nfe_importacao", "d3_05_importacao", "d3_06_vendas", "d3_07_fechamento",
     "d3_08_auditoria_nfse", "d3_09_premissas", "d3_10_ia",
 )
-DOCUMENTOS_SECAO = DOCUMENTOS_SECAO_D1 + DOCUMENTOS_SECAO_D2 + DOCUMENTOS_SECAO_D3
+DOCUMENTOS_SECAO_D4 = (
+    "d4_00_indice", "d4_01_normas", "d4_02_enquadramento", "d4_03_clientes",
+    "d4_04_aquisicoes", "d4_05_simulacao", "d4_06_divergencias", "d4_07_recomendacao",
+    "d4_08_parecer_carta", "d4_09_evidencias", "d4_10_premissas", "d4_11_ia",
+)
+DOCUMENTOS_SECAO = DOCUMENTOS_SECAO_D1 + DOCUMENTOS_SECAO_D2 + DOCUMENTOS_SECAO_D3 + DOCUMENTOS_SECAO_D4
 
 
 def carregar_emissao() -> dict[str, Any]:

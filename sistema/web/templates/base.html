@@ -15,14 +15,15 @@
     <div class="brand-plate">
       <img src="{{ url_for('static', filename='brand/wordmark_prisma_jrna.png') }}" alt="PRISMA JRNA">
       <img class="tagline" src="{{ url_for('static', filename='brand/tagline_prisma_jrna.png') }}" alt="Auditoria e Contabilidade">
-      <small>Sistema contábil · {{ 'Dossiê 3 (Rota Sul · Fiscal)' if _da == 'D3' else ('Dossiê 2 (Rota Sul)' if _da == 'D2' else 'Dossiê 1 (PRISMA JRNA)') }}</small>
+      <small>Sistema contábil · {{ 'Dossiê 4 (Rota Sul e Meia Ponte · Reforma)' if _da == 'D4' else ('Dossiê 3 (Rota Sul · Fiscal)' if _da == 'D3' else ('Dossiê 2 (Rota Sul)' if _da == 'D2' else 'Dossiê 1 (PRISMA JRNA)')) }}</small>
     </div>
-    <form method="post" action="{{ url_for('post_contexto_selecionar') }}" style="padding: 8px 10px; border-bottom: 1px solid var(--l200); display:flex; gap:6px; align-items:center;">
+    <form method="post" action="{{ url_for('post_contexto_selecionar') }}" style="padding: 8px 10px; border-bottom: 1px solid var(--l200); display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
       {{ m.csrf() }}
       <input type="hidden" name="next" value="{{ request.full_path }}">
       <button type="submit" name="dossie" value="D1" class="btn btn-sm ctx-dossie{{ ' ativo' if _da == 'D1' }}" aria-pressed="{{ 'true' if _da == 'D1' else 'false' }}" title="Escritório PRISMA JRNA (Dossiê 1)">D1 · Prisma</button>
       <button type="submit" name="dossie" value="D2" class="btn btn-sm ctx-dossie{{ ' ativo' if _da == 'D2' }}" aria-pressed="{{ 'true' if _da == 'D2' else 'false' }}" title="Cliente Rota Sul (Dossiê 2)">D2 · Rota Sul</button>
       <button type="submit" name="dossie" value="D3" class="btn btn-sm ctx-dossie{{ ' ativo' if _da == 'D3' }}" aria-pressed="{{ 'true' if _da == 'D3' else 'false' }}" title="Cliente Rota Sul — setor fiscal (Dossiê 3)">D3 · Fiscal</button>
+      <button type="submit" name="dossie" value="D4" class="btn btn-sm ctx-dossie{{ ' ativo' if _da == 'D4' }}" aria-pressed="{{ 'true' if _da == 'D4' else 'false' }}" title="Rota Sul e Meia Ponte — Reforma Tributária (Dossiê 4)">D4 · Reforma</button>
       {{ m.tip('ctx.dossie', 'Alternar dossiê') }}
     </form>
     {% set prog = progresso_estacoes() %}
@@ -47,6 +48,10 @@
         <div class="nav-sec">Sustentação do Dossiê 3</div>
         {{ navlink('sustentacao', '5', 'Conformidade, PR e IA') }}
         {{ navlink('emissao', '6', 'Emissão Dossiê 3') }}
+      {% elif _da == 'D4' %}
+        <div class="nav-sec">Sustentação do Dossiê 4</div>
+        {{ navlink('sustentacao', '5', 'Conformidade, PR e IA') }}
+        {{ navlink('emissao', '6', 'Emissão Dossiê 4') }}
       {% else %}
         <div class="nav-sec">{{ 'Operação Rota Sul (D2)' if _da == 'D2' else 'Operação ERP contábil' }}</div>
         {{ navlink('cadastro', '1', 'Cadastro e QSA' if _da == 'D2' else 'Cadastro, QSA e RT') }}
@@ -65,7 +70,10 @@
       {% endif %}
     </nav>
     <div class="scope-box">
-      {% if _da == 'D3' %}
+      {% if _da == 'D4' %}
+        <strong>Escopo: Dossiê 4 (Reforma Tributária)</strong><br>
+        Rota Sul e Meia Ponte (Simples Nacional integral × híbrido IBS/CBS): análise documental, simulação, evidências e parecer técnico.<br><br>
+      {% elif _da == 'D3' %}
         <strong>Escopo: Dossiê 3 (fiscal)</strong><br>
         Rota Sul (Simples Nacional, Anexo I): parametrização, produtos, importação, vendas, fechamento e auditoria da NFS-e.<br><br>
       {% elif _da == 'D2' %}

@@ -11,7 +11,7 @@ TEMPLATES = Path(__file__).resolve().parents[1] / "web" / "templates"
 
 
 def test_repo_constantes_d3() -> None:
-    assert repo.DOSSIES_VALIDOS == ("D1", "D2", "D3")
+    assert repo.DOSSIES_VALIDOS[:3] == ("D1", "D2", "D3")
     assert repo.EMPRESAS_POR_DOSSIE["D3"] == repo.EMPRESA_CHAVE_D2
     assert repo.MATRIZES_D3 == tuple(f"d3_p{i}" for i in range(1, 11))
     assert len(repo.DOCUMENTOS_SECAO_D3) == 11
