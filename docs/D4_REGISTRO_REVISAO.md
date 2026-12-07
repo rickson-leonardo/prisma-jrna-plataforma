@@ -23,6 +23,8 @@ Diário técnico das decisões, isolamento de banco, entregas por fase, achados 
 | 06/12/2026 | Migração 015 (F2-02) | Vínculo `D4`, ampliação superconjunto dos `CHECK`s, blocos D4 em quarentena e placar de conformidade | `sistema/pg/migrations/015_d4_documentos.sql`; `fcf38e0` |
 | 06/12/2026 | SQLs 02, 03 e 04 (F2-05–F2-07) | Textos dos Docs 02–04, 06, 09–11; estrutura e 14 vagas dos Docs 00, 01, 05, 07 e 08; régua `R4-01` a `R4-22` | `02_textos_docs_gemini.sql`, `03_vagas_docs_claude.sql`, `04_regua_d4.sql`; `088a162`, `2f6242e`, `7e2c71a` |
 | 06/12/2026 | Registro e guia (F2-10) | Registro de revisão do D4 e guia auto-contido para redação das vagas por Claude | `docs/D4_REGISTRO_REVISAO.md`, `docs/planos_d4/saida/PARA_CLAUDE.md` |
+| 06/12/2026 | Emissor, web e PDFs (F2-08, F2-09, F2-11) | Emissor `emissor_dossie4.py`, template `d4_doc.html`, contexto `D4` em `app.py`/`repo.py`/`rotulos.py`, emissão de teste (`13/13` PDFs aprovados em `_qualidade.json`) e levantamento normativo | `emissor_dossie4.py`, `d4_doc.html`, `verificar_pdfs_d4.py`, `LEVANTAMENTO_NORMATIVO.md`, `pdf_teste/` |
+| 07/12/2026 | Teste de fogo Fase 2 | Caixa recriada do dump inicial (`1.877` lançamentos), aplicação em ordem de `014`, `015` e `01`–`04`, bloqueio confirmado nas 6 travas e saídas `rodar_tudo` 100% idênticas (sem `provisorio_ate`) | `PROPOSTAS_BANCO.md`, `LOG_ORQUESTRADOR.md` |
 
 ## Decisões técnicas e de isolamento
 
@@ -65,7 +67,6 @@ Os valores apurados constam exclusivamente das tabelas geradas pelas rotinas em 
 - **Documentos da Rota Sul ausentes na base**: 0 NF-e de entrada de importação (apesar dos contratos de câmbio de 2025 e 2026), 0 NF-e de transferência matriz × filial (CFOP 5.152/6.152) apesar dos CT-e entre Itajaí e Joinville, ausência de NFC-e itemizadas de balcão, 168 NF-e sem `uf_destino` preenchida e diferença entre o saldo da planilha de coerência de estoques e o saldo contábil.
 - **Dados cadastrais e bancários faltantes**: 3 contas bancárias sem saldo inicial explícito no extrato; ausência de identificação do regime tributário dos clientes B2B, fornecedores nacionais, locadores e prestadores de serviços; movimentos `537` e `689` (`TED418550`) da Rota Sul gravados com `valor_centavos = 0` na base original.
 
-### Pendências de execução da Fase 2
+### Pendências pós-Fase 2 (redação final e homologação)
 
-- Concluir na Fase 2 os módulos paralelos/subsequentes previstos em `01_PLANO_D4_FASE2_DOCUMENTOS.md` e `batch_d4_f2.json` (`LEVANTAMENTO_NORMATIVO.md`, `emissor_dossie4.py`, `d4_doc.html`, ligação web D4 em `app.py`/`repo.py`, verificador/emissão de PDFs de teste e atualização final do `PROPOSTAS_BANCO.md` com a ordem para produção).
-- Preenchimento das 14 seções-vaga nos Docs 00, 01, 05, 07 e 08 e avaliação dos 10 itens abertos da régua (`R4-01`–`R4-03`, `R4-12`–`R4-14`, `R4-18`–`R4-20`), seguido da homologação pela RT antes da emissão definitiva.
+- Preenchimento das 14 seções-vaga nos Docs 00, 01, 05, 07 e 08 (`docs/planos_d4/saida/PARA_CLAUDE.md` e `LEVANTAMENTO_NORMATIVO.md`) e avaliação dos 10 itens abertos da régua (`R4-01`–`R4-03`, `R4-12`–`R4-14`, `R4-18`–`R4-20`), seguido da homologação pela RT e aplicação dos SQLs em produção antes da emissão definitiva para o Drive.
