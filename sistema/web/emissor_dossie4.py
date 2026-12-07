@@ -571,6 +571,8 @@ def carregar_dados_dossie4(usar_caixa: bool = False) -> dict[str, Any]:
                        COUNT(*) FILTER (WHERE status_validacao = 'pendente_revisao') AS pendentes
                 FROM auditoria.vw_pendencias_quarentena
                 WHERE dossie = 'D4' AND status_validacao <> 'acervo_referencia'
+                  -- o bloco genérico de seções da view repete as seções do D4 já contadas em d4_documentos
+                  AND modulo <> 'documentos_dossie1'
                 GROUP BY modulo ORDER BY modulo
                 """
             )
