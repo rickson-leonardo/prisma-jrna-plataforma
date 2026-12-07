@@ -3,17 +3,17 @@
   "runnerPid": 9268,
   "tasks": {
     "F2-01": {
-      "status": "validating",
+      "status": "done",
       "attempt": 1,
       "startedAt": "2026-12-06T23:28:55.107Z",
-      "endedAt": null,
+      "endedAt": "2026-12-06T23:38:02.276Z",
       "lastFeedback": null
     },
     "F2-02": {
-      "status": "running",
+      "status": "done",
       "attempt": 2,
       "startedAt": "2026-12-06T23:28:53.930Z",
-      "endedAt": null,
+      "endedAt": "2026-12-06T23:45:57.850Z",
       "lastFeedback": "A parallel task modified overlapping lines on the target branch, causing a merge conflict. Re-apply your changes cleanly on the updated files:\nerror: your local changes would be overwritten by cherry-pick.\nhint: commit your changes or stash them to proceed.\nfatal: cherry-pick failed\n"
     },
     "F2-03": {
@@ -24,52 +24,52 @@
       "lastFeedback": null
     },
     "F2-05": {
-      "status": "pending",
-      "attempt": 0,
-      "startedAt": null,
-      "endedAt": null,
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T23:46:07.691Z",
+      "endedAt": "2026-12-06T23:56:38.180Z",
       "lastFeedback": null
     },
     "F2-06": {
-      "status": "pending",
-      "attempt": 0,
-      "startedAt": null,
-      "endedAt": null,
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T23:46:00.973Z",
+      "endedAt": "2026-12-06T23:54:51.133Z",
       "lastFeedback": null
     },
     "F2-07": {
-      "status": "pending",
-      "attempt": 0,
-      "startedAt": null,
-      "endedAt": null,
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T23:46:04.365Z",
+      "endedAt": "2026-12-06T23:51:23.268Z",
       "lastFeedback": null
     },
     "F2-08": {
-      "status": "pending",
-      "attempt": 0,
-      "startedAt": null,
-      "endedAt": null,
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T23:51:25.994Z",
+      "endedAt": "2026-12-07T00:04:38.366Z",
       "lastFeedback": null
     },
     "F2-09": {
-      "status": "pending",
-      "attempt": 0,
-      "startedAt": null,
-      "endedAt": null,
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-07T00:04:40.520Z",
+      "endedAt": "2026-12-07T00:20:12.986Z",
       "lastFeedback": null
     },
     "F2-10": {
-      "status": "pending",
-      "attempt": 0,
-      "startedAt": null,
-      "endedAt": null,
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-06T23:56:41.231Z",
+      "endedAt": "2026-12-07T00:01:01.080Z",
       "lastFeedback": null
     },
     "F2-11": {
-      "status": "pending",
-      "attempt": 0,
-      "startedAt": null,
-      "endedAt": null,
+      "status": "done",
+      "attempt": 1,
+      "startedAt": "2026-12-07T00:04:44.486Z",
+      "endedAt": "2026-12-07T00:14:12.030Z",
       "lastFeedback": null
     }
   }
