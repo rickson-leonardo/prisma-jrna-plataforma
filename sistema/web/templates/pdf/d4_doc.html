@@ -1,0 +1,1484 @@
+{% extends "_base.html" %}
+{% import "_m.html" as m with context %}
+
+{% macro _tab_consultas_d4(lista, titulo_tabela) -%}
+  <p class="tt">{{ titulo_tabela }} ({{ lista|length }})</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Cód.</th>
+        <th>Enunciado</th>
+        <th>Resposta / Tratamento</th>
+        <th>Norma, link e acesso</th>
+        <th>Impacto se alterada</th>
+        <th>Situação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for q in lista %}
+        <tr>
+          <td class="mono">{{ ('PR-%02d'|format(q.numero_questao)) if q.numero_questao is not none else '—' }}</td>
+          <td>{{ (q.enunciado or '—')|limpo }}</td>
+          <td>{{ (q.resposta_autoral or '—')|limpo }}</td>
+          <td>{{ (q.norma_citada or '—')|limpo }}{% if q.link_oficial %}<br><span class="mono url">{{ q.link_oficial }}</span>{% endif %}{% if q.data_acesso %}<br>Acesso: <span class="mono">{{ fmt_data(q.data_acesso) }}</span>{% endif %}</td>
+          <td>{{ (q.impacto_se_alterada or '—')|limpo }}</td>
+          <td>{% if q.status_validacao %}{{ m.badge(q.status_validacao) }}{% else %}—{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{%- endmacro %}
+
+{% macro _tab_simulacao_cenario(cen, titulo_secao, titulo_tabela) -%}
+  {%- set rs = cen.get('rota_sul') or {} -%}
+  {%- set mp = cen.get('meia_ponte') or {} -%}
+  {%- set cj = cen.get('conjunto') or {} -%}
+  {%- set rs_m = rs.get('mensal') or {} -%}
+  {%- set mp_m = mp.get('mensal') or {} -%}
+  {%- set cj_m = cj.get('mensal') or {} -%}
+  {%- set rs_a = rs.get('anual') or {} -%}
+  {%- set mp_a = mp.get('anual') or {} -%}
+  {%- set cj_a = cj.get('anual') or {} -%}
+  <section class="land">
+    <h2>{{ titulo_secao }}</h2>
+    <p class="tt">{{ titulo_tabela }}</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Rubrica / Métrica</th>
+          <th class="num">Rota Sul (mensal)</th>
+          <th class="num">Meia Ponte (mensal)</th>
+          <th class="num">Conjunto (mensal)</th>
+          <th class="num">Rota Sul (anual ×12)</th>
+          <th class="num">Meia Ponte (anual ×12)</th>
+          <th class="num">Conjunto (anual ×12)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Modelo A — IBS/CBS no DAS</strong></td>
+          <td class="num">{{ brl(rs_m.get('modelo_a', {}).get('ibs_cbs_no_das')) }}</td>
+          <td class="num">{{ brl(mp_m.get('modelo_a', {}).get('ibs_cbs_no_das')) }}</td>
+          <td class="num"><strong>{{ brl(cj_m.get('modelo_a', {}).get('ibs_cbs_no_das')) }}</strong></td>
+          <td class="num">{{ brl(rs_a.get('modelo_a', {}).get('ibs_cbs_no_das')) }}</td>
+          <td class="num">{{ brl(mp_a.get('modelo_a', {}).get('ibs_cbs_no_das')) }}</td>
+          <td class="num"><strong>{{ brl(cj_a.get('modelo_a', {}).get('ibs_cbs_no_das')) }}</strong></td>
+        </tr>
+        <tr>
+          <td>Modelo A — Crédito clientes B2B</td>
+          <td class="num">{{ brl(rs_m.get('modelo_a', {}).get('credito_clientes_b2b')) }}</td>
+          <td class="num">{{ brl(mp_m.get('modelo_a', {}).get('credito_clientes_b2b')) }}</td>
+          <td class="num">{{ brl(cj_m.get('modelo_a', {}).get('credito_clientes_b2b')) }}</td>
+          <td class="num">{{ brl(rs_a.get('modelo_a', {}).get('credito_clientes_b2b')) }}</td>
+          <td class="num">{{ brl(mp_a.get('modelo_a', {}).get('credito_clientes_b2b')) }}</td>
+          <td class="num">{{ brl(cj_a.get('modelo_a', {}).get('credito_clientes_b2b')) }}</td>
+        </tr>
+        <tr>
+          <td>Modelo A — Crédito próprio</td>
+          <td class="num">{{ brl(rs_m.get('modelo_a', {}).get('credito_proprio')) }}</td>
+          <td class="num">{{ brl(mp_m.get('modelo_a', {}).get('credito_proprio')) }}</td>
+          <td class="num">{{ brl(cj_m.get('modelo_a', {}).get('credito_proprio')) }}</td>
+          <td class="num">{{ brl(rs_a.get('modelo_a', {}).get('credito_proprio')) }}</td>
+          <td class="num">{{ brl(mp_a.get('modelo_a', {}).get('credito_proprio')) }}</td>
+          <td class="num">{{ brl(cj_a.get('modelo_a', {}).get('credito_proprio')) }}</td>
+        </tr>
+        <tr>
+          <td>Modelo B — Débito sobre receita bruta</td>
+          <td class="num">{{ brl(rs_m.get('modelo_b', {}).get('debito')) }}</td>
+          <td class="num">{{ brl(mp_m.get('modelo_b', {}).get('debito')) }}</td>
+          <td class="num">{{ brl(cj_m.get('modelo_b', {}).get('debito')) }}</td>
+          <td class="num">{{ brl(rs_a.get('modelo_b', {}).get('debito')) }}</td>
+          <td class="num">{{ brl(mp_a.get('modelo_b', {}).get('debito')) }}</td>
+          <td class="num">{{ brl(cj_a.get('modelo_b', {}).get('debito')) }}</td>
+        </tr>
+        <tr>
+          <td>Modelo B — Crédito sobre aquisições e despesas</td>
+          <td class="num">{{ brl(rs_m.get('modelo_b', {}).get('credito_aquisicoes')) }}</td>
+          <td class="num">{{ brl(mp_m.get('modelo_b', {}).get('credito_aquisicoes')) }}</td>
+          <td class="num">{{ brl(cj_m.get('modelo_b', {}).get('credito_aquisicoes')) }}</td>
+          <td class="num">{{ brl(rs_a.get('modelo_b', {}).get('credito_aquisicoes')) }}</td>
+          <td class="num">{{ brl(mp_a.get('modelo_b', {}).get('credito_aquisicoes')) }}</td>
+          <td class="num">{{ brl(cj_a.get('modelo_b', {}).get('credito_aquisicoes')) }}</td>
+        </tr>
+        <tr>
+          <td><strong>Modelo B — Recolhimento líquido IBS/CBS</strong></td>
+          <td class="num">{{ brl(rs_m.get('modelo_b', {}).get('liquido')) }}</td>
+          <td class="num">{{ brl(mp_m.get('modelo_b', {}).get('liquido')) }}</td>
+          <td class="num"><strong>{{ brl(cj_m.get('modelo_b', {}).get('liquido')) }}</strong></td>
+          <td class="num">{{ brl(rs_a.get('modelo_b', {}).get('liquido')) }}</td>
+          <td class="num">{{ brl(mp_a.get('modelo_b', {}).get('liquido')) }}</td>
+          <td class="num"><strong>{{ brl(cj_a.get('modelo_b', {}).get('liquido')) }}</strong></td>
+        </tr>
+        <tr>
+          <td>Modelo B — Crédito clientes B2B</td>
+          <td class="num">{{ brl(rs_m.get('modelo_b', {}).get('credito_clientes_b2b')) }}</td>
+          <td class="num">{{ brl(mp_m.get('modelo_b', {}).get('credito_clientes_b2b')) }}</td>
+          <td class="num">{{ brl(cj_m.get('modelo_b', {}).get('credito_clientes_b2b')) }}</td>
+          <td class="num">{{ brl(rs_a.get('modelo_b', {}).get('credito_clientes_b2b')) }}</td>
+          <td class="num">{{ brl(mp_a.get('modelo_b', {}).get('credito_clientes_b2b')) }}</td>
+          <td class="num">{{ brl(cj_a.get('modelo_b', {}).get('credito_clientes_b2b')) }}</td>
+        </tr>
+        <tr class="total">
+          <td>Diferença de recolhimento (B − A)</td>
+          <td class="num">{{ brl(rs_m.get('comparacao', {}).get('diferenca_recolhimento')) }}</td>
+          <td class="num">{{ brl(mp_m.get('comparacao', {}).get('diferenca_recolhimento')) }}</td>
+          <td class="num">{{ brl(cj_m.get('comparacao', {}).get('diferenca_recolhimento')) }}</td>
+          <td class="num">{{ brl(rs_a.get('comparacao', {}).get('diferenca_recolhimento')) }}</td>
+          <td class="num">{{ brl(mp_a.get('comparacao', {}).get('diferenca_recolhimento')) }}</td>
+          <td class="num">{{ brl(cj_a.get('comparacao', {}).get('diferenca_recolhimento')) }}</td>
+        </tr>
+        <tr>
+          <td><strong>Ganho de crédito clientes B2B (B − A)</strong></td>
+          <td class="num">{{ brl(rs_m.get('comparacao', {}).get('ganho_credito_clientes')) }}</td>
+          <td class="num">{{ brl(mp_m.get('comparacao', {}).get('ganho_credito_clientes')) }}</td>
+          <td class="num"><strong>{{ brl(cj_m.get('comparacao', {}).get('ganho_credito_clientes')) }}</strong></td>
+          <td class="num">{{ brl(rs_a.get('comparacao', {}).get('ganho_credito_clientes')) }}</td>
+          <td class="num">{{ brl(mp_a.get('comparacao', {}).get('ganho_credito_clientes')) }}</td>
+          <td class="num"><strong>{{ brl(cj_a.get('comparacao', {}).get('ganho_credito_clientes')) }}</strong></td>
+        </tr>
+        <tr>
+          <td>Participação B2B sobre receita bruta</td>
+          <td class="num">{{ pct_prop(rs_m.get('comparacao', {}).get('participacao_b2b')) }}</td>
+          <td class="num">{{ pct_prop(mp_m.get('comparacao', {}).get('participacao_b2b')) }}</td>
+          <td class="num">{{ pct_prop(cj_m.get('comparacao', {}).get('participacao_b2b')) }}</td>
+          <td class="num">{{ pct_prop(rs_a.get('comparacao', {}).get('participacao_b2b')) }}</td>
+          <td class="num">{{ pct_prop(mp_a.get('comparacao', {}).get('participacao_b2b')) }}</td>
+          <td class="num">{{ pct_prop(cj_a.get('comparacao', {}).get('participacao_b2b')) }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fonte">Parâmetros didáticos: {{ nota_premissa_didatica }}; {{ observacao_modelo_a }}; {{ rotulo_projecao_anual }}. Valor negativo na diferença (B − A) indica menor desembolso líquido no Modelo B.</p>
+  </section>
+{%- endmacro %}
+
+{% block capa %}
+<table class="ficha keep">
+  <tbody>
+    <tr><td>Documento</td><td>Doc. <span class="mono">{{ info.nn }}</span> — {{ info.curto }} ({{ info.get('dossie_label', 'Dossiê 4') }})</td></tr>
+    <tr><td>Sociedade</td><td>{{ empresa.razao_social }} {{ m.marca(empresa.status_validacao) }}</td></tr>
+    <tr><td>CNPJ</td><td>{% if cnpj %}<span class="mono">{{ cnpj.valor }}</span>{% if cnpj.eh_ficticio %} — dado didático fictício{% endif %}{% else %}Não cadastrado{% endif %}</td></tr>
+    <tr><td>Sede</td><td>{{ sede_txt }}</td></tr>
+    <tr><td>Responsável técnica</td><td>{{ rt.nome or 'Não definida' }}{% if rt.crc %} — <span class="mono">{{ rt.crc }}</span>{% endif %}</td></tr>
+    <tr><td>Emissão</td><td><span class="mono">{{ emitido_em.strftime('%d/%m/%Y %H:%M') }}</span> — gerado a partir da base contábil oficial</td></tr>
+  </tbody>
+</table>
+{% endblock %}
+
+{% block corpo %}
+{% for s in secoes_abertura %}
+<div class="texto-d4">
+  <h2>{{ s.titulo|md_inline }}</h2>
+  {{ md(s.conteudo_md) }}
+</div>
+{% endfor %}
+
+{% if doc == 'd4_00_indice' %}
+  <h2>1. Documentos do Dossiê 4</h2>
+  <p class="tt">Tabela 1 — Relação de documentos da Nota Técnica (Dossiê 4)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Doc.</th>
+        <th>Título</th>
+        <th>Itens / Escopo</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in documentos_d4 %}
+        <tr>
+          <td class="mono">{{ item.nn }}</td>
+          <td>{{ item.titulo }}</td>
+          <td>{{ item.itens or '—' }}</td>
+        </tr>
+      {% endfor %}
+      <tr>
+        <td class="mono">12</td>
+        <td>Planilha de Memória de Cálculo (arquivo XLSX)</td>
+        <td>Itens 8 e 9 · Simulação e Quadro Comparativo</td>
+      </tr>
+      <tr>
+        <td class="mono">13</td>
+        <td>Registro de Revisão do Dossiê 4</td>
+        <td>Governança e trilha de auditoria</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: catálogo oficial de entregas do Dossiê 4 (PRISMA JRNA).</p>
+
+  {% if estabelecimentos %}
+    <h2>2. Empresas e Estabelecimentos Analisados</h2>
+    <p class="tt">Tabela 2 — Cadastro resumido dos estabelecimentos do caso (Rota Sul e Meia Ponte)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th>Tipo</th>
+          <th>CNPJ</th>
+          <th>Município / UF</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for est in estabelecimentos %}
+          <tr>
+            <td><strong>{{ est.empresa_nome or rot(est.empresa_id, 'empresa') }}</strong></td>
+            <td>{{ rot(est.tipo, 'tipo_estab') if est.tipo else '—' }}</td>
+            <td class="mono">{{ est.cnpj or '—' }}</td>
+            <td>{{ est.municipio or '—' }}/{{ est.uf or '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: cadastro documental do acervo do Dossiê 4 (Rota Sul em SC e Meia Ponte em GO).</p>
+  {% endif %}
+
+  {% if quarentena %}
+    <h2>3. Situação da Quarentena por Módulo</h2>
+    <p class="tt">Tabela 3 — Quarentena de revisão e homologação (Dossiê 4)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Módulo</th>
+          <th class="num">Total</th>
+          <th class="num">Homologados</th>
+          <th class="num">Inconsistências</th>
+          <th class="num">Pendentes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for q in quarentena %}
+          <tr>
+            <td>{{ rot(q.modulo, 'modulo') }}</td>
+            <td class="num">{{ q.total }}</td>
+            <td class="num">{{ q.homologados }}</td>
+            <td class="num">{{ q.inconsistencias }}</td>
+            <td class="num">{{ q.pendentes }}</td>
+          </tr>
+        {% endfor %}
+        <tr class="total">
+          <td>Total</td>
+          <td class="num">{{ quarentena|sum(attribute='total') }}</td>
+          <td class="num">{{ quarentena|sum(attribute='homologados') }}</td>
+          <td class="num">{{ quarentena|sum(attribute='inconsistencias') }}</td>
+          <td class="num">{{ quarentena|sum(attribute='pendentes') }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: painel de governança e homologação da responsável técnica (Dossiê 4).</p>
+  {% endif %}
+
+  <h2>{{ 4 if quarentena else (3 if estabelecimentos else 2) }}. Matriz de Conformidade (P1–P10)</h2>
+  <p class="tt">Tabela {{ 4 if quarentena else (3 if estabelecimentos else 2) }} — Régua de conformidade do Dossiê 4</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Bloco</th>
+        <th>Produto / Título</th>
+        <th class="num">Critérios</th>
+        <th class="num">Com nota</th>
+        <th class="num">Média</th>
+        <th class="num">Pendentes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in matriz_produtos_d4 %}
+        <tr>
+          <td class="mono"><strong>{{ p.bloco or '—' }}</strong></td>
+          <td>{{ p.bloco_titulo or '—' }}</td>
+          <td class="num">{{ p.total }}</td>
+          <td class="num">{{ p.com_nota }}</td>
+          <td class="num">{{ num(p.media_nota, 1) if p.media_nota is not none else '—' }}</td>
+          <td class="num">{{ p.pendentes }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: régua de conformidade P1–P10 do Dossiê 4 (autoavaliação do Grupo G07).</p>
+
+{% elif doc == 'd4_01_normas' %}
+  {%- set teto = indicadores.get('teto_simples') or {} -%}
+  {%- set pars = (simulacao.get('enunciado') or {}).get('parametros') or {} -%}
+  <h2>1. Parâmetros Normativos e Didáticos de Referência</h2>
+  <table class="ficha keep">
+    <tbody>
+      <tr><td>Teto anual do Simples Nacional</td><td class="mono">{{ brl(teto.get('teto_centavos')) if teto.get('teto_centavos') is not none else 'R$ 4.800.000,00' }} — {{ teto.get('fonte') or 'LC 123/2006, art. 3º, II' }}</td></tr>
+      <tr><td>Alíquota regular didática IBS/CBS (Modelo B)</td><td class="mono">{{ pct_prop(pars.get('aliquota_regular')) if pars.get('aliquota_regular') is not none else '10,00%' }}</td></tr>
+      <tr><td>Percentual didático IBS/CBS no DAS (Modelo A)</td><td class="mono">{{ pct_prop(pars.get('percentual_das')) if pars.get('percentual_das') is not none else '3,50%' }}</td></tr>
+      <tr><td>Ressalva metodológica</td><td>{{ pars.get('nota') or nota_premissa_didatica }}</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: LC 123/2006, LC 214/2025 e premissas didáticas do enunciado do Dossiê 4.</p>
+
+  {% if consultas_d4 %}
+    <h2>2. Consultas Normativas e Dispositivos Registrados</h2>
+    {{ _tab_consultas_d4(consultas_d4, 'Tabela 1 — Dispositivos oficiais e consultas normativas do Dossiê 4') }}
+    <p class="fonte">Fonte: pesquisa normativa consolidada em fontes oficiais (Planalto, RFB, CGSN e CGIBS).</p>
+  {% endif %}
+
+{% elif doc == 'd4_02_enquadramento' %}
+  {%- set tot_cob = diagnostico.get('totais_cobertura') or {} -%}
+  {%- set emps_diag = diagnostico.get('empresas') or {} -%}
+  {%- set fontes_diag = diagnostico.get('fontes') or [] -%}
+  {%- set fat = indicadores.get('faturamento') or {} -%}
+  {%- set per = indicadores.get('periodo') or {} -%}
+  {%- set teto = indicadores.get('teto_simples') or {} -%}
+  {%- set carta = teto.get('comparacao_carta') or {} -%}
+  {%- set mf = indicadores.get('matriz_filial_rota_sul') or {} -%}
+
+  <section class="land">
+    <h2>1. Levantamento Documental — Cobertura Consolidada por Empresa</h2>
+    <p class="tt">Tabela 1 — Contagem de documentos e registros por empresa e fonte (jan/2025 a ago/2026)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          {% for f in fontes_diag %}
+            <th class="num">{{ rotulos_fontes.get(f, f) }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp_id, mapa_f in tot_cob.items() %}
+          <tr>
+            <td><strong>{{ emps_diag.get(emp_id) or rot(emp_id, 'empresa') }}</strong></td>
+            {% for f in fontes_diag %}
+              <td class="num">{{ mapa_f.get(f, 0) }}</td>
+            {% endfor %}
+          </tr>
+        {% else %}
+          <tr><td colspan="{{ (fontes_diag|length) + 1 }}">—</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: diagnóstico de cobertura documental do acervo oficial do Dossiê 4.</p>
+  </section>
+
+  {%- set rs_m = (fat.get('rota_sul') or {}).get('mensal') or {} -%}
+  {%- set mp_m = (fat.get('meia_ponte') or {}).get('mensal') or {} -%}
+  {%- set rs_ac = (fat.get('rota_sul') or {}).get('acumulados') or {} -%}
+  {%- set mp_ac = (fat.get('meia_ponte') or {}).get('acumulados') or {} -%}
+  {%- set cj_ac = (fat.get('conjunto') or {}).get('acumulados') or {} -%}
+  <section class="land">
+    <h2>2. Série Mensal de Faturamento e Acumulados</h2>
+    <p class="tt">Tabela 2 — Faturamento mensal por empresa e no conjunto (2025-01 a 2026-08)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Competência</th>
+          <th class="num">Rota Sul (Contab.)</th>
+          <th class="num">Rota Sul (Extrato)</th>
+          <th class="num">Rota Sul (Base Enunc.)</th>
+          <th class="num">Meia Ponte (NF-e)</th>
+          <th class="num">Meia Ponte (PGDAS-D)</th>
+          <th class="num">Meia Ponte (Extrato)</th>
+          <th class="num">Conjunto (Principal)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for mes in per.get('meses') or [] %}
+          {%- set rm = rs_m.get(mes) or {} -%}
+          {%- set mm = mp_m.get(mes) or {} -%}
+          {%- set rs_c = rm.get('contabilidade_total_centavos') or 0 -%}
+          {%- set mp_n = mm.get('nfe_saida_centavos') or 0 -%}
+          <tr>
+            <td class="mono"><strong>{{ mes }}</strong></td>
+            <td class="num">{{ brl(rm.get('contabilidade_total_centavos')) }}</td>
+            <td class="num">{{ brl(rm.get('extrato_total_centavos')) }}</td>
+            <td class="num">{{ brl(rm.get('enunciado_base_centavos')) }}</td>
+            <td class="num">{{ brl(mm.get('nfe_saida_centavos')) }}</td>
+            <td class="num">{{ brl(mm.get('apuracao_pgdas_centavos')) if mm.get('apuracao_pgdas_centavos') is not none else '—' }}</td>
+            <td class="num">{{ brl(mm.get('extrato_recebimento_cliente_centavos')) }}</td>
+            <td class="num"><strong>{{ brl(rs_c + mp_n) }}</strong></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">—</td></tr>
+        {% endfor %}
+        {% if rs_ac.get('12m_ate_2026_08') %}
+          <tr class="total">
+            <td>Acumulado 12 meses (set/2025–ago/2026)</td>
+            <td class="num">{{ brl(rs_ac.get('12m_ate_2026_08', {}).get('contabilidade_centavos')) }}</td>
+            <td class="num">{{ brl(rs_ac.get('12m_ate_2026_08', {}).get('extrato_total_centavos')) }}</td>
+            <td class="num">{{ brl(rs_ac.get('12m_ate_2026_08', {}).get('enunciado_base_centavos')) }}</td>
+            <td class="num">{{ brl(mp_ac.get('12m_ate_2026_08', {}).get('nfe_saida_centavos')) }}</td>
+            <td class="num">{{ brl(mp_ac.get('12m_ate_2026_08', {}).get('apuracao_pgdas_centavos')) }}</td>
+            <td class="num">{{ brl(mp_ac.get('12m_ate_2026_08', {}).get('extrato_recebimento_cliente_centavos')) }}</td>
+            <td class="num">{{ brl(cj_ac.get('12m_ate_2026_08', {}).get('contabil_e_nfe_centavos')) }}</td>
+          </tr>
+        {% endif %}
+        {% if rs_ac.get('ano_2026_jan_ago') %}
+          <tr class="total">
+            <td>Acumulado 2026 (jan–ago/2026)</td>
+            <td class="num">{{ brl(rs_ac.get('ano_2026_jan_ago', {}).get('contabilidade_centavos')) }}</td>
+            <td class="num">{{ brl(rs_ac.get('ano_2026_jan_ago', {}).get('extrato_total_centavos')) }}</td>
+            <td class="num">{{ brl(rs_ac.get('ano_2026_jan_ago', {}).get('enunciado_base_centavos')) }}</td>
+            <td class="num">{{ brl(mp_ac.get('ano_2026_jan_ago', {}).get('nfe_saida_centavos')) }}</td>
+            <td class="num">{{ brl(mp_ac.get('ano_2026_jan_ago', {}).get('apuracao_pgdas_centavos')) }}</td>
+            <td class="num">{{ brl(mp_ac.get('ano_2026_jan_ago', {}).get('extrato_recebimento_cliente_centavos')) }}</td>
+            <td class="num">{{ brl(cj_ac.get('ano_2026_jan_ago', {}).get('contabil_e_nfe_centavos')) }}</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: escrituração contábil e extratos da Rota Sul; NF-e de saída, PGDAS-D e extratos da Meia Ponte.</p>
+  </section>
+
+  {%- set t_iso = teto.get('isolado') or {} -%}
+  {%- set t_conj = teto.get('conjunto') or {} -%}
+  <section class="land">
+    <h2>3. Enquadramento frente ao Teto do Simples Nacional</h2>
+    <p class="tt">Tabela 3 — Comparação com o teto legal ({{ brl(teto.get('teto_centavos')) if teto.get('teto_centavos') is not none else 'R$ 4.800.000,00' }} — {{ teto.get('fonte') or 'LC 123/2006, art. 3º, II' }})</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Escopo</th>
+          <th class="num">Acumulado 12m</th>
+          <th class="num">% do teto (12m)</th>
+          <th>Situação 12m</th>
+          <th class="num">Projeção anual 2026</th>
+          <th class="num">% do teto (proj.)</th>
+          <th>Situação projeção 2026</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rot_e, bl in (('Rota Sul (isolado)', t_iso.get('rota_sul')), ('Meia Ponte (isolado)', t_iso.get('meia_ponte')), ('Conjunto (soma das empresas)', t_conj)) %}
+          {% if bl %}
+            <tr{% if 'Conjunto' in rot_e %} class="total"{% endif %}>
+              <td><strong>{{ rot_e }}</strong></td>
+              <td class="num">{{ brl(bl.get('acumulado_12m_centavos')) }}</td>
+              <td class="num">{{ pct_dec(bl.get('pct_teto_12m')) }}</td>
+              <td>{{ 'Ultrapassa o teto' if bl.get('ultrapassa_12m') else 'Dentro do teto' }}</td>
+              <td class="num">{{ brl(bl.get('projecao_anual_2026_centavos')) }}</td>
+              <td class="num">{{ pct_dec(bl.get('pct_teto_projecao_2026')) }}</td>
+              <td>{{ 'Ultrapassa o teto' if bl.get('ultrapassa_projecao_2026') else 'Dentro do teto' }}</td>
+            </tr>
+          {% endif %}
+        {% else %}
+          <tr><td colspan="7">—</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="fonte">Critério de projeção: {{ teto.get('rotulo_projecao_anual') or rotulo_projecao_anual }}. Fonte: apuração documental confrontada com a LC 123/2006, art. 3º, II.</p>
+  </section>
+
+  {%- set c_rs = carta.get('rota_sul_12m') or {} -%}
+  {%- set c_mp = carta.get('meia_ponte_mensal') or {} -%}
+  <h2>4. Confronto com os Valores Declarados na Carta dos Sócios</h2>
+  <p class="tt">Tabela 4 — Carta dos sócios × valores apurados na documentação</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Empresa / Referência</th>
+        <th class="num">Valor citado na carta</th>
+        <th class="num">Valor apurado</th>
+        <th class="num">Diferença</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Rota Sul — Faturamento 12 meses</strong></td>
+        <td class="num">{{ brl(c_rs.get('citado_centavos')) if c_rs.get('citado_centavos') is not none else '—' }}</td>
+        <td class="num">{{ brl(c_rs.get('apurado_contabilidade_centavos')) if c_rs.get('apurado_contabilidade_centavos') is not none else '—' }}</td>
+        <td class="num">{{ brl(c_rs.get('diferenca_contabilidade_centavos')) if c_rs.get('diferenca_contabilidade_centavos') is not none else '—' }}</td>
+      </tr>
+      <tr>
+        <td><strong>Meia Ponte — Média mensal 2026 (NF-e saída)</strong></td>
+        <td class="num">{{ brl(c_mp.get('faixa_min_centavos')) }} a {{ brl(c_mp.get('faixa_max_centavos')) }}</td>
+        <td class="num">{{ brl(c_mp.get('nfe_2026_media_centavos')) if c_mp.get('nfe_2026_media_centavos') is not none else '—' }}</td>
+        <td class="num">{{ (c_mp.get('meses_nfe_acima_faixa') or [])|length }} mês(es) acima da faixa</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: Carta dos sócios ao contador (14/09/2026) confrontada com contabilidade da Rota Sul e NF-e de saída da Meia Ponte.</p>
+
+  {%- set mf_rec = mf.get('receita_extrato') or {} -%}
+  {%- set mf_sai = mf.get('saidas_extrato_operacionais') or {} -%}
+  <h2>5. Participação Matriz (Joinville) × Filial (Itajaí) — Rota Sul</h2>
+  <p class="tt">Tabela 5 — Movimentação financeira por estabelecimento da Rota Sul</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Indicador</th>
+        <th class="num">Matriz (Joinville)</th>
+        <th class="num">Filial (Itajaí)</th>
+        <th class="num">Participação Matriz</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Receitas identificadas no extrato</td>
+        <td class="num">{{ brl(mf_rec.get('matriz_centavos')) }}</td>
+        <td class="num">{{ brl(mf_rec.get('filial_centavos')) }}</td>
+        <td class="num">{{ pct_dec(mf_rec.get('matriz_pct')) }}</td>
+      </tr>
+      <tr>
+        <td>Saídas operacionais no extrato (sem transferências)</td>
+        <td class="num">{{ brl(mf_sai.get('matriz_centavos')) }}</td>
+        <td class="num">{{ brl(mf_sai.get('filial_centavos')) }}</td>
+        <td class="num">{{ pct_dec(mf_sai.get('matriz_pct')) if mf_sai.get('matriz_pct') is not none else '—' }}</td>
+      </tr>
+    </tbody>
+  </table>
+  {% if mf.get('observacao') %}<p class="fonte">{{ mf.get('observacao')|limpo }}</p>{% endif %}
+
+{% elif doc == 'd4_03_clientes' %}
+  {%- set b2b = indicadores.get('b2b_b2c') or {} -%}
+  {%- set ii = indicadores.get('interna_interestadual') or {} -%}
+  {%- set cli = indicadores.get('clientes') or {} -%}
+
+  <h2>1. Perfil de Vendas — B2B × B2C (jan–ago/2026)</h2>
+  <p class="tt">Tabela 1 — Composição das vendas por tipo de cliente (2026)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Empresa / Escopo</th>
+        <th class="num">Vendas B2B</th>
+        <th class="num">% B2B</th>
+        <th class="num">Vendas B2C</th>
+        <th class="num">% B2C</th>
+        <th class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for slug in ('rota_sul', 'meia_ponte') %}
+        {%- set bl = (b2b.get(slug) or {}).get('ano_2026') or {} -%}
+        <tr>
+          <td><strong>{{ rot(slug, 'empresa') }}</strong></td>
+          <td class="num">{{ brl(bl.get('b2b_centavos')) }}</td>
+          <td class="num">{{ pct_dec(bl.get('b2b_pct')) }}</td>
+          <td class="num">{{ brl(bl.get('b2c_centavos')) }}</td>
+          <td class="num">{{ pct_dec(bl.get('b2c_pct')) }}</td>
+          <td class="num"><strong>{{ brl(bl.get('total_centavos')) }}</strong></td>
+        </tr>
+      {% endfor %}
+      {%- set cj_b2b = b2b.get('conjunto_2026') or {} -%}
+      {% if cj_b2b %}
+        <tr class="total">
+          <td>Conjunto (Rota Sul + Meia Ponte)</td>
+          <td class="num">{{ brl(cj_b2b.get('b2b_centavos')) }}</td>
+          <td class="num">{{ pct_dec(cj_b2b.get('b2b_pct')) }}</td>
+          <td class="num">{{ brl(cj_b2b.get('b2c_centavos')) }}</td>
+          <td class="num">{{ pct_dec(cj_b2b.get('b2c_pct')) }}</td>
+          <td class="num">{{ brl(cj_b2b.get('total_centavos')) }}</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: NF-e de saída classificadas por tipo de destinatário (PJ/PF) e vendas de balcão/varejo da Rota Sul (jan–ago/2026).</p>
+
+  <h2>2. Distribuição Geográfica — Vendas Internas × Interestaduais (2026)</h2>
+  <p class="tt">Tabela 2 — Operações internas e interestaduais por empresa (jan–ago/2026)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Empresa</th>
+        <th>UF emitente</th>
+        <th class="num">Internas</th>
+        <th class="num">Interestaduais</th>
+        <th class="num">% Interestadual</th>
+        <th class="num">NF-e sem UF destino</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for slug in ('rota_sul', 'meia_ponte') %}
+        {%- set emp_ii = ii.get(slug) or {} -%}
+        {%- set bl = emp_ii.get('ano_2026') or {} -%}
+        <tr>
+          <td><strong>{{ rot(slug, 'empresa') }}</strong></td>
+          <td class="mono">{{ emp_ii.get('uf_emitente') or '—' }}</td>
+          <td class="num">{{ brl(bl.get('interna_centavos')) }}</td>
+          <td class="num">{{ brl(bl.get('interestadual_centavos')) }}</td>
+          <td class="num">{{ pct_dec(bl.get('interestadual_pct')) }}</td>
+          <td class="num">{{ bl.get('sem_uf_destino_qtd', 0) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: UF de destino e CFOP das NF-e de saída de jan–ago/2026.</p>
+
+  <h2>3. Concentração da Carteira de Clientes (2026)</h2>
+  <p class="tt">Tabela 3 — Indicadores de concentração (Top 1, Top 5 e índice HHI)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Empresa</th>
+        <th class="num">Clientes com NF-e</th>
+        <th class="num">Top 1 (%)</th>
+        <th class="num">Top 5 (%)</th>
+        <th class="num">Índice HHI (0–10.000)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for slug in ('rota_sul', 'meia_ponte') %}
+        {%- set bl = (cli.get(slug) or {}).get('ano_2026') or {} -%}
+        <tr>
+          <td><strong>{{ rot(slug, 'empresa') }}</strong></td>
+          <td class="num">{{ bl.get('total_clientes', 0) }}</td>
+          <td class="num">{{ pct_dec(bl.get('top_1_pct')) }}</td>
+          <td class="num">{{ pct_dec(bl.get('top_5_pct')) }}</td>
+          <td class="num">{{ num(bl.get('hhi'), 1) if bl.get('hhi') is not none else '—' }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: agregação por destinatário das NF-e de saída (jan–ago/2026).</p>
+
+  {% for slug in ('rota_sul', 'meia_ponte') %}
+    {%- set top10 = ((cli.get(slug) or {}).get('ano_2026') or {}).get('top_10') or [] -%}
+    {% if top10 %}
+      <p class="tt">Tabela {{ 3 + loop.index }} — Principais clientes de {{ rot(slug, 'empresa') }} (Top 10 — 2026)</p>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Tipo</th>
+            <th class="num">NF-e</th>
+            <th class="num">Valor total</th>
+            <th class="num">Participação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in top10 %}
+            <tr>
+              <td class="mono">{{ loop.index }}</td>
+              <td>{{ c.nome or '—' }}</td>
+              <td class="mono">{{ c.tipo_pessoa or '—' }}</td>
+              <td class="num">{{ c.qtd_nfes or 0 }}</td>
+              <td class="num">{{ brl(c.valor_centavos) }}</td>
+              <td class="num">{{ pct_dec(c.participacao_pct) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="fonte">Fonte: NF-e de saída emitidas por {{ rot(slug, 'empresa') }} em jan–ago/2026.</p>
+    {% endif %}
+  {% endfor %}
+
+{% elif doc == 'd4_04_aquisicoes' %}
+  {%- set aq = indicadores.get('aquisicoes') or {} -%}
+  {%- set desp = indicadores.get('despesas_creditaveis') or {} -%}
+  {%- set tr = indicadores.get('transferencias_matriz_filial') or {} -%}
+  {%- set est = indicadores.get('estoque') or {} -%}
+
+  <section class="land">
+    <h2>1. Aquisições por Origem — Importações e Compras Nacionais (2026)</h2>
+    <p class="tt">Tabela 1 — Compras de mercadorias e operações de importação (jan–ago/2026)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th class="num">NF-e importação</th>
+          <th class="num">Contratos câmbio 2026</th>
+          <th class="num">Extrato câmbio 2026</th>
+          <th class="num">Tributos aduaneiros / AFRMM</th>
+          <th class="num">Compras nac. (NF-e)</th>
+          <th class="num">Compras nac. (Extrato)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for slug in ('rota_sul', 'meia_ponte') %}
+          {%- set imp = (aq.get(slug) or {}).get('importacao') or {} -%}
+          {%- set nac = (aq.get(slug) or {}).get('compras_nacionais') or {} -%}
+          <tr>
+            <td><strong>{{ rot(slug, 'empresa') }}</strong></td>
+            <td class="num">{{ brl(imp.get('nfe_importacao_centavos')) }}<br><small>{{ imp.get('nfe_importacao_qtd', 0) }} NF-e</small></td>
+            <td class="num">{{ brl(imp.get('cambio_2026_total_centavos')) }}<br><small>{{ imp.get('cambio_2026_qtd', 0) }} contrato(s)</small></td>
+            <td class="num">{{ brl(imp.get('extrato_cambio_2026_centavos')) }}</td>
+            <td class="num">{{ brl(imp.get('extrato_tributos_aduaneiros_afrmm_2026_centavos')) }}</td>
+            <td class="num">{{ brl(nac.get('nfe_compra_revenda_2026_centavos')) }}<br><small>{{ nac.get('nfe_compra_revenda_2026_qtd', 0) }} NF-e</small></td>
+            <td class="num">{{ brl(nac.get('extrato_compra_mercadoria_2026_centavos')) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: documentos fiscais de entrada, contratos de câmbio e extratos bancários classificados (jan–ago/2026).</p>
+  </section>
+
+  <section class="land">
+    <h2>2. Fretes, Armazenagem, Despacho e Despesas Creditáveis (2026)</h2>
+    <p class="tt">Tabela 2 — Serviços logísticos, fretes e outras despesas operacionais (jan–ago/2026)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th class="num">CT-e total</th>
+          <th class="num">Frete imp./transf. (ext.)</th>
+          <th class="num">Frete s/ vendas (ext.)</th>
+          <th class="num">Armaz./desp. (NFS-e)</th>
+          <th class="num">Armaz./desp. (ext.)</th>
+          <th class="num">Outras creditáveis (ext.)</th>
+          <th class="num">A verificar (hon./aut.)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for slug in ('rota_sul', 'meia_ponte') %}
+          {%- set d26 = (desp.get(slug) or {}).get('ano_2026') or {} -%}
+          {%- set frt = d26.get('fretes') or {} -%}
+          {%- set arm = d26.get('armazenagem_despacho') or {} -%}
+          {%- set out = d26.get('outras_creditaveis') or {} -%}
+          <tr>
+            <td><strong>{{ rot(slug, 'empresa') }}</strong></td>
+            <td class="num">{{ brl(frt.get('cte_total_centavos')) }}<br><small>{{ frt.get('cte_qtd', 0) }} CT-e</small></td>
+            <td class="num">{{ brl(frt.get('extrato_importacao_transferencia_centavos')) }}</td>
+            <td class="num">{{ brl(frt.get('extrato_vendas_centavos')) }}</td>
+            <td class="num">{{ brl(arm.get('nfse_total_centavos')) }}<br><small>{{ arm.get('nfse_qtd', 0) }} NFS-e</small></td>
+            <td class="num">{{ brl(arm.get('extrato_total_centavos')) }}</td>
+            <td class="num">{{ brl(out.get('extrato_enunciado_total_centavos')) }}</td>
+            <td class="num">{{ brl(out.get('outras_a_verificar_total_centavos')) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="fonte">Outras creditáveis: aluguel, energia elétrica, telecomunicações, água e manutenção (critério do enunciado). A verificar: honorários contábeis e serviços autônomos.</p>
+  </section>
+
+  {%- set tr_nf = tr.get('nfe_transferencia_cfop_5152_6152') or {} -%}
+  {%- set tr_fr = tr.get('fretes_filial_matriz_cte') or {} -%}
+  {%- set tr_fn = tr.get('transferencias_financeiras_entre_contas') or {} -%}
+  <h2>3. Transferências Matriz ↔ Filial (Rota Sul)</h2>
+  <table class="ficha keep">
+    <tbody>
+      <tr><td>NF-e de transferência (CFOP 5.152 / 6.152)</td><td>{{ tr_nf.get('status') or 'não localizado' }} ({{ tr_nf.get('qtd', 0) }} documento(s))</td></tr>
+      <tr><td>Fretes filial–matriz (CT-e em 2026)</td><td class="mono">{{ brl(tr_fr.get('valor_2026_centavos')) }} ({{ tr_fr.get('qtd_2026', 0) }} CT-e)</td></tr>
+      <tr><td>Transferências financeiras matriz → filial (2026)</td><td class="mono">{{ brl(tr_fn.get('valor_enviado_matriz_2026_centavos')) }}</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: documentos fiscais, CT-e e extratos bancários da Rota Sul.</p>
+
+  {%- set est_rs = est.get('rota_sul') or {} -%}
+  {%- set est_mp = est.get('meia_ponte') or {} -%}
+  <h2>4. Posição dos Estoques na Base Documental</h2>
+  <p class="tt">Tabela 3 — Disponibilidade e saldos de estoque por empresa</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Empresa</th>
+        <th>Situação na base</th>
+        <th class="num">Abertura (movimentação)</th>
+        <th class="num">Ficha de abertura</th>
+        <th class="num">Saldo contábil (2026-08)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Rota Sul</strong></td>
+        <td>{{ est_rs.get('status') or '—' }}</td>
+        <td class="num">{{ brl((est_rs.get('estoque_movimento') or {}).get('abertura_valor_centavos')) }}</td>
+        <td class="num">{{ brl((est_rs.get('ficha_abertura_acervo') or {}).get('valor_total_centavos')) }}</td>
+        <td class="num">{{ brl((est_rs.get('saldo_contabil_estoques') or {}).get('ultimo_2026_08_centavos')) if (est_rs.get('saldo_contabil_estoques') or {}).get('ultimo_2026_08_centavos') is not none else '—' }}</td>
+      </tr>
+      <tr>
+        <td><strong>Meia Ponte</strong></td>
+        <td>{{ est_mp.get('status') or 'não localizado' }}</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: movimentação de estoques, ficha de abertura e balancetes contábeis do acervo.</p>
+
+{% elif doc == 'd4_05_simulacao' %}
+  {%- set sim_en = simulacao.get('enunciado') or {} -%}
+  {%- set sim_ap = simulacao.get('apurado') or {} -%}
+  {%- set sim_dif = simulacao.get('diferencas') or {} -%}
+  {%- set prem_ap = indicadores.get('premissas_apuradas') or {} -%}
+
+  <section class="land">
+    <h2>1. Premissas Mensais — Enunciado × Apurado (jan–ago/2026)</h2>
+    <p class="tt">Tabela 1 — Confronto das premissas médias mensais por empresa</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Premissa / Rubrica</th>
+          <th class="num">Rota Sul (Enunc.)</th>
+          <th class="num">Rota Sul (Apur.)</th>
+          <th class="num">Rota Sul (Dif.)</th>
+          <th class="num">Meia Ponte (Enunc.)</th>
+          <th class="num">Meia Ponte (Apur.)</th>
+          <th class="num">Meia Ponte (Dif.)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for chave, rotulo, fmt in rotulos_premissas %}
+          {%- set rs_e = (premissas_enunciado.get('rota_sul') or {}).get(chave) -%}
+          {%- set rs_a = (prem_ap.get('rota_sul') or {}).get(chave) -%}
+          {%- set mp_e = (premissas_enunciado.get('meia_ponte') or {}).get(chave) -%}
+          {%- set mp_a = (prem_ap.get('meia_ponte') or {}).get(chave) -%}
+          <tr{% if chave == 'total_creditaveis' %} class="total"{% endif %}>
+            <td>{{ rotulo }}</td>
+            {% if fmt == 'pct' %}
+              <td class="num">{{ pct_dec(rs_e) }}</td>
+              <td class="num">{{ pct_dec(rs_a) }}</td>
+              <td class="num">{{ pct_dec(rs_a - rs_e) if (rs_a is not none and rs_e is not none) else '—' }}</td>
+              <td class="num">{{ pct_dec(mp_e) }}</td>
+              <td class="num">{{ pct_dec(mp_a) }}</td>
+              <td class="num">{{ pct_dec(mp_a - mp_e) if (mp_a is not none and mp_e is not none) else '—' }}</td>
+            {% else %}
+              <td class="num">{{ brl(rs_e) if rs_e is not none else '—' }}</td>
+              <td class="num">{{ brl(rs_a) if rs_a is not none else '—' }}</td>
+              <td class="num">{{ brl(rs_a - rs_e) if (rs_a is not none and rs_e is not none) else '—' }}</td>
+              <td class="num">{{ brl(mp_e) if mp_e is not none else '—' }}</td>
+              <td class="num">{{ brl(mp_a) if mp_a is not none else '—' }}</td>
+              <td class="num">{{ brl(mp_a - mp_e) if (mp_a is not none and mp_e is not none) else '—' }}</td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: seção 4 do enunciado (Doc 1) confrontada com a média mensal apurada em jan–ago/2026.</p>
+  </section>
+
+  {% if sim_en %}
+    {{ _tab_simulacao_cenario(sim_en, '2. Simulação — Cenário (A): Premissas do Enunciado', 'Tabela 2 — Simples Integral (Modelo A) × Simples Híbrido (Modelo B) — Premissas do Enunciado') }}
+  {% endif %}
+
+  {% if sim_ap %}
+    {{ _tab_simulacao_cenario(sim_ap, '3. Simulação — Cenário (B): Premissas Apuradas na Base', 'Tabela 3 — Simples Integral (Modelo A) × Simples Híbrido (Modelo B) — Premissas Apuradas (jan–ago/2026)') }}
+  {% endif %}
+
+  {% if sim_dif %}
+    <section class="land">
+      <h2>4. Sensibilidade — Diferença entre Cenários (Apurado − Enunciado)</h2>
+      <p class="tt">Tabela 4 — Variação mensal e anual por entidade (Apurado − Enunciado)</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Métrica</th>
+            <th class="num">Rota Sul (mensal)</th>
+            <th class="num">Meia Ponte (mensal)</th>
+            <th class="num">Conjunto (mensal)</th>
+            <th class="num">Rota Sul (anual)</th>
+            <th class="num">Meia Ponte (anual)</th>
+            <th class="num">Conjunto (anual)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rot_m, sec, campo in (
+            ('Modelo A — IBS/CBS no DAS', 'modelo_a', 'ibs_cbs_no_das'),
+            ('Modelo B — Recolhimento líquido', 'modelo_b', 'liquido'),
+            ('Diferença de recolhimento (B − A)', 'comparacao', 'diferenca_recolhimento'),
+            ('Ganho de crédito clientes B2B (B − A)', 'comparacao', 'ganho_credito_clientes'),
+          ) %}
+            <tr{% if 'Diferença' in rot_m %} class="total"{% endif %}>
+              <td>{{ rot_m }}</td>
+              <td class="num">{{ brl(sim_dif.get('rota_sul', {}).get('mensal', {}).get(sec, {}).get(campo)) }}</td>
+              <td class="num">{{ brl(sim_dif.get('meia_ponte', {}).get('mensal', {}).get(sec, {}).get(campo)) }}</td>
+              <td class="num">{{ brl(sim_dif.get('conjunto', {}).get('mensal', {}).get(sec, {}).get(campo)) }}</td>
+              <td class="num">{{ brl(sim_dif.get('rota_sul', {}).get('anual', {}).get(sec, {}).get(campo)) }}</td>
+              <td class="num">{{ brl(sim_dif.get('meia_ponte', {}).get('anual', {}).get(sec, {}).get(campo)) }}</td>
+              <td class="num">{{ brl(sim_dif.get('conjunto', {}).get('anual', {}).get(sec, {}).get(campo)) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="fonte">Fonte: diferença linha a linha entre a simulação com premissas apuradas e a simulação com premissas do enunciado.</p>
+    </section>
+  {% endif %}
+
+  {%- set qc_linhas = quadro_comparativo.get('linhas') or [] -%}
+  {%- set qc_sint = quadro_comparativo.get('sintese') or {} -%}
+  <section class="land">
+    <h2>5. Quadro Comparativo Obrigatório — Modelo A × Modelo B (Seção 9)</h2>
+    <p class="tt">Tabela 5 — Quadro comparativo entre Simples Integral (Modelo A) e Simples Híbrido (Modelo B)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Critério</th>
+          <th>Modelo A — Simples integral</th>
+          <th>Modelo B — Simples híbrido</th>
+          <th>Referência numérica / síntese</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ln in qc_linhas %}
+          <tr>
+            <td><strong>{{ ln.criterio }}</strong></td>
+            <td>{{ ln.modelo_a }}</td>
+            <td>{{ ln.modelo_b }}</td>
+            <td>{{ ln.referencia }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4">—</td></tr>
+        {% endfor %}
+        {% if qc_sint %}
+          <tr class="total">
+            <td>Síntese numérica — Projeção anual (conjunto, cenário apurado)</td>
+            <td class="num">{{ brl(qc_sint.modelo_a_anual) if qc_sint.modelo_a_anual is not none else '—' }}</td>
+            <td class="num">{{ brl(qc_sint.modelo_b_anual) if qc_sint.modelo_b_anual is not none else '—' }}</td>
+            <td class="num">Dif. (B − A): {{ brl(qc_sint.diferenca_anual) if qc_sint.diferenca_anual is not none else '—' }}</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: seção 9 do Doc 1 e simulação tributária sobre a base apurada (jan–ago/2026, projeção anual ×12).</p>
+  </section>
+
+{% elif doc == 'd4_06_divergencias' %}
+  {%- set cits = diagnostico.get('citacoes_enunciado') or [] -%}
+  {%- set lac = diagnostico.get('lacunas') or {} -%}
+  {%- set emps_d = diagnostico.get('empresas') or {} -%}
+  {%- set ach_conf = conferencia.get('achados') or [] -%}
+  {%- set conc_rs = (conciliacao.get('rota_sul') or {}).get('por_conta') or {} -%}
+  {%- set conc_mp = conciliacao.get('meia_ponte') or {} -%}
+  {%- set divs_ind = indicadores.get('divergencias') or [] -%}
+  {%- set divs_conc = conciliacao.get('divergencias') or [] -%}
+
+  <h2>1. Citações do Enunciado × Documentação Localizada</h2>
+  <p class="tt">Tabela 1 — Confronto quantitativo entre citações do enunciado e acervo analisado</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Citação</th>
+        <th>Fonte</th>
+        <th class="num">Citado</th>
+        <th class="num">Encontrado</th>
+        <th class="num">Diferença</th>
+        <th>Observação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in cits %}
+        <tr>
+          <td>{{ c.citacao|limpo }}</td>
+          <td>{{ (c.fonte or '—')|limpo }}</td>
+          <td class="num">{{ c.citado }}</td>
+          <td class="num">{{ c.encontrado }}</td>
+          <td class="num">{{ '%+d'|format(c.diferenca) if c.diferenca is not none else '—' }}</td>
+          <td>{{ (c.observacao or '—')|limpo }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: diagnóstico documental do acervo do Dossiê 4.</p>
+
+  <h2>2. Lacunas Objetivas de Cobertura na Base</h2>
+  <table class="ficha keep">
+    <tbody>
+      {% for emp_id in (2, 3) %}
+        {%- set nome_e = emps_d.get(emp_id) or rot(emp_id, 'empresa') -%}
+        {%- set sem_ext = (lac.get('meses_sem_extrato') or {}).get(emp_id) or [] -%}
+        {%- set sem_lnc = (lac.get('meses_sem_lancamento') or {}).get(emp_id) or [] -%}
+        <tr><td>Meses sem extrato ({{ nome_e }})</td><td>{{ sem_ext|join(', ') if sem_ext else 'Nenhum' }}</td></tr>
+        <tr><td>Meses sem lançamento contábil ({{ nome_e }})</td><td>{{ sem_lnc|join(', ') if sem_lnc else 'Nenhum' }}</td></tr>
+      {% endfor %}
+      <tr><td>Empresas sem contabilidade</td><td>{% set sc = lac.get('empresas_sem_contabilidade') or [] %}{% if sc %}{% for e in sc %}{{ emps_d.get(e) or rot(e, 'empresa') }}{{ ', ' if not loop.last }}{% endfor %}{% else %}Nenhuma{% endif %}</td></tr>
+      <tr><td>Contas bancárias sem saldo inicial</td><td>{{ (lac.get('contas_bancarias_sem_saldo_inicial') or [])|length }} conta(s)</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: diagnóstico de cobertura mensal (jan/2025 a ago/2026).</p>
+
+  <h2>3. Conferência Contábil</h2>
+  <p class="tt">Tabela 2 — Achados da conferência contábil (partidas dobradas, razão, balancetes e bancos)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Empresa</th>
+        <th>Severidade</th>
+        <th>Título</th>
+        <th>Descrição</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ach in ach_conf %}
+        <tr>
+          <td><strong>{{ rot(ach.empresa_id, 'empresa') }}</strong></td>
+          <td>{{ m.badge(ach.severidade or 'info', 'severidade') }}</td>
+          <td>{{ (ach.titulo or '—')|limpo }}</td>
+          <td>{{ (ach.descricao or '—')|limpo }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: conferência contábil independente sobre lançamentos, partidas, saldos, balancetes e extratos.</p>
+
+  <section class="land">
+    <h2>4. Conciliação Bancária — Rota Sul e Meia Ponte</h2>
+    <p class="tt">Tabela 3 — Conciliação extrato × contabilidade (Rota Sul) por conta bancária</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Conta bancária</th>
+          <th>Conta contábil</th>
+          <th class="num">Movs extrato</th>
+          <th class="num">Partidas</th>
+          <th class="num">Conciliados</th>
+          <th class="num">Só extrato</th>
+          <th class="num">Só contab.</th>
+          <th class="num">Valor conciliado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cb_id, item in conc_rs.items() %}
+          {%- set r = item.get('resumo') or {} -%}
+          <tr>
+            <td><strong>Conta {{ cb_id }}</strong></td>
+            <td>{{ item.get('conta_contabil_codigo') or '—' }} — {{ item.get('conta_contabil_nome') or '' }}</td>
+            <td class="num">{{ r.get('qtd_movimentos_extrato', 0) }}</td>
+            <td class="num">{{ r.get('qtd_partidas_periodo', 0) }}</td>
+            <td class="num">{{ r.get('qtd_conciliados', 0) }}</td>
+            <td class="num">{{ r.get('qtd_so_no_extrato', 0) }}</td>
+            <td class="num">{{ r.get('qtd_so_na_contabilidade', 0) }}</td>
+            <td class="num">{{ brl(r.get('valor_conciliado_centavos')) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">—</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {%- set mp_rec = (conc_mp.get('recebimentos_vs_nfe_saida') or {}).get('resumo') or {} -%}
+    {%- set mp_trb = (conc_mp.get('tributos_vs_guia') or {}).get('resumo') or {} -%}
+    {%- set mp_cmb = (conc_mp.get('cambios_vs_nfe_importacao') or {}).get('resumo') or {} -%}
+    <p class="tt">Tabela 4 — Conciliação extrato × documentos, guias e câmbios (Meia Ponte)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Frente de conciliação</th>
+          <th class="num">Qtd doc./guia</th>
+          <th class="num">Qtd extrato</th>
+          <th class="num">Conciliados</th>
+          <th class="num">Só doc./guia</th>
+          <th class="num">Só extrato</th>
+          <th class="num">Total doc./guia</th>
+          <th class="num">Total extrato</th>
+          <th class="num">Diferença</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Recebimentos × NF-e de saída</strong></td>
+          <td class="num">{{ mp_rec.get('qtd_nfe_saida', 0) }}</td>
+          <td class="num">{{ mp_rec.get('qtd_recebimentos', 0) }}</td>
+          <td class="num">{{ mp_rec.get('qtd_conciliados', 0) }}</td>
+          <td class="num">{{ mp_rec.get('qtd_nfe_sem_recebimento', 0) }}</td>
+          <td class="num">{{ mp_rec.get('qtd_recebimento_sem_nfe', 0) }}</td>
+          <td class="num">{{ brl(mp_rec.get('total_nfe_saida_centavos')) }}</td>
+          <td class="num">{{ brl(mp_rec.get('total_recebimentos_centavos')) }}</td>
+          <td class="num"><strong>{{ brl(mp_rec.get('diferenca_total_centavos')) }}</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Tributos pagos × Guias</strong></td>
+          <td class="num">{{ mp_trb.get('qtd_guias', 0) }}</td>
+          <td class="num">{{ mp_trb.get('qtd_pagamentos_tributo', 0) }}</td>
+          <td class="num">{{ mp_trb.get('qtd_conciliados', 0) }}</td>
+          <td class="num">{{ mp_trb.get('qtd_guia_sem_pagamento', 0) }}</td>
+          <td class="num">{{ mp_trb.get('qtd_pagamento_sem_guia', 0) }}</td>
+          <td class="num">{{ brl(mp_trb.get('total_guias_centavos')) }}</td>
+          <td class="num">{{ brl(mp_trb.get('total_pagamentos_centavos')) }}</td>
+          <td class="num"><strong>{{ brl(mp_trb.get('diferenca_total_centavos')) }}</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Câmbios × NF-e de importação</strong></td>
+          <td class="num">{{ mp_cmb.get('qtd_nfe_importacao', 0) }}</td>
+          <td class="num">{{ mp_cmb.get('qtd_cambios_extrato', 0) }}</td>
+          <td class="num">{{ mp_cmb.get('qtd_conciliados', 0) }}</td>
+          <td class="num">{{ mp_cmb.get('qtd_nfe_sem_cambio', 0) }}</td>
+          <td class="num">{{ mp_cmb.get('qtd_cambio_sem_nfe', 0) }}</td>
+          <td class="num">{{ brl(mp_cmb.get('total_nfe_importacao_centavos')) }}</td>
+          <td class="num">{{ brl(mp_cmb.get('total_cambios_extrato_centavos')) }}</td>
+          <td class="num"><strong>{{ brl(mp_cmb.get('diferenca_total_centavos')) }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: conciliação bancária automatizada sobre extratos, contabilidade da Rota Sul e documentos da Meia Ponte.</p>
+  </section>
+
+  <section class="land">
+    <h2>5. Relação de Divergências Apuradas</h2>
+    <p class="tt">Tabela 5 — Divergências entre fontes documentais ({{ (divs_ind|length) + (divs_conc|length) }} ocorrência(s))</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th>Período</th>
+          <th>Fonte A</th>
+          <th>Fonte B</th>
+          <th class="num">Valor A</th>
+          <th class="num">Valor B</th>
+          <th class="num">Diferença</th>
+          <th>Descrição / Evidência</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in divs_ind %}
+          <tr>
+            <td><strong>{{ rot(d.empresa, 'empresa') }}</strong></td>
+            <td class="mono">{{ d.periodo or '—' }}</td>
+            <td>{{ (d.fonte_a or '—')|limpo }}</td>
+            <td>{{ (d.fonte_b or '—')|limpo }}</td>
+            <td class="num">{{ val_div(d.valor_a) }}</td>
+            <td class="num">{{ val_div(d.valor_b) }}</td>
+            <td class="num">{{ val_div(d.diferenca) }}</td>
+            <td>{{ (d.evidencia or '—')|limpo }}</td>
+          </tr>
+        {% endfor %}
+        {% for d in divs_conc %}
+          <tr>
+            <td><strong>{{ rot(d.empresa_id, 'empresa') }}</strong></td>
+            <td class="mono">—</td>
+            <td>{{ (d.fonte_a or '—')|limpo }}</td>
+            <td>{{ (d.fonte_b or '—')|limpo }}</td>
+            <td class="num">{{ val_div(d.valor_a_centavos) }}</td>
+            <td class="num">{{ val_div(d.valor_b_centavos) }}</td>
+            <td class="num">{{ val_div(d.diferenca_centavos) }}</td>
+            <td>{{ (d.descricao or '—')|limpo }}</td>
+          </tr>
+        {% endfor %}
+        {% if not divs_ind and not divs_conc %}
+          <tr><td colspan="8">—</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: confrontos numéricos dos indicadores da Parte II e da conciliação bancária.</p>
+  </section>
+
+{% elif doc == 'd4_07_recomendacao' %}
+  {%- set sim_ap = simulacao.get('apurado') or simulacao.get('enunciado') or {} -%}
+  {%- set teto = indicadores.get('teto_simples') or {} -%}
+  {%- set t_iso = teto.get('isolado') or {} -%}
+  {%- set t_conj = teto.get('conjunto') or {} -%}
+
+  <section class="land">
+    <h2>1. Síntese Quantitativa de Suporte à Decisão (Projeção Anual — Cenário Apurado)</h2>
+    <p class="tt">Tabela 1 — Resumo anual por empresa e no conjunto (Simples Integral × Simples Híbrido)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Escopo</th>
+          <th class="num">Proj. 2026 (% teto)</th>
+          <th class="num">Modelo A (anual)</th>
+          <th class="num">Modelo B líq. (anual)</th>
+          <th class="num">Diferença B − A (anual)</th>
+          <th class="num">Ganho crédito B2B (anual)</th>
+          <th class="num">Participação B2B</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for slug, rot_e, bl_teto in (
+          ('rota_sul', 'Rota Sul', t_iso.get('rota_sul') or {}),
+          ('meia_ponte', 'Meia Ponte', t_iso.get('meia_ponte') or {}),
+          ('conjunto', 'Conjunto', t_conj),
+        ) %}
+          {%- set ent = sim_ap.get(slug) or {} -%}
+          {%- set an = ent.get('anual') or {} -%}
+          <tr{% if slug == 'conjunto' %} class="total"{% endif %}>
+            <td><strong>{{ rot_e }}</strong></td>
+            <td class="num">{{ pct_dec(bl_teto.get('pct_teto_projecao_2026')) }}</td>
+            <td class="num">{{ brl(an.get('modelo_a', {}).get('ibs_cbs_no_das')) }}</td>
+            <td class="num">{{ brl(an.get('modelo_b', {}).get('liquido')) }}</td>
+            <td class="num">{{ brl(an.get('comparacao', {}).get('diferenca_recolhimento')) }}</td>
+            <td class="num">{{ brl(an.get('comparacao', {}).get('ganho_credito_clientes')) }}</td>
+            <td class="num">{{ pct_prop(an.get('comparacao', {}).get('participacao_b2b')) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: simulação do cenário apurado (Doc. 05) e análise de enquadramento frente ao teto da LC 123/2006 (Doc. 02).</p>
+  </section>
+
+  {%- set ach_nao_info = (conferencia.get('achados') or [])|rejectattr('severidade', 'equalto', 'info')|list -%}
+  <h2>2. Condicionantes Operacionais e de Conformidade para 2027</h2>
+  <p class="tt">Tabela 2 — Achados críticos e pontos de atenção prévios à opção de regime</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Empresa</th>
+        <th>Severidade</th>
+        <th>Ponto identificado</th>
+        <th>Descrição</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ach in ach_nao_info %}
+        <tr>
+          <td><strong>{{ rot(ach.empresa_id, 'empresa') }}</strong></td>
+          <td>{{ m.badge(ach.severidade or 'alerta', 'severidade') }}</td>
+          <td>{{ (ach.titulo or '—')|limpo }}</td>
+          <td>{{ (ach.descricao or '—')|limpo }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">Nenhum achado crítico registrado na conferência contábil.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: conferência contábil e diagnóstico documental (Doc. 06). A recomendação técnica final consta nas seções narrativas redigidas pela responsável técnica.</p>
+
+{% elif doc == 'd4_08_parecer_carta' %}
+  {%- set teto = indicadores.get('teto_simples') or {} -%}
+  {%- set carta = teto.get('comparacao_carta') or {} -%}
+  {%- set c_rs = carta.get('rota_sul_12m') or {} -%}
+  {%- set c_mp = carta.get('meia_ponte_mensal') or {} -%}
+  {%- set t_conj = teto.get('conjunto') or {} -%}
+  {%- set sinais = conciliacao.get('sinais_carta_socios') or {} -%}
+  {%- set ap_ret = (sinais.get('aportes_e_retiradas_socios') or {}).get('por_contraparte') or {} -%}
+  {%- set vinc = sinais.get('vinculos_entre_empresas') or {} -%}
+  {%- set forn = sinais.get('fornecedor_exterior_em_comum') or {} -%}
+  {%- set prol = sinais.get('prolabore_socia_formal') or {} -%}
+
+  <div class="caixa in">
+    <span class="rot">Nota de governança técnica</span>
+    <p>As tabelas abaixo apresentam exclusivamente sinais factuais extraídos dos documentos e extratos bancários, sem conclusão jurídica automática. O parecer técnico, societário e ético consta nas seções narrativas homologadas pela responsável técnica.</p>
+  </div>
+
+  <h2>1. Confronto Factual — Carta dos Sócios × Receita Apurada e Teto Conjunto</h2>
+  <p class="tt">Tabela 1 — Comparação entre valores informados na carta e documentação fiscal/contábil</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Referência</th>
+        <th class="num">Informado na carta</th>
+        <th class="num">Apurado na base</th>
+        <th class="num">Diferença / Situação</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Rota Sul — 12 meses (set/2025–ago/2026)</strong></td>
+        <td class="num">{{ brl(c_rs.get('citado_centavos')) if c_rs.get('citado_centavos') is not none else '—' }}</td>
+        <td class="num">{{ brl(c_rs.get('apurado_contabilidade_centavos')) if c_rs.get('apurado_contabilidade_centavos') is not none else '—' }}</td>
+        <td class="num">{{ brl(c_rs.get('diferenca_contabilidade_centavos')) if c_rs.get('diferenca_contabilidade_centavos') is not none else '—' }}</td>
+      </tr>
+      <tr>
+        <td><strong>Meia Ponte — Média mensal 2026 (NF-e)</strong></td>
+        <td class="num">{{ brl(c_mp.get('faixa_min_centavos')) }} a {{ brl(c_mp.get('faixa_max_centavos')) }}</td>
+        <td class="num">{{ brl(c_mp.get('nfe_2026_media_centavos')) if c_mp.get('nfe_2026_media_centavos') is not none else '—' }}</td>
+        <td class="num">{{ (c_mp.get('meses_nfe_acima_faixa') or [])|length }} mês(es) acima</td>
+      </tr>
+      <tr class="total">
+        <td>Soma conjunta (12 meses / Projeção 2026)</td>
+        <td class="num">Teto: {{ brl(teto.get('teto_centavos')) if teto.get('teto_centavos') is not none else 'R$ 4.800.000,00' }}</td>
+        <td class="num">{{ brl(t_conj.get('acumulado_12m_centavos')) }} / {{ brl(t_conj.get('projecao_anual_2026_centavos')) }}</td>
+        <td class="num">{{ pct_dec(t_conj.get('pct_teto_12m')) }} / {{ pct_dec(t_conj.get('pct_teto_projecao_2026')) }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: Carta dos sócios (14/09/2026), contabilidade da Rota Sul e NF-e de saída da Meia Ponte.</p>
+
+  <section class="land">
+    <h2>2. Sinais Factuais — Aportes e Retiradas de Sócios</h2>
+    <p class="tt">Tabela 2 — Movimentações identificadas de aportes e retiradas por contraparte</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Contraparte</th>
+          <th>Empresas</th>
+          <th class="num">Qtd aportes</th>
+          <th class="num">Aportes</th>
+          <th class="num">Qtd retiradas</th>
+          <th class="num">Retiradas</th>
+          <th class="num">Saldo líquido</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cp, dados_cp in ap_ret.items() %}
+          {%- set ap_v = dados_cp.get('aporte_socio_centavos') or 0 -%}
+          {%- set ret_v = dados_cp.get('retirada_socio_centavos') or 0 -%}
+          <tr>
+            <td><strong>{{ cp }}</strong></td>
+            <td>{% for e in dados_cp.get('empresas') or [] %}{{ rot(e, 'empresa') }}{{ ', ' if not loop.last }}{% else %}—{% endfor %}</td>
+            <td class="num">{{ dados_cp.get('qtd_aportes', 0) }}</td>
+            <td class="num">{{ brl(ap_v) }}</td>
+            <td class="num">{{ dados_cp.get('qtd_retiradas', 0) }}</td>
+            <td class="num">{{ brl(ret_v) }}</td>
+            <td class="num"><strong>{{ brl(ap_v - ret_v) }}</strong></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7">Sem movimentos de aporte ou retirada de sócios identificados na base.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: extratos bancários classificados de Rota Sul e Meia Ponte.</p>
+  </section>
+
+  <h2>3. Sinais Factuais — Vínculos Operacionais, Fornecedores e Pró-Labore</h2>
+  <p class="tt">Tabela 3 — Síntese de indícios operacionais e financeiros entre as duas empresas</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Sinal factual observado</th>
+        <th>Resumo quantitativo / evidência</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Transferências diretas Rota Sul ↔ Meia Ponte</strong></td>
+        <td>{{ (vinc.get('transferencias_diretas_rs_mp') or {}).get('qtd', 0) }} par(es) identificado(s) nos extratos.</td>
+      </tr>
+      <tr>
+        <td><strong>Contrapartes em comum</strong></td>
+        <td>{{ vinc.get('qtd_contrapartes_em_comum', 0) }} contraparte(s): {% for c in vinc.get('contrapartes_em_comum') or [] %}{{ c.contraparte }}{{ ', ' if not loop.last }}{% else %}nenhuma{% endfor %}.</td>
+      </tr>
+      <tr>
+        <td><strong>Fornecedor no exterior em comum (câmbios)</strong></td>
+        <td>{{ forn.get('qtd_em_comum', 0) }} fornecedor(es): {% for f in forn.get('em_comum') or [] %}{{ f.fornecedor }}{{ ', ' if not loop.last }}{% else %}nenhum{% endfor %}.</td>
+      </tr>
+      <tr>
+        <td><strong>Pró-labore da sócia formal</strong></td>
+        <td>{{ prol.get('qtd_pagamentos', 0) }} pagamento(s), total {{ brl(prol.get('total_centavos')) }}; beneficiários: {{ (prol.get('beneficiarios') or [])|join(', ') or 'não identificado' }}.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: conciliação bancária, contratos de câmbio e comprovantes de Rota Sul e Meia Ponte.</p>
+
+{% elif doc == 'd4_09_evidencias' %}
+  {%- set ev_sel = evidencias.get('selecionadas') or [] -%}
+  {%- set ev_res = evidencias.get('resumo') or {} -%}
+  {%- set ev_emp = ev_res.get('por_empresa') or {} -%}
+
+  <h2>1. Resumo de Cobertura da Matriz de Evidências</h2>
+  <table class="ficha keep">
+    <tbody>
+      <tr><td>Evidências selecionadas</td><td class="mono">{{ ev_res.get('total_selecionadas', ev_sel|length) }} (de {{ ev_res.get('total_candidatos', ev_sel|length) }} candidatos analisados)</td></tr>
+      <tr><td>Distribuição por empresa</td><td>Rota Sul: <span class="mono">{{ ev_emp.get('rota_sul', 0) }}</span> · Meia Ponte: <span class="mono">{{ ev_emp.get('meia_ponte', 0) }}</span></td></tr>
+      <tr><td>Categorias cobertas</td><td>{{ (ev_res.get('categorias_cobertas') or [])|length }} de 12 categorias documentais</td></tr>
+      <tr><td>Arquivos conferidos no acervo</td><td>{{ 'Todos localizados' if ev_res.get('todos_arquivos_existem') else 'Verificar arquivos ausentes na tabela abaixo' }}</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: seção 8 do Doc 1 (mínimo de 12 evidências selecionadas, sendo ao menos 4 por empresa).</p>
+
+  <section class="land">
+    <h2>2. Matriz de Evidências Documentais Selecionadas</h2>
+    <p class="tt">Tabela 1 — Evidências documentais vinculadas às perguntas da Parte II ({{ ev_sel|length }})</p>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Categoria</th>
+          <th>Empresa</th>
+          <th>Documento</th>
+          <th>Competência</th>
+          <th class="num">Valor</th>
+          <th>Arquivo no acervo</th>
+          <th>Perguntas e informação extraída</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in ev_sel %}
+          <tr>
+            <td class="mono">{{ loop.index }}</td>
+            <td>{{ rot(item.categoria, 'categoria_evidencia') }}</td>
+            <td><strong>{{ rot(item.empresa, 'empresa') }}</strong></td>
+            <td>{{ (item.documento or '—')|limpo }}</td>
+            <td class="mono">{{ item.competencia or '—' }}</td>
+            <td class="num">{{ brl(item.valor_centavos) if item.valor_centavos is not none else '—' }}</td>
+            <td><span class="mono url">{{ item.arquivo or '—' }}</span>{% if not item.arquivo_existe %}<br><small>Arquivo não localizado no diretório local</small>{% endif %}</td>
+            <td><strong>{{ item.pergunta_parte_ii or '—' }}</strong> ({{ rot(item.indicador, 'indicador_evidencia') }})<br><small>{{ (item.informacao_extraida or '—')|limpo }}</small></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">—</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: documentos primários do acervo SIGAA vinculados aos indicadores da Parte II.</p>
+  </section>
+
+{% elif doc == 'd4_10_premissas' %}
+  {%- set pars = (simulacao.get('enunciado') or {}).get('parametros') or {} -%}
+  <h2>1. Parâmetros Didáticos e Metodológicos da Simulação</h2>
+  <table class="ficha keep">
+    <tbody>
+      <tr><td>Alíquota regular IBS/CBS (Modelo B)</td><td class="mono">{{ pct_prop(pars.get('aliquota_regular')) if pars.get('aliquota_regular') is not none else '10,00%' }}</td></tr>
+      <tr><td>Percentual IBS/CBS no DAS (Modelo A)</td><td class="mono">{{ pct_prop(pars.get('percentual_das')) if pars.get('percentual_das') is not none else '3,50%' }}</td></tr>
+      <tr><td>Projeção anual</td><td>{{ rotulo_projecao_anual }}</td></tr>
+      <tr><td>Regra do Modelo A</td><td>{{ observacao_modelo_a }}</td></tr>
+      <tr><td>Ressalva didática</td><td>{{ pars.get('nota') or nota_premissa_didatica }}</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: seção 4 e seção 5 do enunciado do Dossiê 4.</p>
+
+  <h2>2. Situações de Risco</h2>
+  {{ _tab_consultas_d4(riscos_d4, 'Tabela 1 — Situações de risco identificadas') }}
+  <p class="fonte">Fonte: registro de riscos do Grupo G07 (Dossiê 4).</p>
+
+  <h2>3. Dúvidas para Validação Coletiva</h2>
+  {{ _tab_consultas_d4(duvidas_d4, 'Tabela 2 — Dúvidas para validação coletiva') }}
+  <p class="fonte">Fonte: registro de dúvidas do Grupo G07 (Dossiê 4).</p>
+
+  <h2>4. Premissas e Consultas Normativas</h2>
+  {{ _tab_consultas_d4(premissas_d4, 'Tabela 3 — Premissas metodológicas e consultas normativas') }}
+  <p class="fonte">Fonte: registro de premissas do Grupo G07 (Dossiê 4).</p>
+
+  <h2>5. Fontes Oficiais Consultadas</h2>
+  <p class="tt">Tabela 4 — Fontes oficiais referenciadas ({{ fontes_d4|length }})</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Ref.</th>
+        <th>Norma / Ato oficial</th>
+        <th>Link oficial</th>
+        <th>Data de acesso</th>
+        <th>Situação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in fontes_d4 %}
+        <tr>
+          <td class="mono">{{ ('PR-%02d'|format(f.numero_questao)) if f.numero_questao is not none else '—' }}</td>
+          <td>{{ f.norma_citada|limpo }}</td>
+          <td>{% if f.link_oficial %}<span class="mono url">{{ f.link_oficial }}</span>{% else %}—{% endif %}</td>
+          <td class="mono">{{ fmt_data(f.data_acesso) }}</td>
+          <td>{% if f.status_validacao %}{{ m.badge(f.status_validacao) }}{% else %}—{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">—</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="fonte">Fonte: consultas oficiais registradas na plataforma (Planalto, RFB, Simples Nacional e CGIBS).</p>
+
+{% elif doc == 'd4_11_ia' %}
+  <div class="caixa in">
+    <span class="rot">Regra de governança — uso de inteligência artificial</span>
+    <p>Todo registro ou minuta apoiado por inteligência artificial ingressa na quarentena como pendente de revisão e só adquire validade técnica após conferência documental, verificação em fonte oficial e homologação pela contadora responsável.</p>
+  </div>
+
+  <section class="land">
+    <h2>1. Registro Transparente de Uso de IA — Dossiê 4</h2>
+    <p class="tt">Tabela 1 — Diário de uso de inteligência artificial ({{ diario_ia|length }})</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Ferramenta</th>
+          <th>Entregável</th>
+          <th>Finalidade</th>
+          <th>Prompt resumido</th>
+          <th>Fonte oficial</th>
+          <th>Revisão humana</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in diario_ia %}
+          <tr>
+            <td>{{ (r.ferramenta or '—')|limpo }}</td>
+            <td>{{ (r.entregavel or '—')|limpo }}</td>
+            <td>{{ (r.finalidade or '—')|limpo }}</td>
+            <td>{{ (r.prompt_resumo or '—')|limpo }}</td>
+            <td>{{ (r.fonte_oficial or '—')|limpo }}</td>
+            <td>{{ (r.revisao_humana or '—')|limpo }}</td>
+            <td>{% if r.status_validacao %}{{ m.badge(r.status_validacao) }}{% else %}—{% endif %}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7">—</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="fonte">Fonte: diário de uso de IA do Grupo G07 (Dossiê 4).</p>
+  </section>
+{% endif %}
+
+{% for s in secoes_fecho %}
+<div class="texto-d4">
+  <h2>{{ s.titulo|md_inline }}</h2>
+  {{ md(s.conteudo_md) }}
+</div>
+{% endfor %}
+{% endblock %}
